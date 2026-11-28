@@ -15,8 +15,9 @@ export interface AiFormEvidence {
   strings: string[];
   families: Record<string, unknown[][]>;
 }
-export function aiEvidenceForms(document: AiFormEvidence, key: string): FormRecord[] {
-  return (document.families[key] ?? []).map((row) => {
+export function aiEvidenceForms(document: AiFormEvidence, key: string, candidates?: ReadonlySet<string>): FormRecord[] {
+  const wordIndex = document.fields.indexOf("form");
+  return (document.families[key] ?? []).filter(row => !candidates || candidates.has(String(row[wordIndex] ?? "").normalize("NFKC").trim().toLowerCase())).map((row) => {
     const item = Object.fromEntries(
       document.fields.map((field, index) => {
         const value = row[index];

@@ -23,7 +23,7 @@ test("explicit model intent survives review and confirmation for nonliteral list
   assert.equal(scope, "core95");
   const reviewed = teacherAiResult(parsed, scope);
   assert.equal(teacherAiScope("在百分之九十五的名單中找 act 詞根。", "full", reviewed), "core95");
-  assert.equal(describeAiFilterConditions(reviewed.filters!, scope)[0], "Search in: 95% list");
+  assert.equal(describeAiFilterConditions(reviewed.filters!, scope)[0], "Search in: 95% core list");
   assert.equal(reviewed.filters!.root, "act");
   assert.equal(
     teacherAiScope("Look through everything", "core95", { requestedScope: "full" }),
@@ -33,7 +33,7 @@ test("explicit model intent survives review and confirmation for nonliteral list
 test("no requested scope keeps the current selection and legacy responses remain compatible", () => {
   assert.equal(teacherAiScope("Root act", "core95", { requestedScope: null }), "core95");
   assert.equal(teacherAiScope("Root act", "core", { requestedScope: null }), "core");
-  assert.equal(teacherAiScope("95% list", "full"), "core95");
+  assert.equal(teacherAiScope("95% core list", "full"), "core95");
   assert.throws(() => validateAiFilterResult({ ...raw, requestedScope: "new-list" }));
 });
 test("real-provider omitted defaults and overlong display notes no longer reject valid filters", () => {
@@ -93,7 +93,7 @@ test("actual browser contract and App preserve the same reviewed scope and stric
   assert.equal(scope, "core95");
   assert.equal(
     web.describeConditions(web.teacherResult(parsed, scope).filters!, scope)[0],
-    "Scope: 95% list",
+    "Scope: 95% core list",
   );
   assert.throws(() => web.validateResult({ ...raw, requestedScope: "anything" }));
 });

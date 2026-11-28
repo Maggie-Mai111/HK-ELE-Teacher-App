@@ -1,3 +1,4 @@
+import { createGuidePreference, offerFirstVisitGuide } from "./src/services/firstVisitGuide";
 import {WordViewRepository} from "./src/data/WordViewRepository";
 import {getWordView,subscribeWordView} from "./src/services/wordView";
 import type { TextReviewTools } from "./src/components/TextReviewActions";
@@ -43,6 +44,7 @@ export default function App() {
   const [feedbackRequest, setFeedbackRequest] = useState<FeedbackRequest | null>(null);
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [firstVisit, setFirstVisit] = useState(true);
+  const [returningUser, setReturningUser] = useState<boolean | null>(null);
   const [privacyReady, setPrivacyReady] = useState(false);
   const [privacyBusy, setPrivacyBusy] = useState(false);
   const [privacyError, setPrivacyError] = useState("");
@@ -57,6 +59,7 @@ export default function App() {
           /* Show notice again. */
         }
         if (active) {
+          setReturningUser(valid);
           setFirstVisit(!valid);
           setPrivacyOpen(!valid);
           setPrivacyReady(true);
@@ -64,6 +67,7 @@ export default function App() {
       })
       .catch(() => {
         if (active) {
+          setReturningUser(false);
           setPrivacyOpen(true);
           setPrivacyReady(true);
         }
@@ -123,6 +127,35 @@ export default function App() {
   const detailRepository = useMemo(() => wordView === "familiar" ? new WordViewRepository(repository,wordView,detail?.selectedForm) : repository, [wordView,detail?.selectedForm]);
   const teaching = useTeachingList(repository);
   const [helpOpen, setHelpOpen] = useState(false);
+  const guideChoice = useMemo(() => createGuidePreference(AsyncStorage), []);
+  const [guideReady, setGuideReady] = useState(false);
+  const [guideSeen, setGuideSeen] = useState(false);
+  const [guideActive, setGuideActive] = useState(false);
+  const [guideRequest, setGuideRequest] = useState(0);
+  useEffect(() => {
+    let active = true;
+    void guideChoice.load().then(() => {
+      if (active) { setGuideSeen(guideChoice.seen()); setGuideReady(true); }
+    });
+    return () => { active = false; };
+  }, [guideChoice]);
+  const finishGuide = () => {
+    setGuideActive(false); setGuideSeen(true); void guideChoice.remember();
+  };
+  const firstGuide = guideActive && !privacyOpen && !helpOpen && !feedbackRequest
+    ? { request: guideRequest, onFinish: finishGuide } : undefined;
+  const showGuideInvitation = offerFirstVisitGuide({
+    ready: guideReady && privacyReady && teaching.ready,
+    seen: guideSeen, returningUser, blocked: privacyOpen || firstVisit || helpOpen || Boolean(feedbackRequest) || guideActive,
+    home: route === "home" && !detail,
+    hasSavedWords: teaching.lessons.some(lesson => lesson.items.length > 0), work: sessionWork,
+  });
+  useEffect(() => {
+    if (Platform.OS !== "web" || !firstGuide) return;
+    const stop = (event: KeyboardEvent) => { if (event.key === "Escape") finishGuide(); };
+    document.addEventListener("keydown", stop);
+    return () => document.removeEventListener("keydown", stop);
+  });
   const scrollRef = useRef<ScrollView>(null);
   const pageRef = useRef<View>(null);
   const revealTextSection = (section: View | null) => {
@@ -165,11 +198,21 @@ export default function App() {
     });
   };
   const navigate = (next: AppRoute) => {
+    if (next !== "check" && next !== "list") setGuideActive(false);
     setDetail(null);
     setRoute(next);
   };
 
+  const startGuide = () => {
+    if (!teaching.ready || privacyOpen || firstVisit) return;
+    setHelpOpen(false); setGuideSeen(true); void guideChoice.remember();
+    setGuideActive(true); setGuideRequest(value => value + 1);
+    scrollPositions.current.check = 0; navigate("check");
+  };
+
   useEffect(() => {
+    // The active guide reveals its real editor or reader after it is ready.
+    if (guideActive && !detail && route === "check") return;
     const target = detail ? 0 : scrollPositions.current[route];
     const timer = setTimeout(() => scrollRef.current?.scrollTo({ y: target, animated: false }), 0);
     return () => clearTimeout(timer);
@@ -229,6 +272,8 @@ export default function App() {
                 />
                 {detail ? (
                   <WordDetailScreen
+                    guide={detail.previousRoute === "check" ? firstGuide : undefined}
+                    onOpenSelectedWords={() => navigate("list")}
                     onFeedback={setFeedbackRequest}
                     basewordKey={detail.basewordKey}
                     backLabel={
@@ -257,7 +302,7 @@ export default function App() {
                   />
                 ) : null}
                 <View {...screenVisibility("home")}>
-                  <HomeScreen onNavigate={navigate} selectedWordCount={teaching.items.reduce((sum, item) => sum + item.selectedForms.length, 0)} />
+                  <HomeScreen guideInvitation={showGuideInvitation ? { onStart: startGuide, onDismiss: finishGuide } : undefined} onNavigate={navigate} selectedWordCount={teaching.items.reduce((sum, item) => sum + item.selectedForms.length, 0)} />
                 </View>
                 <View {...screenVisibility("browse")}>
                   <BrowseScreen
@@ -268,6 +313,7 @@ export default function App() {
                 </View>
                 <View {...screenVisibility("check")}>
                   <CheckTextScreen
+                    guide={firstGuide}
                     onSessionWorkChange={setSessionWork}
                     onRevealSection={revealTextSection}
                     onOpenTeachingList={() => navigate("list")}
@@ -278,6 +324,7 @@ export default function App() {
                 </View>
                 <View {...screenVisibility("list")}>
                   <TeachingListScreen
+                    guide={firstGuide}
                     repository={repository}
                     onCheckText={() => navigate("check")}
                     onFindWords={() => navigate("browse")}
@@ -306,7 +353,7 @@ export default function App() {
                 0,
               )}
             />
-            {helpOpen ? <TeacherHelp mode="guide" returnFocusLabel="Open menu" onClose={() => setHelpOpen(false)} /> : null}
+            {helpOpen ? <TeacherHelp mode="guide" returnFocusLabel="Open menu" onClose={() => setHelpOpen(false)} onStartExample={startGuide} exampleReady={teaching.ready} /> : null}
             <FeedbackPanel request={feedbackRequest} onClose={() => setFeedbackRequest(null)} />
           </>
         ) : !privacyReady ? (

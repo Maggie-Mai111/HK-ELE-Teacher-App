@@ -19,7 +19,7 @@ assertCompatibleManifest(manifest, APP_VERSION);
 function versionRows(version: string): ReadonlyArray<[string, string]> {
   const counts = (approved.releases as Record<string, typeof manifest.counts>)[version];
   return [
-    ["90% list families", counts?.candidate.toLocaleString("en") ?? "—"],
+    ["90% core list families", counts?.candidate.toLocaleString("en") ?? "—"],
     ["Full database families", counts?.totalFamilies.toLocaleString("en") ?? "—"],
     ["Word forms", counts?.forms.toLocaleString("en") ?? "—"],
   ];
@@ -62,7 +62,7 @@ export function DataVersionScreen({ repository }: { repository: HkeleRepository 
       <DataUpdatePanel />
       <ProgressiveDisclosure title="How to read the word information">
         <Text style={styles.note}>
-          In All word forms, the 90% list contains {coreCount?.toLocaleString("en") ?? "—"} word families. It matched at least 90% of the words in each of the study’s four Hong Kong text collections, counting repeats.
+          In All word forms, the 90% core list contains {coreCount?.toLocaleString("en") ?? "—"} word families. It matched at least 90% of the words in each of the study’s four Hong Kong text collections, counting repeats.
         </Text>
         <Text style={styles.note}>
           Textbook stages and US grade references apply to the selected spelling. HK ranks compare

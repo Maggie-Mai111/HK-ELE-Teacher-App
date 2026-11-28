@@ -12,8 +12,8 @@ export const VERIFIED_AI_QUICK_EXAMPLES: readonly VerifiedAiQuickExample[] = Obj
     id: "grade",
     label: "In textbooks by P2",
     query: "Find 10 words first observed by P2 or earlier, sorted by overall rank",
-    verifiedMatchCount: 1368,
-    verifiedCoreMatchCount: 803,
+    verifiedMatchCount: 1367,
+    verifiedCoreMatchCount: 787,
   },
   {
     id: "hk_band",

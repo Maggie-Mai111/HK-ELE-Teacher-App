@@ -11,10 +11,10 @@ const manifestPath = join(process.cwd(), "data", "current-manifest.json");
 test("current manifest accepts the compatible App and frozen controls", async () => {
   const manifest = JSON.parse(await readFile(manifestPath, "utf8")) as DataManifest;
   assert.doesNotThrow(() => assertCompatibleManifest(manifest, "0.5.0"));
-  assert.equal(manifest.counts.candidate, 1669);
-  assert.equal(manifest.counts.inclusiveReference, 1669);
-  assert.equal(manifest.counts.totalFamilies, 167780);
-  assert.equal(manifest.counts.forms, 329202);
+  assert.equal(manifest.counts.candidate, 1625);
+  assert.equal(manifest.counts.inclusiveReference, 1625);
+  assert.equal(manifest.counts.totalFamilies, 167784);
+  assert.equal(manifest.counts.forms, 330180);
 });
 
 test("incompatible schema major fails closed", async () => {

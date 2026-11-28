@@ -51,7 +51,7 @@ test("the App verifies AI form evidence, retries a damaged download, and refuses
     await assert.rejects(loadAiFormEvidence("other-version"), /current wordlist/);
     await assert.rejects(loadAiFormEvidence(CURRENT_RELEASE_VERSION), /changed/);
     const loaded = await loadAiFormEvidence(CURRENT_RELEASE_VERSION);
-    assert.equal(loaded.formCount, 329202);
+    assert.equal(loaded.formCount, 330180);
     assert.ok(aiEvidenceForms(loaded, "agent").some((form) => form.form === "agency"));
   } finally {
     globalThis.fetch = originalFetch;

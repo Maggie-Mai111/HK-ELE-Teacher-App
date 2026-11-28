@@ -37,15 +37,16 @@ export function describeAiFilterConditions(
 ): string[] {
   const descriptions = [
     scope === "core95"
-      ? "Search in: 95% list"
+      ? "Search in: 95% core list"
       : scope === "core"
-        ? "Search in: 90% list"
+        ? "Search in: 90% core list"
         : filters.scope === "full"
           ? "Search in: All entries"
           : filters.scope === "candidate"
             ? "Search in: HK-ELE Word List"
             : "Search in: saved words",
   ];
+  if (filters.semanticQuery) descriptions.push(`Looking for: ${filters.semanticQuery}`);
   if (filters.earliestObservedFrom || filters.earliestObservedTo) {
     descriptions.push(
       filters.earliestObservedFrom && filters.earliestObservedTo
@@ -136,6 +137,7 @@ export function executeAiFilter(
   proposedFilters: unknown,
 ): AiFilterExecution {
   const filters = validateAiFilterConditions(proposedFilters);
+  if (filters.candidateWords) throw new Error("Topic searches require exact word-form evidence.");
   const from = filters.earliestObservedFrom
     ? AI_FILTER_GRADES.indexOf(filters.earliestObservedFrom)
     : -1;

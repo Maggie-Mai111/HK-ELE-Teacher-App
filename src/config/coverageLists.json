@@ -1,29 +1,29 @@
 {
   "version": "2026-11-10-coverage-lists-v1",
-  "dataVersion": "2026-11-23-author-closeout-v1",
+  "dataVersion": "2026-11-27-final-integration-v1",
   "wordLists": {
     "90": {
-      "families": 1669
+      "families": 1625
     },
     "95": {
-      "families": 2880
+      "families": 2767
     }
   },
   "files": [
     {
       "path": "coverage-lists/2026-11-10-coverage-lists-v1/overall.json.gz",
-      "byteSize": 221311,
-      "sha256": "66530d7fb34bbd86f38c09f048ad44cdc118621ba97cdb66e56f9d6c84e299fb"
+      "byteSize": 299388,
+      "sha256": "853c47c4bbae1a49a3ea4c05214c19d5f93be5d6b358498fc053f393b66b2d1b"
     },
     {
       "path": "coverage-lists/2026-11-10-coverage-lists-v1/hk.json.gz",
-      "byteSize": 221005,
-      "sha256": "945e7ef6f737c8610dc648f7095cf09a339c157b7757ea3141526257a2628060"
+      "byteSize": 299327,
+      "sha256": "a39018ae07bb4de8058bda56e0b05afa8af5a56d6ad05eb931ce7999803659a4"
     },
     {
       "path": "coverage-lists/2026-11-10-coverage-lists-v1/az.json.gz",
-      "byteSize": 227706,
-      "sha256": "f05a70c258cde4185f2528c808636a3705abe95559ea51fdc99fb985ee22750d"
+      "byteSize": 305021,
+      "sha256": "54ef5681c5d9dd00d91ef3f618652914e8b0e04a1fd9e6afe99a19e02b8791b3"
     }
   ]
 }

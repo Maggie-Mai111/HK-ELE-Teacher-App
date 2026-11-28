@@ -30,6 +30,7 @@ interface StaticManifest {
   form_fields: string[];
   browse: Record<string, Record<string, { total_items: number; available_items: number }>>;
   special_surfaces: Record<string, unknown[]>;
+  pronoun_surfaces?: Record<string, {family:unknown[];form:unknown[]}>;
   identity_exceptions: Record<string, { teacher_display: string; current_classification: string }>;
   metadata: Record<string, string>;
 }
@@ -100,9 +101,10 @@ export class StaticShardRepository implements HkeleRepository {
     if (request.scope === "core95") {
       if (manifest.metadata.data_version !== coverageRelease.dataVersion) throw new Error("Please update the offline word data.");
       const rows = await this.load<unknown[][]>(`coverage-lists/${coverageRelease.version}/${request.sort}.json.gz`);
-      if (rows.length !== 2880) throw new Error("Please update the offline word data.");
+      const size=coverageRelease.wordLists["95"].families;
+      if (rows.length !== size) throw new Error("Please update the offline word data.");
       const start = (request.page - 1) * request.pageSize;
-      return {...request, totalItems:2880, availableItems:2880, sourceMode:this.getDataMode(), families:rows.slice(start,start+request.pageSize).map(row=>teacherFamilyRecord(inflateRecord<FamilyRecord>(manifest.browse_fields,row)))};
+      return {...request, totalItems:size, availableItems:size, sourceMode:this.getDataMode(), families:rows.slice(start,start+request.pageSize).map(row=>teacherFamilyRecord(inflateRecord<FamilyRecord>(manifest.browse_fields,row)))};
     }
     const info = manifest.browse[request.scope]?.[request.sort];
     if (!info) throw new Error("Unsupported Find words selection");
@@ -302,6 +304,11 @@ export class StaticShardRepository implements HkeleRepository {
         "does requires contextual classification and is retained for review here.",
         "CONTEXT_REQUIRED_DO_VERB_OR_DOE_PLURAL",
       );
+    }
+    const pronoun=manifest.pronoun_surfaces?.[submittedQuery.normalize("NFKC").trim()];
+    if(pronoun){
+      const owner=this.expandOwners(manifest,[[pronoun.family,["REGISTERED_PRONOUN_USE"],[submittedQuery],pronoun.form]])[0]!;
+      return {status:"RESOLVED",...empty,bestPriority:0,bestOwnerCount:1,owners:[owner]};
     }
     const special = manifest.special_surfaces[normalizedQuery];
     if (special) {

@@ -143,7 +143,7 @@ test("expanded source-category response stays bounded and the provider retains a
   assert.ok(serialized.length <= 1800, `bounded fixture is ${serialized.length} characters`);
   assert.match(
     readFileSync(resolve(process.cwd(), "worker/src/index.ts"), "utf8"),
-    /max_tokens:\s*768/,
+    /max_tokens:\s*request.semanticSearch\s*\?\s*2200\s*:\s*768/,
   );
 });
 

@@ -118,6 +118,7 @@ export function AiFilterAssistant({
           query: teacherAiInterpreterQuery(query),
           locale: /[\u3400-\u9fff]/u.test(query) ? "zh-HK" : "en-HK",
           surface: "browse",
+          semanticSearch: true,
         },
         { turnstileToken, anonymousSessionId },
         { signal: controller.signal },
@@ -149,10 +150,11 @@ export function AiFilterAssistant({
       if (!browseIsCurrent()) return;
       if (hasAiWordConditions(interpretation.filters)) {
         const evidence = await loadAiFormEvidence(await repository.getDataVersion!());
+        const candidates = interpretation.filters.candidateWords ? new Set(interpretation.filters.candidateWords.map(word => word.normalize("NFKC").trim().toLowerCase())) : undefined;
         if (!browseIsCurrent()) return;
         onApply({
           ...filterAiWordEvidence(context, interpretation.filters, (key) =>
-            aiEvidenceForms(evidence, key),
+            aiEvidenceForms(evidence, key, candidates),
           ),
           browseScope: reviewedScope,
         });
@@ -217,7 +219,7 @@ export function AiFilterAssistant({
           <Text style={styles.description}>
             {scope === "full"
               ? "Search all entries in this vocabulary set."
-              : `Search the ${scope === "core95" ? "95% list" : "90% list"} in this vocabulary set.`}
+              : `Search the ${scope === "core95" ? "95% core list" : "90% core list"} in this vocabulary set.`}
           </Text>
           <TextInput
             accessibilityLabel="Describe the words to find"
@@ -229,7 +231,7 @@ export function AiFilterAssistant({
               setInterpretation(null);
               setError("");
             }}
-            placeholder="Example: Find words with the root act."
+            placeholder="Example: Find words related to music."
             ref={inputRef}
             style={styles.input}
             value={query}
@@ -237,6 +239,7 @@ export function AiFilterAssistant({
           <Text style={styles.description}>Your request goes to the AI service. Leave out classroom text and student names.</Text>
           <Text style={styles.quickTitle}>Try an example</Text>
           <View style={styles.actions}>
+            <ActionButton kind="secondary" disabled={busy} label="Music words" onPress={() => { setQuery("Find words related to music."); setInterpretation(null); setError(""); }} />
             {VERIFIED_AI_QUICK_EXAMPLES.map((example) => (
               <ActionButton
                 disabled={busy}
@@ -290,6 +293,7 @@ export function AiFilterAssistant({
               <Text accessibilityRole="header" aria-level={3} style={styles.summaryTitle}>
                 Review your search
               </Text>
+              {interpretation.filters?.semanticQuery ? <Text style={styles.description}>AI suggests possible matches. HK-ELE will check the word records.</Text> : null}
               {searchConditions.map((condition) => (
                 <Text key={condition} style={styles.condition}>• {condition}</Text>
               ))}

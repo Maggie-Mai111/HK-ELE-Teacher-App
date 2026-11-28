@@ -48,8 +48,8 @@ interface Props {
 
 const scopes: Array<[BrowseScope, string]> = [
   ["full", "All entries"],
-  ["core", "90% list"],
-  ["core95", "95% list"],
+  ["core", "90% core list"],
+  ["core95", "95% core list"],
 ];
 const sorts: Array<[BrowseSort, string]> = [
   ["overall", "Overall family rank"],
@@ -60,7 +60,7 @@ const sorts: Array<[BrowseSort, string]> = [
 function searchStatus(result: SurfaceSearchResult): string {
   if (result.status === "REGISTERED_EXPRESSION") return "Compound found";
   if (result.status === "FULL_DATABASE_CHECK_UNAVAILABLE") return "Connect to check more words";
-  if (result.status === "UNMATCHED") return getWordView() === "familiar" ? "No match in Generally familiar forms." : "No automatic match for this spelling.";
+  if (result.status === "UNMATCHED") return getWordView() === "familiar" ? "No match in Familiarity-rated forms." : "No automatic match for this spelling.";
   if (result.status === "RESOLVED") return "Family found";
   if (result.status === "AMBIGUOUS") return "Choose a word family";
   if (result.status === "REGISTERED_GRAMMATICAL_RELATION") return "Grammar word";
@@ -324,7 +324,10 @@ export function BrowseScreen({ repository, teaching, onOpenFamily }: Props) {
       </View>
       {scope !== "full" ? <Text style={styles.label}>{viewCounts()[scope === "core95" ? "95" : "90"].toLocaleString()} word families</Text> : null}
       <ProgressiveDisclosure title="What do 90% and 95% mean?">
-        <Text style={[styles.label, {fontWeight:"400"}]}>In each of the study’s four Hong Kong text collections, the lists matched at least 90% or 95% of the words, counting repeats. The 95% list includes the 90% list. Your text may have a different percentage.</Text>
+        <Text style={styles.muted}>The 90% core list matched at least 90 in every 100 words in each group of Hong Kong texts we studied. The 95% core list adds more words to reach at least 95. Repeated words count each time; your text may differ.</Text>
+        <Text style={styles.label}>Why aim for 95%?</Text>
+        <Text style={styles.muted}>Knowing around 95% of the words in a text is a research-based starting target for basic reading comprehension with some support.</Text>
+        <Text style={styles.muted}>Use these core lists to help choose words to teach. Check which words your class still needs help with. The list names describe the research texts, not what your students know.</Text>
       </ProgressiveDisclosure>
       {state.searchActive && search ? <LexicalUsesPanel word={search.submittedQuery} repository={repository} /> : null}
       <DataModeNotice mode={dataMode} />
@@ -444,9 +447,10 @@ export function BrowseScreen({ repository, teaching, onOpenFamily }: Props) {
           <>
             <Text accessibilityRole="header" aria-level={2} style={styles.sectionTitle}>
               {aiSelection.matchedBeforeLimit.toLocaleString("en")}{" "}
-              {aiSelection.resultUnit === "word" ? "matching words" : "matching families"} · showing
+              {aiSelection.filters.semanticQuery ? "HK-ELE suggestions" : aiSelection.resultUnit === "word" ? "matching words" : "matching families"} · showing
               first {aiSelection.families.length.toLocaleString("en")}
             </Text>
+            {aiSelection.filters.semanticQuery ? <Text style={styles.muted}>AI suggests which words fit your request. HK-ELE provides the word information. Check meanings for your lesson.</Text> : null}
             <Text style={styles.aiConditions}>
               {describeAiFilterConditions(aiSelection.filters, aiSelection.browseScope).join(" · ")}
             </Text>

@@ -3,8 +3,8 @@ import type { FamilyRecord, ResolvedOccurrence, SearchFamilyOwner } from "../dom
 
 export type CoverageTarget = "90" | "95";
 export const COVERAGE_LISTS = {
-  get "90"() {return { label: "90% list", families: viewCounts()["90"] };},
-  get "95"() {return { label: "95% list", families: viewCounts()["95"] };},
+  get "90"() {return { label: "90% core list", families: viewCounts()["90"] };},
+  get "95"() {return { label: "95% core list", families: viewCounts()["95"] };},
 } as const;
 
 export function inCoverageFamily(family: Pick<FamilyRecord, "overall_frequency_order" | "candidate_member"> | undefined | null, target: CoverageTarget, view: WordView = getWordView()): boolean {

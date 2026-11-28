@@ -1,3 +1,4 @@
+import { GuideHint, type GuideActions } from "../components/FirstVisitGuide";
 import { ProgressiveDisclosure } from "../components/ProgressiveDisclosure";
 import { CopySelectedWords } from "../components/CopySelectedWords";
 import { useEffect, useRef, useState } from "react";
@@ -16,6 +17,7 @@ import { colors, spacing } from "../theme/tokens";
 import { CompoundCard } from "../components/CompoundCard";
 
 interface Props {
+  guide?: GuideActions | undefined;
   repository: HkeleRepository;
   teaching: TeachingListStore;
   onOpenFamily: (basewordKey: string, selectedForm?: string) => void;
@@ -212,7 +214,7 @@ function ListItem({
   );
 }
 
-export function TeachingListScreen({ teaching, repository, onOpenFamily, onFindWords, onCheckText }: Props) {
+export function TeachingListScreen({ teaching, repository, onOpenFamily, onFindWords, onCheckText, guide }: Props) {
   const [message,setMessage]=useState("");
   const [exporting,setExporting]=useState(false);
   const activeLessonRef=useRef(teaching.activeLessonId);activeLessonRef.current=teaching.activeLessonId;
@@ -226,6 +228,7 @@ export function TeachingListScreen({ teaching, repository, onOpenFamily, onFindW
   const count=teaching.items.reduce((n,item)=>n+item.selectedForms.length,0);
   return <View style={styles.content}>
     <ScreenHeader title="Selected words" intro="Keep words for your teaching materials. Add a note, then copy or download your list." />
+    {guide ? <GuideHint title="3 of 3 · Use your saved words" body="Add a note if useful, then copy your words into your materials." finish onFinish={guide.onFinish} /> : null}
     {teaching.saveError ? <View><Text accessibilityRole="alert" style={styles.error}>{teaching.saveError}</Text>{teaching.ready ? <ActionButton kind="secondary" label="Try saving again" onPress={teaching.retrySave} /> : null}</View> : null}
     {!teaching.ready ? <ActivityIndicator accessibilityLabel="Loading selected words" color={colors.primary} size="large" /> : <>
       {teaching.items.length ? <View style={styles.exportBox}>

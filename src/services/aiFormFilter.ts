@@ -12,6 +12,7 @@ import { hasUsReferenceConditions, matchesUsReference } from "../domain/educatio
 
 export const hasAiWordConditions = (f: AiFilterConditions) =>
   [
+    f.candidateWords,
     f.root,
     f.prefix,
     f.suffix,
@@ -46,6 +47,7 @@ const range = (v: number | null, min?: number, max?: number) =>
 
 export function matchesAiWord(form: FormRecord, f: AiFilterConditions): boolean {
   if (form.lookup_only) return false;
+  if (f.candidateWords && !f.candidateWords.some(word => norm(word) === norm(form.normalized_form) || norm(word) === norm(form.form))) return false;
   const grade = AI_RECORD_GRADES.indexOf(
     form.first_seen_hk_textbooks as (typeof AI_RECORD_GRADES)[number],
   );
@@ -97,6 +99,7 @@ export function filterAiWordEvidence(
   formsFor: (key: string) => FormRecord[],
 ): AiFilterExecution {
   const f = validateAiFilterConditions(proposed);
+  const candidates = f.candidateWords ? new Set(f.candidateWords.map(norm)) : null;
   const matches: Array<{ family: FamilyRecord; form: FormRecord }> = [];
   const compareHit = (
     a: { family: FamilyRecord; form: FormRecord },
@@ -125,7 +128,7 @@ export function filterAiWordEvidence(
       continue;
     if (f.hkBands && !f.hkBands.includes(family.current_hk_frequency_band as never)) continue;
     for (const form of formsFor(family.baseword_key))
-      if (matchesAiWord(form, f)) {
+      if ((!candidates || candidates.has(norm(form.normalized_form)) || candidates.has(norm(form.form))) && matchesAiWord(form, f)) {
         matchedBeforeLimit++;
         const hit = { family, form };
         if (matches.length < f.limit || compareHit(hit, matches[matches.length - 1]!) < 0) {

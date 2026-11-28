@@ -21,6 +21,14 @@ export function teacherUseKeys(surface:string,keys:readonly string[],ctx?:MatchC
 }
 export function teacherUseResult(result:SurfaceSearchResult,ctx?:MatchContext):SurfaceSearchResult {
  if(result.status!=="RESOLVED"&&result.status!=="AMBIGUOUS")return result;
+ if(ctx&&result.submittedQuery.normalize("NFKC").trim()==="I"){
+  const before=ctx.text.slice(0,ctx.start),after=ctx.text.slice(ctx.end);
+  const label=/\b(?:letter|symbol|variable|option|grade|section|part|chapter|volume|appendix|figure|table|point|type|class|category)\s*$/i.test(before)||/^\s*[=+*/<>]/.test(after);
+  const quoted=/["'“‘]\s*$/.test(before)&&/^\s*["'”’]/.test(after);
+  const numbering=/(?:^|\n)\s*$/.test(before)&&/^\s*[.)]\s+\S/.test(after)||/^\s*[,;]\s*(?:II|III|IV|V|VI|VII|VIII|IX|X)\b/.test(after);
+  if(label||quoted||numbering){const excluded=result.owners.filter(o=>o.match_classes.includes("REGISTERED_PRONOUN_USE"));if(excluded.length){const owners=result.owners.filter(o=>!excluded.includes(o));return {...result,owners,alternatives:[...result.alternatives,...excluded],bestOwnerCount:owners.length,status:owners.length?"RESOLVED":"UNMATCHED"};}}
+ }
+
  const mark="SECONDARY_RECORDED_READING";
  const restored=result.alternatives.filter(o=>o.match_classes.includes(mark)).map(o=>({...o,match_classes:o.match_classes.filter(c=>c!==mark)}));
  const pool=[...result.owners,...restored];

@@ -65,12 +65,21 @@ export async function interpretAiFilter(
     options.timeoutMs ?? aiRuntimeConfiguration.requestTimeoutMs,
   );
   try {
-    const response = await (options.fetchImpl ?? fetch)(endpoint, {
+    let response = await (options.fetchImpl ?? fetch)(endpoint, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify(gateway),
       signal: controller.signal,
     });
+    // Older deployed Workers reject the capability field before consuming verification.
+    if (gateway.semanticSearch && response.status === 400 && (await response.clone().json().catch(() => null))?.error?.code === "INVALID_REQUEST") {
+      const { semanticSearch, ...legacyGateway } = gateway;
+      void semanticSearch;
+      response = await (options.fetchImpl ?? fetch)(endpoint, {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify(legacyGateway), signal: controller.signal,
+      });
+    }
     if (response.status === 429)
       throw new AiFilterClientError(
         "RATE_LIMITED",

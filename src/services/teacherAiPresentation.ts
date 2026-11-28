@@ -43,7 +43,7 @@ export function teacherAiResult(
       ? { ...result.filters, scope: scope === "core" ? "candidate" : "full" }
       : null,
     summary: result.filters
-      ? `${scope === "core95" ? "95% list" : scope === "core" ? "HK-ELE Word List" : "Full database"} words matching these filters.`
+      ? `${scope === "core95" ? "95% core list" : scope === "core" ? "HK-ELE Word List" : "Full database"} words matching these filters.`
       : teacherText(result.summary),
     clarifyingQuestion: result.clarifyingQuestion ? teacherText(result.clarifyingQuestion) : null,
     warnings: result.warnings.map(teacherText),

@@ -1,3 +1,4 @@
+import { GuideInvitation } from "../components/FirstVisitGuide";
 import { useAppDimensions } from "../components/useAppDimensions";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import classroomHero from "../../assets/learning-classroom-hero.png";
@@ -13,7 +14,7 @@ const tasks = [
   {
     route: "browse",
     title: "Find words",
-    description: "Search a word and compare its related forms.",
+    description: "Search a word, or describe what you need with AI.",
   },
   {
     route: "list",
@@ -22,7 +23,7 @@ const tasks = [
   },
 ] as const;
 
-export function HomeScreen({ onNavigate, selectedWordCount = 0 }: { onNavigate: (route: AppRoute) => void; selectedWordCount?: number }) {
+export function HomeScreen({ onNavigate, selectedWordCount = 0, guideInvitation }: { onNavigate: (route: AppRoute) => void; selectedWordCount?: number; guideInvitation?: { onStart: () => void; onDismiss: () => void } | undefined }) {
   const { width } = useAppDimensions();
   const wide = width >= 840;
   const contentWidth = Math.min(width, 1180) - spacing.lg * 2;
@@ -40,6 +41,7 @@ export function HomeScreen({ onNavigate, selectedWordCount = 0 }: { onNavigate: 
   return (
     <View style={[styles.content, !wide && styles.compactContent]}>
       <Text style={styles.brand}>HK-ELE · Hong Kong English Language Education</Text>
+      {guideInvitation ? <GuideInvitation {...guideInvitation} /> : null}
       <View style={[styles.hero, wide && styles.heroWide]}>
         <View style={[styles.introduction, wide && styles.half]}>
           {wide ? <Text style={styles.eyebrow}>FOR HONG KONG TEACHERS</Text> : null}

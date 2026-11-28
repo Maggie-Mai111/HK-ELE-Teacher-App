@@ -1,7 +1,7 @@
 {
   "schemaVersion": "HK_ELE_IDENTITY_MIGRATION_V1",
   "fromDataVersion": "2026-10-20-a-main-v1",
-  "dataVersion": "2026-11-23-author-closeout-v1",
+  "dataVersion": "2026-11-27-final-integration-v1",
   "transitions": {
     "a": {
       "a": [
@@ -285032,6 +285032,2049 @@
         ]
       }
     },
-    "2026-11-23-author-closeout-v1": {}
+    "2026-11-23-author-closeout-v1": {},
+    "2026-11-25-name-abbreviation-v1": {
+      "aqua": {
+        "aquatic": [
+          "aquatic"
+        ],
+        "aquatically": [
+          "aquatic"
+        ],
+        "aquatics": [
+          "aquatic"
+        ],
+        "nonaquatic": [
+          "aquatic"
+        ],
+        "semiaquatic": [
+          "aquatic"
+        ],
+        "subaquatic": [
+          "aquatic"
+        ]
+      },
+      "cast": {
+        "hindcast": [
+          "hindcast"
+        ],
+        "hindcasts": [
+          "hindcast"
+        ]
+      },
+      "coagulum": {
+        "anticoagulant": [
+          "coagulate"
+        ],
+        "anticoagulants": [
+          "coagulate"
+        ],
+        "anticoagulate": [
+          "coagulate"
+        ],
+        "anticoagulated": [
+          "coagulate"
+        ],
+        "anticoagulating": [
+          "coagulate"
+        ],
+        "anticoagulation": [
+          "coagulate"
+        ],
+        "coagulability": [
+          "coagulate"
+        ],
+        "coagulable": [
+          "coagulate"
+        ],
+        "coagulant": [
+          "coagulate"
+        ],
+        "coagulants": [
+          "coagulate"
+        ],
+        "coagulate": [
+          "coagulate"
+        ],
+        "coagulated": [
+          "coagulate"
+        ],
+        "coagulates": [
+          "coagulate"
+        ],
+        "coagulating": [
+          "coagulate"
+        ],
+        "coagulation": [
+          "coagulate"
+        ],
+        "coagulations": [
+          "coagulate"
+        ],
+        "coagulative": [
+          "coagulate"
+        ],
+        "coagulator": [
+          "coagulate"
+        ],
+        "coagulators": [
+          "coagulate"
+        ],
+        "coagulatory": [
+          "coagulate"
+        ],
+        "hypercoagulability": [
+          "coagulate"
+        ],
+        "hypercoagulable": [
+          "coagulate"
+        ],
+        "hypercoagulant": [
+          "coagulate"
+        ],
+        "hypercoagulation": [
+          "coagulate"
+        ],
+        "hypercoagulopathy": [
+          "coagulate"
+        ],
+        "overanticoagulated": [
+          "coagulate"
+        ],
+        "procoagulant": [
+          "coagulate"
+        ],
+        "uncoagulated": [
+          "coagulate"
+        ]
+      },
+      "conference": {
+        "conference": [
+          "confer"
+        ],
+        "conferenced": [
+          "confer"
+        ],
+        "conferencees": [
+          "confer"
+        ],
+        "conferencer": [
+          "confer"
+        ],
+        "conferencing": [
+          "confer"
+        ]
+      },
+      "custom": {
+        "accustom": [
+          "accustom"
+        ],
+        "accustomed": [
+          "accustom"
+        ],
+        "accustoming": [
+          "accustom"
+        ],
+        "accustoms": [
+          "accustom"
+        ],
+        "disaccustom": [
+          "accustom"
+        ],
+        "reaccustom": [
+          "accustom"
+        ],
+        "reaccustomed": [
+          "accustom"
+        ],
+        "unaccustom": [
+          "accustom"
+        ],
+        "unaccustomed": [
+          "accustom"
+        ]
+      },
+      "diagnose": {
+        "diagnostic": [
+          "diagnostic"
+        ],
+        "diagnostically": [
+          "diagnostic"
+        ],
+        "diagnostician": [
+          "diagnostic"
+        ],
+        "diagnosticians": [
+          "diagnostic"
+        ],
+        "diagnosticity": [
+          "diagnostic"
+        ],
+        "diagnostics": [
+          "diagnostic"
+        ],
+        "nanodiagnostics": [
+          "diagnostic"
+        ],
+        "undiagnostic": [
+          "diagnostic"
+        ]
+      },
+      "eros": {
+        "antierotic": [
+          "erotic"
+        ],
+        "autoerotic": [
+          "erotic"
+        ],
+        "autoerotically": [
+          "erotic"
+        ],
+        "autoeroticism": [
+          "erotic"
+        ],
+        "erotic": [
+          "erotic"
+        ],
+        "erotically": [
+          "erotic"
+        ],
+        "eroticisation": [
+          "erotic"
+        ],
+        "eroticise": [
+          "erotic"
+        ],
+        "eroticised": [
+          "erotic"
+        ],
+        "eroticising": [
+          "erotic"
+        ],
+        "eroticism": [
+          "erotic"
+        ],
+        "eroticist": [
+          "erotic"
+        ],
+        "eroticists": [
+          "erotic"
+        ],
+        "eroticization": [
+          "erotic"
+        ],
+        "eroticize": [
+          "erotic"
+        ],
+        "eroticized": [
+          "erotic"
+        ],
+        "eroticizes": [
+          "erotic"
+        ],
+        "eroticizing": [
+          "erotic"
+        ],
+        "erotics": [
+          "erotic"
+        ],
+        "erotization": [
+          "erotic"
+        ],
+        "heteroerotic": [
+          "erotic"
+        ],
+        "hypereroticized": [
+          "erotic"
+        ],
+        "nonerotic": [
+          "erotic"
+        ],
+        "unerotic": [
+          "erotic"
+        ],
+        "unerotically": [
+          "erotic"
+        ]
+      },
+      "foliate": {
+        "exfoliant": [
+          "exfoliate"
+        ],
+        "exfoliants": [
+          "exfoliate"
+        ],
+        "exfoliate": [
+          "exfoliate"
+        ],
+        "exfoliated": [
+          "exfoliate"
+        ],
+        "exfoliates": [
+          "exfoliate"
+        ],
+        "exfoliating": [
+          "exfoliate"
+        ],
+        "exfoliatory": [
+          "exfoliate"
+        ],
+        "overexfoliate": [
+          "exfoliate"
+        ],
+        "pseudoexfoliation": [
+          "exfoliate"
+        ],
+        "pseudoexfoliative": [
+          "exfoliate"
+        ],
+        "unexfoliated": [
+          "exfoliate"
+        ]
+      },
+      "fort": {
+        "fortress": [
+          "fortress"
+        ],
+        "fortressed": [
+          "fortress"
+        ],
+        "fortresses": [
+          "fortress"
+        ],
+        "superfortress": [
+          "fortress"
+        ],
+        "superfortresses": [
+          "fortress"
+        ]
+      },
+      "frater": {
+        "fraternal": [
+          "fraternal"
+        ],
+        "fraternalism": [
+          "fraternal"
+        ],
+        "fraternally": [
+          "fraternal"
+        ],
+        "fraternals": [
+          "fraternal"
+        ],
+        "fraternities": [
+          "fraternal"
+        ],
+        "fraternity": [
+          "fraternal"
+        ],
+        "nonfraternal": [
+          "fraternal"
+        ],
+        "unfraternal": [
+          "fraternal"
+        ]
+      },
+      "fundamental": {
+        "fundamental": [
+          "fundament"
+        ]
+      },
+      "grieve": {
+        "aggrieve": [
+          "aggrieve"
+        ],
+        "aggrieved": [
+          "aggrieve"
+        ],
+        "aggrievedly": [
+          "aggrieve"
+        ],
+        "aggrievement": [
+          "aggrieve"
+        ],
+        "aggrievements": [
+          "aggrieve"
+        ],
+        "aggrieves": [
+          "aggrieve"
+        ],
+        "aggrieving": [
+          "aggrieve"
+        ],
+        "unaggrieved": [
+          "aggrieve"
+        ]
+      },
+      "hermeneut": {
+        "hermeneutic": [
+          "hermeneutic"
+        ],
+        "hermeneutics": [
+          "hermeneutic"
+        ]
+      },
+      "join": {
+        "disjunction": [
+          "candidate:canonicalhead20261009:9383b89b10debb7dcd23b691"
+        ],
+        "disjunctions": [
+          "candidate:canonicalhead20261009:9383b89b10debb7dcd23b691"
+        ],
+        "disjunctive": [
+          "candidate:canonicalhead20261009:9383b89b10debb7dcd23b691"
+        ],
+        "disjunctively": [
+          "candidate:canonicalhead20261009:9383b89b10debb7dcd23b691"
+        ],
+        "disjunctives": [
+          "candidate:canonicalhead20261009:9383b89b10debb7dcd23b691"
+        ],
+        "disjunctivist": [
+          "candidate:canonicalhead20261009:9383b89b10debb7dcd23b691"
+        ],
+        "nondisjunction": [
+          "candidate:canonicalhead20261009:9383b89b10debb7dcd23b691"
+        ]
+      },
+      "leverage": {
+        "leverage": [
+          "lever"
+        ],
+        "leverageable": [
+          "lever"
+        ],
+        "leveraged": [
+          "lever"
+        ],
+        "leverages": [
+          "lever"
+        ]
+      },
+      "limit": {
+        "delimit": [
+          "delimit"
+        ],
+        "delimitation": [
+          "delimit"
+        ],
+        "delimitations": [
+          "delimit"
+        ],
+        "delimited": [
+          "delimit"
+        ],
+        "delimiter": [
+          "delimit"
+        ],
+        "delimiters": [
+          "delimit"
+        ],
+        "delimiting": [
+          "delimit"
+        ],
+        "delimits": [
+          "delimit"
+        ],
+        "undelimited": [
+          "delimit"
+        ]
+      },
+      "minimum": {
+        "minimisation": [
+          "minimise"
+        ],
+        "minimise": [
+          "minimise"
+        ],
+        "minimised": [
+          "minimise"
+        ],
+        "minimiser": [
+          "minimise"
+        ],
+        "minimises": [
+          "minimise"
+        ],
+        "minimising": [
+          "minimise"
+        ],
+        "minimization": [
+          "minimise"
+        ],
+        "minimizations": [
+          "minimise"
+        ],
+        "minimize": [
+          "minimise"
+        ],
+        "minimized": [
+          "minimise"
+        ],
+        "minimizer": [
+          "minimise"
+        ],
+        "minimizers": [
+          "minimise"
+        ],
+        "minimizes": [
+          "minimise"
+        ],
+        "minimizing": [
+          "minimise"
+        ]
+      },
+      "narcosis": {
+        "antinarcotic": [
+          "narcotic"
+        ],
+        "antinarcotics": [
+          "narcotic"
+        ],
+        "counternarcotic": [
+          "narcotic"
+        ],
+        "counternarcotics": [
+          "narcotic"
+        ],
+        "narcotic": [
+          "narcotic"
+        ],
+        "narcotically": [
+          "narcotic"
+        ],
+        "narcoticized": [
+          "narcotic"
+        ],
+        "narcotics": [
+          "narcotic"
+        ],
+        "narcotised": [
+          "narcotic"
+        ],
+        "narcotising": [
+          "narcotic"
+        ],
+        "narcotize": [
+          "narcotic"
+        ],
+        "narcotized": [
+          "narcotic"
+        ],
+        "narcotizing": [
+          "narcotic"
+        ],
+        "nonnarcotic": [
+          "narcotic"
+        ]
+      },
+      "neurosis": {
+        "neurotic": [
+          "neurotic"
+        ],
+        "neurotically": [
+          "neurotic"
+        ],
+        "neuroticism": [
+          "neurotic"
+        ],
+        "neuroticisms": [
+          "neurotic"
+        ],
+        "neuroticized": [
+          "neurotic"
+        ],
+        "neurotics": [
+          "neurotic"
+        ],
+        "nonneurotic": [
+          "neurotic"
+        ]
+      },
+      "permiss": {
+        "permissibility": [
+          "permit"
+        ],
+        "permissible": [
+          "permit"
+        ],
+        "permissibly": [
+          "permit"
+        ],
+        "permission": [
+          "permit"
+        ],
+        "permissive": [
+          "permit"
+        ],
+        "permissively": [
+          "permit"
+        ],
+        "permissiveness": [
+          "permit"
+        ]
+      },
+      "press": {
+        "compress": [
+          "compress"
+        ],
+        "compressed": [
+          "compress"
+        ],
+        "compressedly": [
+          "compress"
+        ],
+        "compresses": [
+          "compress"
+        ],
+        "compressibilities": [
+          "compress"
+        ],
+        "compressibility": [
+          "compress"
+        ],
+        "compressible": [
+          "compress"
+        ],
+        "compressing": [
+          "compress"
+        ],
+        "compression": [
+          "compress"
+        ],
+        "compressional": [
+          "compress"
+        ],
+        "compressionless": [
+          "compress"
+        ],
+        "compressions": [
+          "compress"
+        ],
+        "compressive": [
+          "compress"
+        ],
+        "compressively": [
+          "compress"
+        ],
+        "compressiveness": [
+          "compress"
+        ],
+        "compressor": [
+          "compress"
+        ],
+        "compressorless": [
+          "compress"
+        ],
+        "compressors": [
+          "compress"
+        ],
+        "decompress": [
+          "compress"
+        ],
+        "decompressed": [
+          "compress"
+        ],
+        "decompresses": [
+          "compress"
+        ],
+        "decompressing": [
+          "compress"
+        ],
+        "decompression": [
+          "compress"
+        ],
+        "decompressions": [
+          "compress"
+        ],
+        "decompressive": [
+          "compress"
+        ],
+        "decompressor": [
+          "compress"
+        ],
+        "incompressibility": [
+          "compress"
+        ],
+        "incompressible": [
+          "compress"
+        ],
+        "microcompressor": [
+          "compress"
+        ],
+        "microcompressors": [
+          "compress"
+        ],
+        "noncompressed": [
+          "compress"
+        ],
+        "noncompressible": [
+          "compress"
+        ],
+        "overcompress": [
+          "compress"
+        ],
+        "overcompression": [
+          "compress"
+        ],
+        "precompressed": [
+          "compress"
+        ],
+        "precompression": [
+          "compress"
+        ],
+        "recompress": [
+          "compress"
+        ],
+        "recompressed": [
+          "compress"
+        ],
+        "recompresses": [
+          "compress"
+        ],
+        "recompressing": [
+          "compress"
+        ],
+        "recompression": [
+          "compress"
+        ],
+        "supercompressed": [
+          "compress"
+        ],
+        "supercompression": [
+          "compress"
+        ],
+        "uncompress": [
+          "compress"
+        ],
+        "uncompressed": [
+          "compress"
+        ],
+        "uncompresses": [
+          "compress"
+        ],
+        "uncompressible": [
+          "compress"
+        ],
+        "uncompressing": [
+          "compress"
+        ]
+      },
+      "replica": {
+        "irreplicable": [
+          "replicate"
+        ],
+        "microreplication": [
+          "replicate"
+        ],
+        "nonreplicable": [
+          "replicate"
+        ],
+        "nonreplicated": [
+          "replicate"
+        ],
+        "nonreplicating": [
+          "replicate"
+        ],
+        "nonreplication": [
+          "replicate"
+        ],
+        "postreplication": [
+          "replicate"
+        ],
+        "pseudoreplicate": [
+          "replicate"
+        ],
+        "pseudoreplication": [
+          "replicate"
+        ],
+        "replicability": [
+          "replicate"
+        ],
+        "replicably": [
+          "replicate"
+        ],
+        "replicatable": [
+          "replicate"
+        ],
+        "replicate": [
+          "replicate"
+        ],
+        "replicated": [
+          "replicate"
+        ],
+        "replicates": [
+          "replicate"
+        ],
+        "replicating": [
+          "replicate"
+        ],
+        "replication": [
+          "replicate"
+        ],
+        "replications": [
+          "replicate"
+        ],
+        "replicative": [
+          "replicate"
+        ],
+        "replicatively": [
+          "replicate"
+        ],
+        "replicator": [
+          "replicate"
+        ],
+        "replicators": [
+          "replicate"
+        ],
+        "replicatory": [
+          "replicate"
+        ],
+        "rereplication": [
+          "replicate"
+        ],
+        "unreplicatable": [
+          "replicate"
+        ],
+        "unreplicated": [
+          "replicate"
+        ]
+      },
+      "roll": {
+        "autoenrolment": [
+          "enrol"
+        ],
+        "enrol": [
+          "enrol"
+        ],
+        "enrolled": [
+          "enrol"
+        ],
+        "enrolling": [
+          "enrol"
+        ],
+        "enrolment": [
+          "enrol"
+        ],
+        "enrolments": [
+          "enrol"
+        ],
+        "enrols": [
+          "enrol"
+        ]
+      },
+      "script": {
+        "inscribe": [
+          "inscribe"
+        ],
+        "inscribed": [
+          "inscribe"
+        ],
+        "inscribers": [
+          "inscribe"
+        ],
+        "inscribes": [
+          "inscribe"
+        ],
+        "inscribing": [
+          "inscribe"
+        ],
+        "reinscribe": [
+          "inscribe"
+        ],
+        "reinscribed": [
+          "inscribe"
+        ],
+        "reinscribes": [
+          "inscribe"
+        ],
+        "reinscribing": [
+          "inscribe"
+        ],
+        "reinscription": [
+          "inscribe"
+        ],
+        "reinscriptions": [
+          "inscribe"
+        ],
+        "uninscribed": [
+          "inscribe"
+        ]
+      },
+      "shoot": {
+        "foreshots": [
+          "shot"
+        ]
+      },
+      "signate": {
+        "cosignatory": [
+          "sign"
+        ],
+        "signatories": [
+          "sign"
+        ],
+        "signatory": [
+          "sign"
+        ],
+        "signature": [
+          "sign"
+        ],
+        "signatures": [
+          "sign"
+        ]
+      },
+      "surge": {
+        "resurge": [
+          "resurge"
+        ],
+        "resurged": [
+          "resurge"
+        ],
+        "resurgence": [
+          "resurge"
+        ],
+        "resurgences": [
+          "resurge"
+        ],
+        "resurgency": [
+          "resurge"
+        ],
+        "resurgent": [
+          "resurge"
+        ],
+        "resurgents": [
+          "resurge"
+        ],
+        "resurges": [
+          "resurge"
+        ],
+        "resurging": [
+          "resurge"
+        ]
+      },
+      "unite": {
+        "deunification": [
+          "unify"
+        ],
+        "deunifying": [
+          "unify"
+        ],
+        "disunification": [
+          "unify"
+        ],
+        "disunified": [
+          "unify"
+        ],
+        "disunify": [
+          "unify"
+        ],
+        "disunifying": [
+          "unify"
+        ],
+        "nonunified": [
+          "unify"
+        ],
+        "postunification": [
+          "unify"
+        ],
+        "preunification": [
+          "unify"
+        ],
+        "reunification": [
+          "unify"
+        ],
+        "reunifications": [
+          "unify"
+        ],
+        "reunified": [
+          "unify"
+        ],
+        "reunifies": [
+          "unify"
+        ],
+        "reunify": [
+          "unify"
+        ],
+        "reunifying": [
+          "unify"
+        ],
+        "unification": [
+          "unify"
+        ],
+        "unificationists": [
+          "unify"
+        ],
+        "unified": [
+          "unify"
+        ],
+        "unifier": [
+          "unify"
+        ],
+        "unifiers": [
+          "unify"
+        ],
+        "unifies": [
+          "unify"
+        ],
+        "unify": [
+          "unify"
+        ],
+        "unifying": [
+          "unify"
+        ],
+        "ununified": [
+          "unify"
+        ]
+      }
+    },
+    "2026-11-26-unified-method-v1": {
+      "bite": {
+        "backbiting": [],
+        "backbite": [],
+        "backbit": []
+      },
+      "way": {
+        "halfways": [],
+        "halfway": []
+      },
+      "key": {
+        "crosskeys": []
+      },
+      "automobile": {
+        "automobiles": [],
+        "automobile": [],
+        "automobiling": []
+      },
+      "brim": {
+        "brimfull": [],
+        "brimful": []
+      },
+      "slant": {
+        "slantways": []
+      },
+      "country": {
+        "crosscountry": []
+      },
+      "other": {
+        "otherwised": [],
+        "otherwize": []
+      },
+      "autonomy": {
+        "autonomies": []
+      },
+      "centenary": {
+        "centenaries": [],
+        "bicentenary": []
+      },
+      "current": {
+        "crosscurrents": [],
+        "crosscurrent": []
+      },
+      "eye": {
+        "crosseyed": []
+      },
+      "neighbour": {
+        "neighboorhood": []
+      },
+      "autonomic": {
+        "autonomic": []
+      },
+      "piece": {
+        "crosspiece": []
+      },
+      "aqua": {
+        "aquatic": [
+          "aquatic"
+        ],
+        "aquatically": [
+          "aquatic"
+        ],
+        "aquatics": [
+          "aquatic"
+        ],
+        "nonaquatic": [
+          "aquatic"
+        ],
+        "semiaquatic": [
+          "aquatic"
+        ],
+        "subaquatic": [
+          "aquatic"
+        ]
+      },
+      "cast": {
+        "hindcast": [
+          "hindcast"
+        ],
+        "hindcasts": [
+          "hindcast"
+        ]
+      },
+      "coagulum": {
+        "anticoagulant": [
+          "coagulate"
+        ],
+        "anticoagulants": [
+          "coagulate"
+        ],
+        "anticoagulate": [
+          "coagulate"
+        ],
+        "anticoagulated": [
+          "coagulate"
+        ],
+        "anticoagulating": [
+          "coagulate"
+        ],
+        "anticoagulation": [
+          "coagulate"
+        ],
+        "coagulability": [
+          "coagulate"
+        ],
+        "coagulable": [
+          "coagulate"
+        ],
+        "coagulant": [
+          "coagulate"
+        ],
+        "coagulants": [
+          "coagulate"
+        ],
+        "coagulate": [
+          "coagulate"
+        ],
+        "coagulated": [
+          "coagulate"
+        ],
+        "coagulates": [
+          "coagulate"
+        ],
+        "coagulating": [
+          "coagulate"
+        ],
+        "coagulation": [
+          "coagulate"
+        ],
+        "coagulations": [
+          "coagulate"
+        ],
+        "coagulative": [
+          "coagulate"
+        ],
+        "coagulator": [
+          "coagulate"
+        ],
+        "coagulators": [
+          "coagulate"
+        ],
+        "coagulatory": [
+          "coagulate"
+        ],
+        "hypercoagulability": [
+          "coagulate"
+        ],
+        "hypercoagulable": [
+          "coagulate"
+        ],
+        "hypercoagulant": [
+          "coagulate"
+        ],
+        "hypercoagulation": [
+          "coagulate"
+        ],
+        "hypercoagulopathy": [
+          "coagulate"
+        ],
+        "overanticoagulated": [
+          "coagulate"
+        ],
+        "procoagulant": [
+          "coagulate"
+        ],
+        "uncoagulated": [
+          "coagulate"
+        ]
+      },
+      "conference": {
+        "conference": [
+          "confer"
+        ],
+        "conferenced": [
+          "confer"
+        ],
+        "conferencees": [
+          "confer"
+        ],
+        "conferencer": [
+          "confer"
+        ],
+        "conferencing": [
+          "confer"
+        ]
+      },
+      "custom": {
+        "accustom": [
+          "accustom"
+        ],
+        "accustomed": [
+          "accustom"
+        ],
+        "accustoming": [
+          "accustom"
+        ],
+        "accustoms": [
+          "accustom"
+        ],
+        "disaccustom": [
+          "accustom"
+        ],
+        "reaccustom": [
+          "accustom"
+        ],
+        "reaccustomed": [
+          "accustom"
+        ],
+        "unaccustom": [
+          "accustom"
+        ],
+        "unaccustomed": [
+          "accustom"
+        ]
+      },
+      "diagnose": {
+        "diagnostic": [
+          "diagnostic"
+        ],
+        "diagnostically": [
+          "diagnostic"
+        ],
+        "diagnostician": [
+          "diagnostic"
+        ],
+        "diagnosticians": [
+          "diagnostic"
+        ],
+        "diagnosticity": [
+          "diagnostic"
+        ],
+        "diagnostics": [
+          "diagnostic"
+        ],
+        "nanodiagnostics": [
+          "diagnostic"
+        ],
+        "undiagnostic": [
+          "diagnostic"
+        ]
+      },
+      "eros": {
+        "antierotic": [
+          "erotic"
+        ],
+        "autoerotic": [
+          "erotic"
+        ],
+        "autoerotically": [
+          "erotic"
+        ],
+        "autoeroticism": [
+          "erotic"
+        ],
+        "erotic": [
+          "erotic"
+        ],
+        "erotically": [
+          "erotic"
+        ],
+        "eroticisation": [
+          "erotic"
+        ],
+        "eroticise": [
+          "erotic"
+        ],
+        "eroticised": [
+          "erotic"
+        ],
+        "eroticising": [
+          "erotic"
+        ],
+        "eroticism": [
+          "erotic"
+        ],
+        "eroticist": [
+          "erotic"
+        ],
+        "eroticists": [
+          "erotic"
+        ],
+        "eroticization": [
+          "erotic"
+        ],
+        "eroticize": [
+          "erotic"
+        ],
+        "eroticized": [
+          "erotic"
+        ],
+        "eroticizes": [
+          "erotic"
+        ],
+        "eroticizing": [
+          "erotic"
+        ],
+        "erotics": [
+          "erotic"
+        ],
+        "erotization": [
+          "erotic"
+        ],
+        "heteroerotic": [
+          "erotic"
+        ],
+        "hypereroticized": [
+          "erotic"
+        ],
+        "nonerotic": [
+          "erotic"
+        ],
+        "unerotic": [
+          "erotic"
+        ],
+        "unerotically": [
+          "erotic"
+        ]
+      },
+      "foliate": {
+        "exfoliant": [
+          "exfoliate"
+        ],
+        "exfoliants": [
+          "exfoliate"
+        ],
+        "exfoliate": [
+          "exfoliate"
+        ],
+        "exfoliated": [
+          "exfoliate"
+        ],
+        "exfoliates": [
+          "exfoliate"
+        ],
+        "exfoliating": [
+          "exfoliate"
+        ],
+        "exfoliatory": [
+          "exfoliate"
+        ],
+        "overexfoliate": [
+          "exfoliate"
+        ],
+        "pseudoexfoliation": [
+          "exfoliate"
+        ],
+        "pseudoexfoliative": [
+          "exfoliate"
+        ],
+        "unexfoliated": [
+          "exfoliate"
+        ]
+      },
+      "fort": {
+        "fortress": [
+          "fortress"
+        ],
+        "fortressed": [
+          "fortress"
+        ],
+        "fortresses": [
+          "fortress"
+        ],
+        "superfortress": [
+          "fortress"
+        ],
+        "superfortresses": [
+          "fortress"
+        ]
+      },
+      "frater": {
+        "fraternal": [
+          "fraternal"
+        ],
+        "fraternalism": [
+          "fraternal"
+        ],
+        "fraternally": [
+          "fraternal"
+        ],
+        "fraternals": [
+          "fraternal"
+        ],
+        "fraternities": [
+          "fraternal"
+        ],
+        "fraternity": [
+          "fraternal"
+        ],
+        "nonfraternal": [
+          "fraternal"
+        ],
+        "unfraternal": [
+          "fraternal"
+        ]
+      },
+      "fundamental": {
+        "fundamental": [
+          "fundament"
+        ]
+      },
+      "grieve": {
+        "aggrieve": [
+          "aggrieve"
+        ],
+        "aggrieved": [
+          "aggrieve"
+        ],
+        "aggrievedly": [
+          "aggrieve"
+        ],
+        "aggrievement": [
+          "aggrieve"
+        ],
+        "aggrievements": [
+          "aggrieve"
+        ],
+        "aggrieves": [
+          "aggrieve"
+        ],
+        "aggrieving": [
+          "aggrieve"
+        ],
+        "unaggrieved": [
+          "aggrieve"
+        ]
+      },
+      "hermeneut": {
+        "hermeneutic": [
+          "hermeneutic"
+        ],
+        "hermeneutics": [
+          "hermeneutic"
+        ]
+      },
+      "join": {
+        "disjunction": [
+          "candidate:canonicalhead20261009:9383b89b10debb7dcd23b691"
+        ],
+        "disjunctions": [
+          "candidate:canonicalhead20261009:9383b89b10debb7dcd23b691"
+        ],
+        "disjunctive": [
+          "candidate:canonicalhead20261009:9383b89b10debb7dcd23b691"
+        ],
+        "disjunctively": [
+          "candidate:canonicalhead20261009:9383b89b10debb7dcd23b691"
+        ],
+        "disjunctives": [
+          "candidate:canonicalhead20261009:9383b89b10debb7dcd23b691"
+        ],
+        "disjunctivist": [
+          "candidate:canonicalhead20261009:9383b89b10debb7dcd23b691"
+        ],
+        "nondisjunction": [
+          "candidate:canonicalhead20261009:9383b89b10debb7dcd23b691"
+        ]
+      },
+      "leverage": {
+        "leverage": [
+          "lever"
+        ],
+        "leverageable": [
+          "lever"
+        ],
+        "leveraged": [
+          "lever"
+        ],
+        "leverages": [
+          "lever"
+        ]
+      },
+      "limit": {
+        "delimit": [
+          "delimit"
+        ],
+        "delimitation": [
+          "delimit"
+        ],
+        "delimitations": [
+          "delimit"
+        ],
+        "delimited": [
+          "delimit"
+        ],
+        "delimiter": [
+          "delimit"
+        ],
+        "delimiters": [
+          "delimit"
+        ],
+        "delimiting": [
+          "delimit"
+        ],
+        "delimits": [
+          "delimit"
+        ],
+        "undelimited": [
+          "delimit"
+        ]
+      },
+      "minimum": {
+        "minimisation": [
+          "minimise"
+        ],
+        "minimise": [
+          "minimise"
+        ],
+        "minimised": [
+          "minimise"
+        ],
+        "minimiser": [
+          "minimise"
+        ],
+        "minimises": [
+          "minimise"
+        ],
+        "minimising": [
+          "minimise"
+        ],
+        "minimization": [
+          "minimise"
+        ],
+        "minimizations": [
+          "minimise"
+        ],
+        "minimize": [
+          "minimise"
+        ],
+        "minimized": [
+          "minimise"
+        ],
+        "minimizer": [
+          "minimise"
+        ],
+        "minimizers": [
+          "minimise"
+        ],
+        "minimizes": [
+          "minimise"
+        ],
+        "minimizing": [
+          "minimise"
+        ]
+      },
+      "narcosis": {
+        "antinarcotic": [
+          "narcotic"
+        ],
+        "antinarcotics": [
+          "narcotic"
+        ],
+        "counternarcotic": [
+          "narcotic"
+        ],
+        "counternarcotics": [
+          "narcotic"
+        ],
+        "narcotic": [
+          "narcotic"
+        ],
+        "narcotically": [
+          "narcotic"
+        ],
+        "narcoticized": [
+          "narcotic"
+        ],
+        "narcotics": [
+          "narcotic"
+        ],
+        "narcotised": [
+          "narcotic"
+        ],
+        "narcotising": [
+          "narcotic"
+        ],
+        "narcotize": [
+          "narcotic"
+        ],
+        "narcotized": [
+          "narcotic"
+        ],
+        "narcotizing": [
+          "narcotic"
+        ],
+        "nonnarcotic": [
+          "narcotic"
+        ]
+      },
+      "neurosis": {
+        "neurotic": [
+          "neurotic"
+        ],
+        "neurotically": [
+          "neurotic"
+        ],
+        "neuroticism": [
+          "neurotic"
+        ],
+        "neuroticisms": [
+          "neurotic"
+        ],
+        "neuroticized": [
+          "neurotic"
+        ],
+        "neurotics": [
+          "neurotic"
+        ],
+        "nonneurotic": [
+          "neurotic"
+        ]
+      },
+      "permiss": {
+        "permissibility": [
+          "permit"
+        ],
+        "permissible": [
+          "permit"
+        ],
+        "permissibly": [
+          "permit"
+        ],
+        "permission": [
+          "permit"
+        ],
+        "permissive": [
+          "permit"
+        ],
+        "permissively": [
+          "permit"
+        ],
+        "permissiveness": [
+          "permit"
+        ]
+      },
+      "press": {
+        "compress": [
+          "compress"
+        ],
+        "compressed": [
+          "compress"
+        ],
+        "compressedly": [
+          "compress"
+        ],
+        "compresses": [
+          "compress"
+        ],
+        "compressibilities": [
+          "compress"
+        ],
+        "compressibility": [
+          "compress"
+        ],
+        "compressible": [
+          "compress"
+        ],
+        "compressing": [
+          "compress"
+        ],
+        "compression": [
+          "compress"
+        ],
+        "compressional": [
+          "compress"
+        ],
+        "compressionless": [
+          "compress"
+        ],
+        "compressions": [
+          "compress"
+        ],
+        "compressive": [
+          "compress"
+        ],
+        "compressively": [
+          "compress"
+        ],
+        "compressiveness": [
+          "compress"
+        ],
+        "compressor": [
+          "compress"
+        ],
+        "compressorless": [
+          "compress"
+        ],
+        "compressors": [
+          "compress"
+        ],
+        "decompress": [
+          "compress"
+        ],
+        "decompressed": [
+          "compress"
+        ],
+        "decompresses": [
+          "compress"
+        ],
+        "decompressing": [
+          "compress"
+        ],
+        "decompression": [
+          "compress"
+        ],
+        "decompressions": [
+          "compress"
+        ],
+        "decompressive": [
+          "compress"
+        ],
+        "decompressor": [
+          "compress"
+        ],
+        "incompressibility": [
+          "compress"
+        ],
+        "incompressible": [
+          "compress"
+        ],
+        "microcompressor": [
+          "compress"
+        ],
+        "microcompressors": [
+          "compress"
+        ],
+        "noncompressed": [
+          "compress"
+        ],
+        "noncompressible": [
+          "compress"
+        ],
+        "overcompress": [
+          "compress"
+        ],
+        "overcompression": [
+          "compress"
+        ],
+        "precompressed": [
+          "compress"
+        ],
+        "precompression": [
+          "compress"
+        ],
+        "recompress": [
+          "compress"
+        ],
+        "recompressed": [
+          "compress"
+        ],
+        "recompresses": [
+          "compress"
+        ],
+        "recompressing": [
+          "compress"
+        ],
+        "recompression": [
+          "compress"
+        ],
+        "supercompressed": [
+          "compress"
+        ],
+        "supercompression": [
+          "compress"
+        ],
+        "uncompress": [
+          "compress"
+        ],
+        "uncompressed": [
+          "compress"
+        ],
+        "uncompresses": [
+          "compress"
+        ],
+        "uncompressible": [
+          "compress"
+        ],
+        "uncompressing": [
+          "compress"
+        ]
+      },
+      "replica": {
+        "irreplicable": [
+          "replicate"
+        ],
+        "microreplication": [
+          "replicate"
+        ],
+        "nonreplicable": [
+          "replicate"
+        ],
+        "nonreplicated": [
+          "replicate"
+        ],
+        "nonreplicating": [
+          "replicate"
+        ],
+        "nonreplication": [
+          "replicate"
+        ],
+        "postreplication": [
+          "replicate"
+        ],
+        "pseudoreplicate": [
+          "replicate"
+        ],
+        "pseudoreplication": [
+          "replicate"
+        ],
+        "replicability": [
+          "replicate"
+        ],
+        "replicably": [
+          "replicate"
+        ],
+        "replicatable": [
+          "replicate"
+        ],
+        "replicate": [
+          "replicate"
+        ],
+        "replicated": [
+          "replicate"
+        ],
+        "replicates": [
+          "replicate"
+        ],
+        "replicating": [
+          "replicate"
+        ],
+        "replication": [
+          "replicate"
+        ],
+        "replications": [
+          "replicate"
+        ],
+        "replicative": [
+          "replicate"
+        ],
+        "replicatively": [
+          "replicate"
+        ],
+        "replicator": [
+          "replicate"
+        ],
+        "replicators": [
+          "replicate"
+        ],
+        "replicatory": [
+          "replicate"
+        ],
+        "rereplication": [
+          "replicate"
+        ],
+        "unreplicatable": [
+          "replicate"
+        ],
+        "unreplicated": [
+          "replicate"
+        ]
+      },
+      "roll": {
+        "autoenrolment": [
+          "enrol"
+        ],
+        "enrol": [
+          "enrol"
+        ],
+        "enrolled": [
+          "enrol"
+        ],
+        "enrolling": [
+          "enrol"
+        ],
+        "enrolment": [
+          "enrol"
+        ],
+        "enrolments": [
+          "enrol"
+        ],
+        "enrols": [
+          "enrol"
+        ]
+      },
+      "script": {
+        "inscribe": [
+          "inscribe"
+        ],
+        "inscribed": [
+          "inscribe"
+        ],
+        "inscribers": [
+          "inscribe"
+        ],
+        "inscribes": [
+          "inscribe"
+        ],
+        "inscribing": [
+          "inscribe"
+        ],
+        "reinscribe": [
+          "inscribe"
+        ],
+        "reinscribed": [
+          "inscribe"
+        ],
+        "reinscribes": [
+          "inscribe"
+        ],
+        "reinscribing": [
+          "inscribe"
+        ],
+        "reinscription": [
+          "inscribe"
+        ],
+        "reinscriptions": [
+          "inscribe"
+        ],
+        "uninscribed": [
+          "inscribe"
+        ]
+      },
+      "shoot": {
+        "foreshots": [
+          "shot"
+        ]
+      },
+      "signate": {
+        "cosignatory": [
+          "sign"
+        ],
+        "signatories": [
+          "sign"
+        ],
+        "signatory": [
+          "sign"
+        ],
+        "signature": [
+          "sign"
+        ],
+        "signatures": [
+          "sign"
+        ]
+      },
+      "surge": {
+        "resurge": [
+          "resurge"
+        ],
+        "resurged": [
+          "resurge"
+        ],
+        "resurgence": [
+          "resurge"
+        ],
+        "resurgences": [
+          "resurge"
+        ],
+        "resurgency": [
+          "resurge"
+        ],
+        "resurgent": [
+          "resurge"
+        ],
+        "resurgents": [
+          "resurge"
+        ],
+        "resurges": [
+          "resurge"
+        ],
+        "resurging": [
+          "resurge"
+        ]
+      },
+      "unite": {
+        "deunification": [
+          "unify"
+        ],
+        "deunifying": [
+          "unify"
+        ],
+        "disunification": [
+          "unify"
+        ],
+        "disunified": [
+          "unify"
+        ],
+        "disunify": [
+          "unify"
+        ],
+        "disunifying": [
+          "unify"
+        ],
+        "nonunified": [
+          "unify"
+        ],
+        "postunification": [
+          "unify"
+        ],
+        "preunification": [
+          "unify"
+        ],
+        "reunification": [
+          "unify"
+        ],
+        "reunifications": [
+          "unify"
+        ],
+        "reunified": [
+          "unify"
+        ],
+        "reunifies": [
+          "unify"
+        ],
+        "reunify": [
+          "unify"
+        ],
+        "reunifying": [
+          "unify"
+        ],
+        "unification": [
+          "unify"
+        ],
+        "unificationists": [
+          "unify"
+        ],
+        "unified": [
+          "unify"
+        ],
+        "unifier": [
+          "unify"
+        ],
+        "unifiers": [
+          "unify"
+        ],
+        "unifies": [
+          "unify"
+        ],
+        "unify": [
+          "unify"
+        ],
+        "unifying": [
+          "unify"
+        ],
+        "ununified": [
+          "unify"
+        ]
+      }
+    },
+    "2026-11-27-final-integration-v1": {}
   }
 }

@@ -319,9 +319,9 @@ test("published update manifest matches the frozen static inventory", async () =
   assert.equal(checked.fileCount, 1487);
   assert.equal(
     checked.sourceManifestSha256,
-    "0a1849affdc27f113dc84833e5aa6055a085412f1ed240c118efbd13a0533ba2",
+    "a6f3bd58a978c972471419376a967d8d0a93263d32b8f7362ba0ae20c410e466",
   );
-  assert.equal(checked.counts.totalFamilies, 167_780);
-  assert.equal(checked.counts.forms, 329_202);
+  assert.equal(checked.counts.totalFamilies, 167_784);
+  assert.equal(checked.counts.forms, 330_180);
   assert.equal(checked.archive, undefined); // Per-file verified transport avoids a >100MB Pages asset.
 });

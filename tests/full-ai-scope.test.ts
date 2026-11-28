@@ -21,9 +21,9 @@ const families = projection.rows.map(
     ) as unknown as FamilyRecord,
 );
 
-test("full AI index covers all 167780 A-main families with the A-main 1669 Core members", () => {
-  assert.equal(families.length, 167780);
-  assert.equal(families.filter((f) => Boolean(f.candidate_member)).length, 1669);
+test("full AI index covers all 167784 A-main families with the A-main 1625 Core members", () => {
+  assert.equal(families.length, 167784);
+  assert.equal(families.filter((f) => Boolean(f.candidate_member)).length, 1625);
   const context = { families, cpbFamilyKeys: new Set(projection.cpb100FamilyKeys) };
   const filters = [
     { scope: "full", earliestObservedTo: "P2", limit: 10, sort: "overall" },
@@ -70,7 +70,7 @@ test("static full AI loading rejects an incompatible index and permits retry", a
   try {
     const repository = new StaticShardRepository("/fixture");
     await assert.rejects(repository.aiFilterFamilies("full"), /does not match/);
-    assert.equal((await repository.aiFilterFamilies("full")).length, 167780);
+    assert.equal((await repository.aiFilterFamilies("full")).length, 167784);
     assert.equal(attempts, 2);
     assert.ok((await repository.aiFilterCpbFamilyKeys()).size > 0);
   } finally {
@@ -108,7 +108,7 @@ test("full AI cannot silently fall back to the smaller saved wordlist", async ()
   const hybrid = new HybridRepository(full, saved);
   await assert.rejects(hybrid.aiFilterFamilies("full"), /offline/);
   assert.equal(fallbackCalls, 0);
-  assert.equal((await hybrid.aiFilterFamilies("core")).length, 1669);
+  assert.equal((await hybrid.aiFilterFamilies("core")).length, 1625);
   assert.equal(fallbackCalls, 1);
 });
 

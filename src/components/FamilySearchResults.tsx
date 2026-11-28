@@ -22,6 +22,7 @@ import {
   loadFamilySearchGroups,
   familySearchFormSummary,
   sortWordForms,
+  previewWordForms,
   type FamilySearchGroup,
   type WordFormSort,
 } from "../services/wordFamilySearch";
@@ -80,8 +81,10 @@ export function FamilySearchResults({
   const [retry, setRetry] = useState(0),
     [sort, setSort] = useState<WordFormSort>("frequency-desc");
   const wide = useAppDimensions().width >= 760;
+  const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set());
   useEffect(() => {
     setSort("frequency-desc");
+    setExpandedGroups(new Set());
   }, [query]);
   useEffect(() => {
     let active = true;
@@ -147,7 +150,10 @@ export function FamilySearchResults({
         </View>
       ) : null}
       {groups.map((group) => {
-        const rows = sortWordForms(group.forms, query, group.frequencies, sort);
+        const allRows = sortWordForms(group.forms, query, group.frequencies, sort);
+        const expanded = expandedGroups.has(group.family.baseword_key);
+        const rows = previewWordForms(allRows, group.family.baseword_key, expanded);
+        const hasMore = previewWordForms(allRows, group.family.baseword_key).length < allRows.length;
         const add = (form: FormRecord) => teaching.add(group.family, form.form, "Find words");
         return (
           <View key={group.family.baseword_key} style={styles.group}>
@@ -161,6 +167,11 @@ export function FamilySearchResults({
               Overall family rank: {shown(group.family.overall_frequency_order)} · HK family rank:{" "}
               {shown(group.family.current_hk_frequency_rank)}
             </Text>
+            {hasMore ? <View style={styles.stack}>
+              <Text style={styles.note}>Showing {rows.length} of {allRows.length} word forms{expanded ? "." : " · your search and familiar forms."}</Text>
+              <ActionButton kind="secondary" label={expanded ? "Show fewer word forms" : `Show all ${allRows.length} word forms`}
+                onPress={() => setExpandedGroups(previous => { const next = new Set(previous); if (next.has(group.family.baseword_key)) next.delete(group.family.baseword_key); else next.add(group.family.baseword_key); return next; })} />
+            </View> : null}
             {wide ? (
               <ScrollView horizontal nestedScrollEnabled>
                 <View>

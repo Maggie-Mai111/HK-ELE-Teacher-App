@@ -118,7 +118,7 @@ test("actual AI evidence retains navigation-only flags and excludes those forms 
       }
     }
   }
-  assert.equal(checked, 21);
+  assert.equal(checked, 23);
 });
 
 test("client and both Worker environments retain S4–S6 requests and responses end to end", async () => {

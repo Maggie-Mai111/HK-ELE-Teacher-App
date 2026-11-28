@@ -9,16 +9,16 @@
     "stableFormKey": "form_key"
   },
   "counts": {
-    "candidate": 1669,
-    "inclusiveReference": 1669,
+    "candidate": 1625,
+    "inclusiveReference": 1625,
     "referenceOnly": 0,
-    "totalFamilies": 167780,
-    "forms": 329202,
-    "ranked": 138518,
-    "unranked": 29262,
+    "totalFamilies": 167784,
+    "forms": 330180,
+    "ranked": 133190,
+    "unranked": 34594,
     "teachingScopeExcluded": 0
   },
-  "dataVersion": "2026-11-23-author-closeout-v1",
+  "dataVersion": "2026-11-27-final-integration-v1",
   "files": [
     {
       "path": "cpb/cpb-sight-words-100.json",
@@ -43,28 +43,28 @@
     },
     {
       "path": "reference/families.json.gz",
-      "byteSize": 210459,
-      "sha256": "037bfe70c274f6d28be9e644835f428b4527f97c78726da9c74610e31d20704e",
+      "byteSize": 210553,
+      "sha256": "ec6a3bbe90f95230a9ab2f2348028049ec73fd2a5b80eee9b4b775ea8fb85697",
       "compressionFormat": "gzip",
       "role": "SEALED_PRODUCT_PROJECTION"
     },
     {
       "path": "reference/forms.json.gz",
-      "byteSize": 3157828,
-      "sha256": "9956e0eee0b2f4ef792715fbb5cebd8eb0d52b2de4c2bfcd091ac52ec520e486",
+      "byteSize": 3176472,
+      "sha256": "6aa8f830f0e0ce7ec3fb876ceed162f57296217e9cadaac57fe3594fd0d1a064",
       "compressionFormat": "gzip",
       "role": "SEALED_PRODUCT_PROJECTION"
     },
     {
       "path": "reference/search-routes.json.gz",
-      "byteSize": 2745689,
-      "sha256": "0c63b90877be5f2ab078e094ec77a70f15c3801ad653250b9440b4978c7d2f1d",
+      "byteSize": 2769551,
+      "sha256": "0318f1409ddedddf2a5af38d0c25828891bbc3691239cb68bd55a8f7da8a3a8e",
       "compressionFormat": "gzip",
       "role": "SEALED_PRODUCT_PROJECTION"
     }
   ],
   "minimumAppVersion": "0.5.0",
-  "releaseDate": "2026-11-23",
+  "releaseDate": "2026-11-27",
   "schemaVersion": "1.0.0",
   "sourcePackages": [
     {

@@ -234,5 +234,47 @@
       "unranked": 29262,
       "teachingScopeExcluded": 0
     }
+  },
+  "2026-11-25-name-abbreviation-v1": {
+    "dataInventorySha256": "e580faa21801149ddf064ebd584afb57d7685e083e4f8c10c28b6da9cc78b8cc",
+    "sourceManifestSha256": "3f1c0785ec281481b85aedbfadd8e449fcd274beeae6d88fac9c62ef02887af4",
+    "counts": {
+      "candidate": 1661,
+      "inclusiveReference": 1661,
+      "referenceOnly": 0,
+      "totalFamilies": 167780,
+      "forms": 329202,
+      "ranked": 138517,
+      "unranked": 29263,
+      "teachingScopeExcluded": 0
+    }
+  },
+  "2026-11-26-unified-method-v1": {
+    "dataInventorySha256": "dfec9356f842933146c3b65991d00d5dd93185537464e155b20158029e1d11b2",
+    "sourceManifestSha256": "7f4b67a5ff6d6e05abd6ff20753fbf9cf7f45b8e017ec7b6a75b0adb82903801",
+    "counts": {
+      "candidate": 1615,
+      "inclusiveReference": 1615,
+      "referenceOnly": 0,
+      "totalFamilies": 167786,
+      "forms": 329026,
+      "ranked": 133161,
+      "unranked": 34625,
+      "teachingScopeExcluded": 0
+    }
+  },
+  "2026-11-27-final-integration-v1": {
+    "dataInventorySha256": "518f2c75764ff1c1f87962d22f262dbb90485b4a7acf5e1c951ae6e50843ad90",
+    "sourceManifestSha256": "a6f3bd58a978c972471419376a967d8d0a93263d32b8f7362ba0ae20c410e466",
+    "counts": {
+      "candidate": 1625,
+      "inclusiveReference": 1625,
+      "referenceOnly": 0,
+      "totalFamilies": 167784,
+      "forms": 330180,
+      "ranked": 133190,
+      "unranked": 34594,
+      "teachingScopeExcluded": 0
+    }
   }
 }

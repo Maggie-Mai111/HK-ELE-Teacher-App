@@ -129,5 +129,5 @@ export const hasFlag = (value: unknown): boolean => value === true || value === 
 export function familySetLabel(family: FamilyRecord): string {
   // Saved selections use full records even while a familiar-view search is open.
   const view = family.word_view === "familiar" ? "familiar" : "all";
-  return inCoverageFamily(family, "90", view) ? "90% list family" : inCoverageFamily(family, "95", view) ? "95% list family" : "Full database";
+  return inCoverageFamily(family, "90", view) ? "90% core list family" : inCoverageFamily(family, "95", view) ? "95% core list family" : "Full database";
 }

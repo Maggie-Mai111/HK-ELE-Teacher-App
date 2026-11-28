@@ -72,7 +72,7 @@ test("full database includes non-Candidate words and retries failed manifests an
     assert.equal(result.status, "RESOLVED");
     assert.equal(result.owners[0]?.candidate_member, 0);
     const page = await repository.browse({ scope: "full", sort: "overall", page: 1, pageSize: 25 });
-    assert.equal(page.availableItems, 167780);
+    assert.equal(page.availableItems, 167784);
   } finally {
     globalThis.fetch = original;
   }

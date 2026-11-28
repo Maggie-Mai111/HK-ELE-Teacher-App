@@ -1,3 +1,4 @@
+import { GuideHint, type GuideActions } from "../components/FirstVisitGuide";
 import { teacherBandLabel } from "../services/teacherLabels";
 import { MarkedContext } from "../components/MarkedContext";
 import { TextReviewActions, type TextReviewTools } from "../components/TextReviewActions";
@@ -38,6 +39,8 @@ import { teacherLevelLabel, vocabularyListLabel } from "../services/externalLeve
 import { colors, spacing } from "../theme/tokens";
 
 interface Props {
+  guide?: GuideActions | undefined;
+  onOpenSelectedWords?: () => void;
   basewordKey: string;
   selectedForm?: string;
   repository: HkeleRepository;
@@ -150,6 +153,8 @@ export function WordDetailScreen({
   selectedForm,
   backLabel = "← Back to results",
   sourceLabel = "Find words",
+  guide,
+  onOpenSelectedWords,
 }: Props) {
   const [detail, setDetail] = useState<FamilyDetail | null>(null);
   const [dataMode, setDataMode] = useState<DataMode>(() => repository.getDataMode());
@@ -260,6 +265,10 @@ export function WordDetailScreen({
             {selectedForm ? (
               <Text style={styles.caution}>Word family: {detail.family.display_family}</Text>
             ) : null}
+            {guide ? <GuideHint title="3 of 3 · Choose and keep a word" finish onFinish={guide.onFinish}
+              body={inList ? "Saved. Open Selected words to add a note or copy it." : "Mark May need explaining if useful. Tap Add to selected words to keep it."}>
+              {inList && onOpenSelectedWords ? <ActionButton label="Open Selected words" onPress={onOpenSelectedWords} /> : null}
+            </GuideHint> : null}
             {textEvidence?.context ? (
               <View style={styles.contextBox}>
                 <Text style={styles.caution}>In your text</Text>

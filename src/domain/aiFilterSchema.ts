@@ -56,6 +56,7 @@ export interface AiFilterRequest {
   query: string;
   locale: "en-HK" | "zh-HK";
   surface: "browse";
+  semanticSearch?: boolean;
 }
 
 export interface AiFilterGatewayRequest extends AiFilterRequest {
@@ -80,6 +81,8 @@ export interface AiFilterConditions extends UsReferenceConditions {
   msvlSubjects?: AiFilterMsvlSubject[];
   externalLevels?: string[];
   cpb100?: boolean;
+  semanticQuery?: string;
+  candidateWords?: string[];
   limit: number;
   sort: AiFilterSort;
 }
@@ -129,6 +132,8 @@ const filterKeys = new Set([
   "usGradeMatch",
   "usCollege",
   "cpb100",
+  "semanticQuery",
+  "candidateWords",
   "limit",
   "sort",
 ]);
@@ -240,11 +245,12 @@ function optionalStringArray(
 
 export function validateAiFilterRequest(value: unknown): AiFilterRequest {
   const record = objectValue(value, "request");
-  rejectUnknown(record, new Set(["query", "locale", "surface"]), "request");
+  rejectUnknown(record, new Set(["query", "locale", "surface", "semanticSearch"]), "request");
   return {
     query: boundedString(record.query, "query", AI_FILTER_MAX_QUERY_LENGTH),
     locale: enumValue(record.locale, ["en-HK", "zh-HK"] as const, "locale"),
     surface: enumValue(record.surface, ["browse"] as const, "surface"),
+    ...(record.semanticSearch === undefined ? {} : { semanticSearch: optionalBoolean(record, "semanticSearch")! }),
   };
 }
 
@@ -252,13 +258,14 @@ export function validateAiFilterGatewayRequest(value: unknown): AiFilterGatewayR
   const record = objectValue(value, "gateway request");
   rejectUnknown(
     record,
-    new Set(["query", "locale", "surface", "turnstileToken", "anonymousSessionId"]),
+    new Set(["query", "locale", "surface", "semanticSearch", "turnstileToken", "anonymousSessionId"]),
     "gateway request",
   );
   const request = validateAiFilterRequest({
     query: record.query,
     locale: record.locale,
     surface: record.surface,
+    ...(record.semanticSearch === undefined ? {} : { semanticSearch: record.semanticSearch }),
   });
   const anonymousSessionId = boundedString(
     record.anonymousSessionId,
@@ -358,6 +365,16 @@ export function validateAiFilterConditions(value: unknown): AiFilterConditions {
     );
   }
   assign("cpb100", optionalBoolean(record, "cpb100"));
+  if ((record.semanticQuery === undefined) !== (record.candidateWords === undefined))
+    throw new AiFilterValidationError("Topic searches need both a description and candidate words.");
+  if (record.semanticQuery !== undefined) {
+    assign("semanticQuery", boundedString(record.semanticQuery, "semanticQuery", 100));
+    const words = optionalStringArray(record, "candidateWords", 100, 60)!;
+    if (words.some(word => !/^[\p{L}][\p{L}\p{M}'’–-]*$/u.test(word)))
+      throw new AiFilterValidationError("Candidates must be single word forms.");
+    assign("candidateWords", words);
+  }
+
   if (
     result.overallRankMin &&
     result.overallRankMax &&
@@ -441,6 +458,18 @@ export function normalizeAiInterpreterResult(
     record.filters && typeof record.filters === "object" && !Array.isArray(record.filters)
       ? { scope: "full", limit: 25, sort: "overall", ...record.filters }
       : record.filters;
+  // Repeated candidate spellings are one suggestion, not additional search conditions.
+  if (filters && typeof filters === "object" && !Array.isArray(filters)) {
+    const candidates = (filters as Record<string, unknown>).candidateWords;
+    if (Array.isArray(candidates) && candidates.length <= 100 && candidates.every(word => typeof word === "string")) {
+      const unique = new Map<string, string>();
+      for (const word of candidates as string[]) {
+        const key = word.normalize("NFKC").trim().toLowerCase();
+        if (!unique.has(key)) unique.set(key, word.trim());
+      }
+      (filters as Record<string, unknown>).candidateWords = [...unique.values()];
+    }
+  }
   const normalized = {
     ...record,
     filters,

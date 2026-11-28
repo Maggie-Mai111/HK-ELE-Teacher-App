@@ -1,4 +1,4 @@
-import registryJson from "../../data/releases/2026-11-23-author-closeout-v1/identity/grammatical-relations.json";
+import registryJson from "../../data/releases/2026-11-27-final-integration-v1/identity/grammatical-relations.json";
 import type { RegisteredGrammaticalRelation } from "../domain/contracts";
 
 interface RegistryPayload {

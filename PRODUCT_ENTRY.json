@@ -1,9 +1,13 @@
 {
-  "version": 93,
-  "date": "2026-11-24",
-  "dataVersion": "2026-11-23-author-closeout-v1",
-  "status": "LOCAL_APP_READABLE_TYPE_NOT_DEPLOYED",
+  "version": 98,
+  "date": "2026-11-28",
+  "dataVersion": "2026-11-27-final-integration-v1",
+  "status": "LOCAL_ACCEPTED_NOT_DEPLOYED",
   "publicDeploymentPerformed": false,
   "dataChanged": false,
-  "masterEntry": "../PRODUCT_ENTRY.json"
+  "masterEntry": "../PRODUCT_ENTRY.json",
+  "methodCorrectionVersion": "2026-11-27-method-correction-v1",
+  "familiaritySourceCompletion": "2026-11-27-familiarity-source-completion-v1",
+  "metadataRevision": "2026-11-28-handoff-alignment-v1",
+  "metadataChanged": true
 }

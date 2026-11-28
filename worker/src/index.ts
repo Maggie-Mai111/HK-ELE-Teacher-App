@@ -5,7 +5,7 @@ import {
   type AiFilterRequest,
   normalizeAiInterpreterResult,
 } from "../../src/domain/aiFilterSchema";
-import { SYSTEM_PROMPT } from "./prompt";
+import { SYSTEM_PROMPT, LEGACY_SYSTEM_PROMPT } from "./prompt";
 import { validateAiFilterGatewayRequest, validateAiFilterResult } from "./validate";
 
 interface RateLimitBinding {
@@ -186,9 +186,9 @@ async function callDeepSeek(
           thinking: { type: "disabled" },
           temperature: 0,
           response_format: { type: "json_object" },
-          max_tokens: 768,
+          max_tokens: request.semanticSearch ? 2200 : 768,
           messages: [
-            { role: "system", content: SYSTEM_PROMPT },
+            { role: "system", content: request.semanticSearch ? SYSTEM_PROMPT : LEGACY_SYSTEM_PROMPT },
             { role: "user", content: request.query },
           ],
         }),
@@ -317,12 +317,14 @@ export async function handleRequest(
     query: checked.query,
     locale: checked.locale,
     surface: checked.surface,
+    ...(checked.semanticSearch === undefined ? {} : {semanticSearch: checked.semanticSearch}),
   };
   try {
     const rawResult = await callDeepSeek(providerRequest, env, fetcher);
     let result: ReturnType<typeof validateAiFilterResult>;
     try {
       result = validateAiFilterResult(normalizeAiInterpreterResult(rawResult, checked.locale));
+      if (!checked.semanticSearch && result.filters?.candidateWords) throw new Error("Legacy client cannot execute topic candidates.");
     } catch {
       throw new ProviderFailure("provider_result_schema");
     }

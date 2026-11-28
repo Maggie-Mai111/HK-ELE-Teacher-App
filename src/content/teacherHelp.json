@@ -31,12 +31,12 @@
       "Related forms, such as stress, stressed and stressful. Their meanings can differ."
     ],
     [
-      "All word forms / Generally familiar forms",
-      "All word forms searches the full database. Generally familiar forms is a smaller set estimated to be familiar in general English. Your class may know different words."
+      "All word forms / Familiarity-rated forms",
+      "All word forms searches the full database. Familiarity-rated forms uses BAWF familiar members completed with the existing familiarity estimates. Your class may know different words."
     ],
     [
-      "90% / 95% lists",
-      "These lists covered at least 90% or 95% of words in each of the study’s four Hong Kong text collections, counting repeats. Your passage may differ. The 95% list includes the 90% list."
+      "90% / 95% core lists",
+      "The 90% core list matched at least 90 in every 100 words in each group of Hong Kong texts we studied. The 95% core list adds more words to reach at least 95. Repeated words count each time; your text may differ. Knowing around 95% of the words in a text is a research-based starting target for basic reading comprehension with some support. Use these core lists to help choose words to teach. Check which words your class still needs help with."
     ],
     [
       "Overall family rank",
@@ -113,5 +113,5 @@
       "Tap Rate this word or Report a problem, then submit the form."
     ]
   ],
-  "vocabularySetHint": "Choose Generally familiar forms to use only spellings rated as familiar in general English. Your class may know different words."
+  "vocabularySetHint": "Choose Familiarity-rated forms to use forms supported by the existing familiarity estimates. Your class may know different words."
 }

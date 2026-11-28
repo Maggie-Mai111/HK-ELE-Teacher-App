@@ -1,3 +1,6 @@
+import { GuideHint, type GuideRun } from "../components/FirstVisitGuide";
+import { guideTextPlan } from "../services/firstVisitGuide";
+import teacherHelp from "../content/teacherHelp.json";
 import {WordViewSelector} from "../components/WordViewSelector";
 import { PassageCoverage } from "../components/PassageCoverage";
 import { occurrenceInCoverage, type CoverageTarget } from "../services/coverageLists";
@@ -54,6 +57,7 @@ type ResultFilter =
 type ResultSort = "occurrence" | "family";
 type Category = Exclude<ResultFilter, "all" | "cpb" | "outside">;
 interface Props {
+  guide?: GuideRun | undefined;
   onSessionWorkChange: (work: SessionWork) => void;
   onRevealSection: (section: View | null) => void;
   onOpenTeachingList: () => void;
@@ -77,6 +81,7 @@ export function CheckTextScreen({
   onOpenTeachingList,
   onRevealSection,
   onSessionWorkChange,
+  guide,
 }: Props) {
   const [text, setText] = useState("");
   const [coverageTarget, setCoverageTarget] = useState<CoverageTarget>("90");
@@ -214,6 +219,15 @@ export function CheckTextScreen({
   );
   const current = textResultsAreCurrent(text, checkedText);
   const showResults = results.length > 0 && current && !editing && !loading;
+  const handledGuideRequest = useRef(0);
+  useEffect(() => {
+    if (!guide || handledGuideRequest.current === guide.request) return;
+    handledGuideRequest.current = guide.request;
+    const plan = guideTextPlan({ draft: text, checkedText, editing,
+      photoWork: ocrWork || ocrOpen || loading, knowledgeWork: knowledgeWork || Object.keys(wordJudgements).length > 0 });
+    if (plan.useExample) changeText(teacherHelp.example.sentence);
+    setTimeout(() => onRevealSection(plan.stage === "explore" ? readerRef.current : editorRef.current), 0);
+  }, [guide, text, checkedText, editing, ocrWork, ocrOpen, loading, knowledgeWork, wordJudgements, onRevealSection]);
   const familyEvidence = (key: string, surface?: string): CheckedTextEvidence => {
     const forms = new Map<string, number>();
     for (const item of results) {
@@ -247,10 +261,13 @@ export function CheckTextScreen({
       <WordViewSelector />
       {editing || !current || !results.length ? (
         <>
+          {guide && ocrOpen && ocrReviewing ? <GuideHint title="1 of 3 · Check a text"
+            body="Review the photo text, then choose Use this text." onFinish={guide.onFinish} /> : null}
           <ProgressiveDisclosure title="Scan text from a photo" open={ocrOpen} onOpenChange={setOcrOpen} keepMounted>
             <OcrInputPanel currentText={text} onApplyText={applyPhotoText} onWorkChange={setOcrWork} onReviewChange={setOcrReviewing} />
           </ProgressiveDisclosure>
           {!(ocrOpen&&ocrReviewing)?<View ref={editorRef} style={styles.editor}>
+          {guide ? <GuideHint title="1 of 3 · Check a text" body={text.trim() ? "Tap Check text to explore these words." : "Paste a short text, then tap Check text."} onFinish={guide.onFinish} /> : null}
           <Text style={styles.editorLabel}>Text to check</Text>
           <AutoGrowingTextInput
             accessibilityLabel="Text to check"
@@ -316,7 +333,12 @@ export function CheckTextScreen({
                 {uniqueFamilies === 1 ? "family" : "families"}
               </Text>
             </View>
-            <Text style={styles.meta}>Tap a word for details or to mark May need explaining.</Text>
+            {guide ? <GuideHint title="2 of 3 · Explore a word"
+              body={results.some(item => textWordAction(item) === "family")
+                ? (results.some(item => item.surface.toLowerCase() === "stressed" && textWordAction(item) === "family") ? "Tap stressed to see its information and related forms." : "Tap a word to see its information and related forms.")
+                : "No automatic matches here. Edit the text to try again, or finish the guide."}
+              finish={!results.some(item => textWordAction(item) === "family")} onFinish={guide.onFinish} />
+              : <Text style={styles.meta}>Tap a word for details or to mark May need explaining.</Text>}
             {results.length > 80 ? (
               <ActionButton
                 kind="secondary"
@@ -449,7 +471,7 @@ export function CheckTextScreen({
               <Text style={styles.meta}>Choose a word to see where it appears in your text.</Text>
               {results.some(item=>item.normalizedAnalysis?.applied) ? <ProgressiveDisclosure title="Short forms and spelling variants">
                 <Text style={styles.meta}>Original text: {results.length} words.</Text>
-                <Text style={styles.meta}>With short forms and spelling variants expanded: {normalizedCounts(results).tokens} words; {normalizedCounts(results).families} matched families; {normalizedCounts(results).wordList} words in the 90% list.</Text>
+                <Text style={styles.meta}>With short forms and spelling variants expanded: {normalizedCounts(results).tokens} words; {normalizedCounts(results).families} matched families; {normalizedCounts(results).wordList} words in the 90% core list.</Text>
                 <Text style={styles.meta}>These extra counts do not change the percentage shown for your original text.</Text>
               </ProgressiveDisclosure> : null}
             <ProgressiveDisclosure title="Choose several words" keepMounted>
@@ -465,8 +487,8 @@ export function CheckTextScreen({
                 {(
                   [
                     ["all", `All (${results.length})`],
-                    ["outside", `Outside ${coverageTarget}% list (${results.filter(item=>!occurrenceInCoverage(item,coverageTarget)).length})`],
-                    ["candidate", `${coverageTarget}% list (${counts.candidate})`],
+                    ["outside", `Outside ${coverageTarget}% core list (${results.filter(item=>!occurrenceInCoverage(item,coverageTarget)).length})`],
+                    ["candidate", `${coverageTarget}% core list (${counts.candidate})`],
                     ["other", `Other words (${counts.other})`],
                     ["compound", `Compounds (${counts.compound})`],
                     ["grammar", `Short forms (${counts.grammar})`],

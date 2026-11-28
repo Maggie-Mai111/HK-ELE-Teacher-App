@@ -15,8 +15,8 @@ async function readJson(path: string, gzip = false): Promise<unknown> {
 test("offline A-main compact Core with ambiguity context package has exact family and form boundaries", async () => {
   const families = (await readJson("reference/families.json.gz", true)) as { rows: unknown[][] };
   const forms = (await readJson("reference/forms.json.gz", true)) as { rows: unknown[][] };
-  assert.equal(families.rows.length, 3603);
-  assert.equal(forms.rows.length, 59073);
+  assert.equal(families.rows.length, 3604);
+  assert.equal(forms.rows.length, 59393);
 });
 
 test("CPB output contains exactly unique ranks 1-100", async () => {

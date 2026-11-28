@@ -1,0 +1,77 @@
+{
+  "compatibilityRules": {
+    "compatibleSchemaMajor": 1,
+    "generalUnavailableMeaning": "SOURCE_COMPONENT_UNAVAILABLE_NOT_ZERO",
+    "incompatibleSchemaAction": "REFUSE_LOAD",
+    "incompatibleStructureUpdateChanges": "schemaVersion",
+    "ordinaryDataUpdateChanges": "dataVersion",
+    "stableFamilyKey": "baseword_key",
+    "stableFormKey": "form_key"
+  },
+  "counts": {
+    "candidate": 1625,
+    "inclusiveReference": 1625,
+    "referenceOnly": 0,
+    "totalFamilies": 167784,
+    "forms": 330180,
+    "ranked": 133190,
+    "unranked": 34594,
+    "teachingScopeExcluded": 0
+  },
+  "dataVersion": "2026-11-27-final-integration-v1",
+  "files": [
+    {
+      "path": "cpb/cpb-sight-words-100.json",
+      "byteSize": 29356,
+      "sha256": "880c87a5a686289353891926176b284b3957a240da74faea56a0b10c964f64a5",
+      "compressionFormat": "none",
+      "role": "SEALED_PRODUCT_PROJECTION"
+    },
+    {
+      "path": "identity/grammatical-relations.json",
+      "byteSize": 38053,
+      "sha256": "7aca47bfa405a6355300e444303d26934d158faf45bbb5cfc45bd5967279818a",
+      "compressionFormat": "none",
+      "role": "SEALED_PRODUCT_PROJECTION"
+    },
+    {
+      "path": "identity/identity-contract.json",
+      "byteSize": 1103,
+      "sha256": "69362ca81cc3268fd2ff3d29d8820ee6df9f45a6ec74807bee7a8c35c352ec64",
+      "compressionFormat": "none",
+      "role": "SEALED_PRODUCT_PROJECTION"
+    },
+    {
+      "path": "reference/families.json.gz",
+      "byteSize": 210553,
+      "sha256": "ec6a3bbe90f95230a9ab2f2348028049ec73fd2a5b80eee9b4b775ea8fb85697",
+      "compressionFormat": "gzip",
+      "role": "SEALED_PRODUCT_PROJECTION"
+    },
+    {
+      "path": "reference/forms.json.gz",
+      "byteSize": 3176472,
+      "sha256": "6aa8f830f0e0ce7ec3fb876ceed162f57296217e9cadaac57fe3594fd0d1a064",
+      "compressionFormat": "gzip",
+      "role": "SEALED_PRODUCT_PROJECTION"
+    },
+    {
+      "path": "reference/search-routes.json.gz",
+      "byteSize": 2769551,
+      "sha256": "0318f1409ddedddf2a5af38d0c25828891bbc3691239cb68bd55a8f7da8a3a8e",
+      "compressionFormat": "gzip",
+      "role": "SEALED_PRODUCT_PROJECTION"
+    }
+  ],
+  "minimumAppVersion": "0.5.0",
+  "releaseDate": "2026-11-27",
+  "schemaVersion": "1.0.0",
+  "sourcePackages": [
+    {
+      "packageId": "SEALED_FULL_BAWF_HKELE",
+      "path": "DATA_PROVENANCE.md",
+      "sha256": "1c6e5156f39f3e4f15265b7b8fd84c09456f65d46c5e6b55ac048edc2322ddc8",
+      "role": "USER_SELECTED_FULL_HANDOVER"
+    }
+  ]
+}

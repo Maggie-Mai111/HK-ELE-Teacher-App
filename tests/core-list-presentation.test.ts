@@ -29,7 +29,7 @@ test("teacher membership unifies Reference-only and other records without mutati
   ] as const) {
     const record = { set_membership: membership, candidate_member: member } as FamilyRecord;
     const before = JSON.stringify(record);
-    assert.equal(familySetLabel(record), member === 1 ? "90% list family" : label);
+    assert.equal(familySetLabel(record), member === 1 ? "90% core list family" : label);
     assert.equal(teacherWordListLabel(membership), label);
     assert.equal(JSON.stringify(record), before);
   }
@@ -39,8 +39,8 @@ test("teacher membership unifies Reference-only and other records without mutati
 test("list labels follow the ranking view of the record, including saved full records", () => {
   try {
     for (const [view, limit] of [
-      ["all", 2880],
-      ["familiar", 3558],
+      ["all", 2767],
+      ["familiar", 2805],
     ] as const) {
       const record = (rank: number | null) =>
         ({
@@ -49,7 +49,7 @@ test("list labels follow the ranking view of the record, including saved full re
           ...(view === "familiar" ? { word_view: view } : {}),
         }) as FamilyRecord;
       setWordView(view === "all" ? "familiar" : "all");
-      assert.equal(familySetLabel(record(limit)), "95% list family");
+      assert.equal(familySetLabel(record(limit)), "95% core list family");
       assert.equal(familySetLabel(record(limit + 1)), "Full database");
       assert.equal(familySetLabel(record(null)), "Full database");
     }
@@ -59,7 +59,7 @@ test("list labels follow the ranking view of the record, including saved full re
     );
     assert.equal(
       familySetLabel({ candidate_member: 1, overall_frequency_order: 1 } as FamilyRecord),
-      "90% list family",
+      "90% core list family",
     );
   } finally {
     setWordView("all");
@@ -79,7 +79,7 @@ test("every full-database label agrees with the sealed 2907-family list", () => 
   const manifest = read("public/hkele-data/manifest.json.gz") as { browse_fields: string[] };
   const list = read("public/hkele-data/" + config.files[0]!.path) as unknown[][];
   const expected = new Set(list.map((row) => row[manifest.browse_fields.indexOf("baseword_key")]));
-  assert.equal(expected.size, 2880);
+  assert.equal(expected.size, 2767);
   let included = 0;
   setWordView("familiar");
   try {
@@ -94,7 +94,7 @@ test("every full-database label agrees with the sealed 2907-family list", () => 
   } finally {
     setWordView("all");
   }
-  assert.equal(included, 2880);
+  assert.equal(included, 2767);
 });
 
 test("teacher Excel removes the lesson column while retaining notes, forms and backup data", () => {
@@ -126,7 +126,7 @@ test("teacher Excel removes the lesson column while retaining notes, forms and b
   assert.equal(JSON.stringify(item), before);
 });
 
-test("the A-main compact data contains 1669 Core families and four related-owner records", () => {
+test("the A-main compact data contains 1625 Core families and four related-owner records", () => {
   const packed = JSON.parse(
     gunzipSync(
       readFileSync(`data/releases/${CURRENT_RELEASE_VERSION}/reference/families.json.gz`),
@@ -138,8 +138,8 @@ test("the A-main compact data contains 1669 Core families and four related-owner
         packed.fields.map((field, index) => [field, row[index]]),
       ) as unknown as FamilyRecord,
   );
-  assert.equal(families.filter((family) => inTeacherWordScope(family, "core")).length, 1669);
-  assert.equal(families.filter((family) => inTeacherWordScope(family, "full")).length, 3603);
+  assert.equal(families.filter((family) => inTeacherWordScope(family, "core")).length, 1625);
+  assert.equal(families.filter((family) => inTeacherWordScope(family, "full")).length, 3604);
   const fabric = families.find((family) => !family.candidate_member)!;
   assert.equal(familySetLabel(fabric), "Full database");
   assert.equal(inTeacherWordScope(fabric, "core"), false);

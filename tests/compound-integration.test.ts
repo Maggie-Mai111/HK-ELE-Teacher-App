@@ -49,7 +49,7 @@ test("compound manifest identity tolerates Git CRLF while retaining content inte
   assert.equal(digest(canonicalCompoundManifestBytes(new TextEncoder().encode(crlf))), digest(lf));
   assert.notEqual(
     digest(
-      canonicalCompoundManifestBytes(new TextEncoder().encode(crlf.replace("57881", "57880"))),
+      canonicalCompoundManifestBytes(new TextEncoder().encode(crlf.replace("55959", "55958"))),
     ),
     digest(lf),
   );
@@ -85,7 +85,7 @@ test("compound repository adds exact records and leaves ordinary family ownershi
     assert.ok(normal.owners.some((owner) => owner.baseword_key === "coinsure"));
     assert.deepEqual(enhanced.owners, normal.owners);
     assert.equal(enhanced.status, normal.status);
-    assert.ok(enhanced.expression);
+    assert.equal(enhanced.expression, null);
     for (const query of ["class-room", "school bus", "classroomzzzz"])
       assert.equal(await lookupCompound(query), null);
     const before = await base.browse({ scope: "core", sort: "overall", page: 1, pageSize: 25 });
@@ -93,7 +93,7 @@ test("compound repository adds exact records and leaves ordinary family ownershi
       await repo.browse({ scope: "core", sort: "overall", page: 1, pageSize: 25 }),
       before,
     );
-    assert.equal(before.availableItems, 1669);
+    assert.equal(before.availableItems, 1625);
   }));
 test("passage compounds preserve original tokens and add no duplicate occurrences", async () =>
   withFiles(async (_base, repo) => {

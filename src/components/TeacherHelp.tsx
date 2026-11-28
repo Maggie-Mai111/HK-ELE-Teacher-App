@@ -2,16 +2,21 @@ import { useEffect, useRef, useState } from "react";
 import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import content from "../content/teacherHelp.json";
 import { colors, spacing } from "../theme/tokens";
+import { ActionButton } from "./ActionButton";
 import { ProgressiveDisclosure } from "./ProgressiveDisclosure";
 
 export function TeacherHelp({
   mode,
   onClose,
   returnFocusLabel,
+  onStartExample,
+  exampleReady = true,
 }: {
   mode: "guide" | "columns";
   onClose: () => void;
   returnFocusLabel: string;
+  onStartExample?: () => void;
+  exampleReady?: boolean;
 }) {
   const [topic, setTopic] = useState(mode);
   useEffect(() => setTopic(mode), [mode]);
@@ -84,20 +89,21 @@ export function TeacherHelp({
           <ScrollView key={topic} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
             {topic === "guide" ? (
               <>
+                {onStartExample ? <ActionButton label="Try an example" disabled={!exampleReady} onPress={onStartExample} /> : null}
                 {content.steps.map((step) => (
                   <View key={step.title} style={styles.item}>
                     <Text style={styles.label}>{step.title}</Text>
                     <Text style={styles.body}>{step.body}</Text>
                   </View>
                 ))}
-                <ProgressiveDisclosure title="Try this example">
+                {onStartExample ? null : <ProgressiveDisclosure title="Try this example">
                 <View style={styles.example}>
                   <Text selectable style={styles.sentence}>
                     {content.example.sentence}
                   </Text>
                   <Text style={styles.body}>{content.example.body}</Text>
                 </View>
-                </ProgressiveDisclosure>
+                </ProgressiveDisclosure>}
                 <ProgressiveDisclosure title="Other features">
                   {content.features.map(([title, body]) => (
                     <ProgressiveDisclosure key={title} title={title!}>

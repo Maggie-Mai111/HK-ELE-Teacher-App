@@ -150,6 +150,36 @@
       "ranked": 138518,
       "unranked": 29262,
       "teachingScopeExcluded": 0
+    },
+    "2026-11-25-name-abbreviation-v1": {
+      "candidate": 1661,
+      "inclusiveReference": 1661,
+      "referenceOnly": 0,
+      "totalFamilies": 167780,
+      "forms": 329202,
+      "ranked": 138517,
+      "unranked": 29263,
+      "teachingScopeExcluded": 0
+    },
+    "2026-11-26-unified-method-v1": {
+      "candidate": 1615,
+      "inclusiveReference": 1615,
+      "referenceOnly": 0,
+      "totalFamilies": 167786,
+      "forms": 329026,
+      "ranked": 133161,
+      "unranked": 34625,
+      "teachingScopeExcluded": 0
+    },
+    "2026-11-27-final-integration-v1": {
+      "candidate": 1625,
+      "inclusiveReference": 1625,
+      "referenceOnly": 0,
+      "totalFamilies": 167784,
+      "forms": 330180,
+      "ranked": 133190,
+      "unranked": 34594,
+      "teachingScopeExcluded": 0
     }
   }
 }

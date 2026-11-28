@@ -1,3 +1,4 @@
+import { familiarForm } from "./wordView";
 import type {
   FamilyDetail,
   FamilyRecord,
@@ -52,6 +53,12 @@ export function sortWordForms(
         return (sort === "frequency-asc" ? 1 : -1) * (a.frequency - b.frequency);
       return normalize(a.form.form).localeCompare(normalize(b.form.form), "en");
     });
+}
+
+export function previewWordForms(rows: ReturnType<typeof sortWordForms>, key: string, showAll = false) {
+  if (showAll) return rows;
+  const preferred = rows.filter(row => row.isSearch || familiarForm(key, row.form.normalized_form || row.form.form));
+  return preferred.length ? preferred : rows.slice(0, 1);
 }
 
 export function familySearchFormSummary(groups: FamilySearchGroup[], query: string): string {
