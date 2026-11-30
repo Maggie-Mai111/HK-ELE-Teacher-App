@@ -13,9 +13,8 @@ import policy from "../src/services/reader_highlight_policy.js";
 import type { ResolvedOccurrence, SearchFamilyOwner } from "../src/domain/hkele";
 
 test("App primary routing agrees with accepted Web routing for every current search spelling", () => {
-  const baseline=JSON.parse(readFileSync("../BASELINE.json","utf8"));
   const context:Record<string,unknown>={};
-  runInNewContext(readFileSync(baseline.product.web.source+"/text_primary_owner.js","utf8"),context);
+  runInNewContext(readFileSync("tests/fixtures/web-text-primary-owner.js.txt","utf8"),context);
   const web=(context.HKELE_TEXT_PRIMARY as {primary:(item:ResolvedOccurrence)=>ResolvedOccurrence}).primary;
   const read=(path:string)=>JSON.parse(gunzipSync(readFileSync("public/hkele-data/"+path)).toString());
   const manifest=read("manifest.json.gz");
