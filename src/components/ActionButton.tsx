@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text } from "react-native";
 
-import { colors, spacing } from "../theme/tokens";
+import { colors, touchTarget, typeScale } from "../theme/tokens";
 
 interface Props {
   label: string;
@@ -52,14 +52,15 @@ const styles = StyleSheet.create({
     borderRadius: 11,
     borderWidth: 1,
     justifyContent: "center",
-    minHeight: 48,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
+    minHeight: touchTarget,
+    minWidth: touchTarget,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
   },
   danger: { backgroundColor: colors.dangerSoft, borderColor: colors.danger },
   dangerLabel: { color: colors.danger },
   disabled: { opacity: 0.46 },
-  label: { fontSize: 18, fontWeight: "700", lineHeight: 25, textAlign: "center" },
+  label: { ...typeScale.control, fontWeight: "700", textAlign: "center" },
   pressed: { opacity: 0.72 },
   primary: { backgroundColor: colors.primary, borderColor: colors.primary },
   primaryLabel: { color: colors.surface },

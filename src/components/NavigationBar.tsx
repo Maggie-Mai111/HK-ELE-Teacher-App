@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { showSelectedWords } from "../services/textReviewService";
-import { colors, spacing } from "../theme/tokens";
+import { colors, spacing, touchTarget, typeScale } from "../theme/tokens";
 
 export type AppRoute = "home" | "browse" | "check" | "list" | "data" | "offline";
 
@@ -61,23 +61,22 @@ const styles = StyleSheet.create({
     justifyContent: "space-around",
     paddingBottom: spacing.xs,
     paddingHorizontal: spacing.xs,
-    paddingTop: spacing.sm,
+    paddingTop: spacing.xs,
   },
   item: {
     alignItems: "center",
     borderRadius: 12,
     justifyContent: "center",
-    minHeight: 48,
+    minHeight: touchTarget,
     flex: 1,
     maxWidth: 150,
-    minWidth: 72,
+    minWidth: touchTarget,
     paddingHorizontal: spacing.xs,
   },
   label: {
     textAlign: "center",
     color: colors.muted,
-    fontSize: 17,
-    lineHeight: 24,
+    ...typeScale.nav,
     fontWeight: "600",
   },
   pressed: { opacity: 0.72 },

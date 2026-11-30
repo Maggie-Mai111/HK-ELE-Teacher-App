@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 
-import { colors, spacing } from "../theme/tokens";
+import { colors, spacing, typeScale } from "../theme/tokens";
 
 interface Props {
   title: string;
@@ -20,6 +20,6 @@ export function ScreenHeader({ title, intro }: Props) {
 
 const styles = StyleSheet.create({
   box: { gap: spacing.xs },
-  heading: { color: colors.ink, fontSize: 31, fontWeight: "800", lineHeight: 38 },
-  intro: { color: colors.muted, fontSize: 18, lineHeight: 27 },
+  heading: { color: colors.ink, ...typeScale.pageTitle, fontWeight: "700" },
+  intro: { color: colors.muted, ...typeScale.body },
 });

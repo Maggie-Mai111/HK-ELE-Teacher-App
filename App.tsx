@@ -125,7 +125,8 @@ export default function App() {
   const appRepository = useMemo(() => wordView === "familiar" ? new WordViewRepository(repository,wordView) : repository, [wordView]);
   const detailRepository = useMemo(() => wordView === "familiar" ? new WordViewRepository(repository,wordView,detail?.selectedForm) : repository, [wordView,detail?.selectedForm]);
   const teaching = useTeachingList(repository);
-  const [helpOpen, setHelpOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState<"guide" | "example" | null>(null);
+  const [guideExample, setGuideExample] = useState<string>();
   const guideChoice = useMemo(() => createGuidePreference(AsyncStorage), []);
   const [guideReady, setGuideReady] = useState(false);
   const [guideSeen, setGuideSeen] = useState(false);
@@ -142,10 +143,10 @@ export default function App() {
     setGuideMode(null); setGuideSeen(true); void guideChoice.remember();
   };
   const firstGuide = guideMode && !privacyOpen && !helpOpen && !feedbackRequest
-    ? { request: guideRequest, onFinish: finishGuide } : undefined;
+    ? { request: guideRequest, onFinish: finishGuide, exampleText: guideExample } : undefined;
   const showGuideInvitation = offerFirstVisitGuide({
     ready: guideReady && privacyReady && teaching.ready,
-    seen: guideSeen, returningUser, blocked: privacyOpen || firstVisit || helpOpen || Boolean(feedbackRequest) || Boolean(guideMode),
+    seen: guideSeen, returningUser, blocked: privacyOpen || firstVisit || Boolean(helpOpen) || Boolean(feedbackRequest) || Boolean(guideMode),
     findWords: route === "browse" && !detail,
     hasSavedWords: teaching.lessons.some(lesson => lesson.items.length > 0), work: sessionWork,
   });
@@ -204,9 +205,10 @@ export default function App() {
     setRoute(next);
   };
 
-  const startGuide = (target: "browse" | "check") => {
+  const startGuide = (target: "browse" | "check", exampleText?: string) => {
+    setGuideExample(exampleText);
     if (!teaching.ready || privacyOpen || firstVisit) return;
-    setHelpOpen(false); setGuideSeen(true); void guideChoice.remember();
+    setHelpOpen(null); setGuideSeen(true); void guideChoice.remember();
     scrollPositions.current[target] = 0;
     if (target === "browse") scrollRef.current?.scrollTo({ y: 0, animated: false });
     navigate(target);
@@ -247,7 +249,7 @@ export default function App() {
             >
               <View ref={pageRef} style={styles.page}>
                 <AppMenu
-                  onHelp={() => setHelpOpen(true)}
+                  onHelp={() => setHelpOpen("guide")}
                   onSavedWords={() => navigate("list")}
                   onOffline={() => navigate("offline")}
                   onOpenAbout={() => navigate("data")}
@@ -279,6 +281,7 @@ export default function App() {
                     guide={detail.previousRoute === guideMode ? firstGuide : undefined}
                     onOpenSelectedWords={() => navigate("list")}
                     onFeedback={setFeedbackRequest}
+                    onReadWordCard={() => setHelpOpen("example")}
                     onRevealWordCard={revealTextSection}
                     basewordKey={detail.basewordKey}
                     backLabel={
@@ -361,7 +364,16 @@ export default function App() {
                 0,
               )}
             />
-            {helpOpen ? <TeacherHelp mode="guide" returnFocusLabel="Open menu" onClose={() => setHelpOpen(false)} onStartLookup={() => startGuide("browse")} onStartText={() => startGuide("check")} exampleReady={teaching.ready} /> : null}
+            {helpOpen ? (
+              <TeacherHelp
+                mode={helpOpen}
+                returnFocusLabel={helpOpen === "example" ? "How to read this card" : "Open menu"}
+                onClose={() => setHelpOpen(null)}
+                onStartLookup={() => startGuide("browse")}
+                onStartText={(exampleText) => startGuide("check", exampleText)}
+                exampleReady={teaching.ready}
+              />
+            ) : null}
             <FeedbackPanel request={feedbackRequest} onClose={() => setFeedbackRequest(null)} />
           </>
         ) : !privacyReady ? (

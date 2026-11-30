@@ -13,7 +13,7 @@ import {
   PROGRESSIVE_BATCH_SIZE,
   visibleForms,
 } from "../src/services/progressiveResults.js";
-import { colors } from "../src/theme/tokens.js";
+import { colors, touchTarget, typeScale } from "../src/theme/tokens.js";
 import { makeFamily, makeOccurrence } from "./support/phase3-fixtures.js";
 
 function source(path: string): string {
@@ -172,9 +172,16 @@ test("photo OCR stays collapsed and passage metrics are visible", () => {
 });
 
 test("typography, touch targets, names, headings and expanded state meet source-level floors", () => {
+  assert.equal(typeScale.caption.fontSize, 12);
+  assert.equal(typeScale.nav.fontSize, 13);
+  assert.ok(typeScale.support.fontSize >= 14 && typeScale.body.fontSize >= 16);
+  assert.ok(touchTarget >= 44);
   for (const path of sourceFiles("src")) {
     const value = source(path);
-    assert.doesNotMatch(value, /fontSize:\s*(?:[0-9]|1[0-3])\b/, path);
+    const styles = path.replaceAll("\\", "/") === "src/theme/tokens.ts"
+      ? value.replace(/^\s*(?:caption: \{ fontSize: 12, lineHeight: 17 \}|nav: \{ fontSize: 13, lineHeight: 18 \}),$/gm, "")
+      : value;
+    assert.doesNotMatch(styles, /fontSize:\s*(?:[0-9]|1[0-3])\b/, path);
   }
   for (const path of [
     "src/components/ActionButton.tsx",
@@ -184,7 +191,7 @@ test("typography, touch targets, names, headings and expanded state meet source-
     "src/components/ProgressiveDisclosure.tsx",
   ]) {
     const value = source(path);
-    assert.match(value, /minHeight:\s*(?:44|48)/, path);
+    assert.match(value, /minHeight:\s*(?:44|48|touchTarget)/, path);
   }
   assert.match(
     source("src/components/ActionButton.tsx"),

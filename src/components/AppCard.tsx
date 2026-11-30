@@ -1,7 +1,7 @@
 import type { PropsWithChildren } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
-import { colors, spacing } from "../theme/tokens";
+import { colors, spacing, typeScale } from "../theme/tokens";
 
 interface AppCardProps extends PropsWithChildren {
   title: string;
@@ -25,12 +25,11 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     borderWidth: 1,
     gap: spacing.sm,
-    padding: spacing.lg,
+    padding: spacing.md,
   },
   title: {
     color: colors.ink,
-    fontSize: 20,
+    ...typeScale.section,
     fontWeight: "700",
-    lineHeight: 27,
   },
 });

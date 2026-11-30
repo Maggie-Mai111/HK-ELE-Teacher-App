@@ -1,9 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import content from "../content/teacherHelp.json";
-import { colors, spacing } from "../theme/tokens";
+import { colors, spacing, touchTarget, typeScale } from "../theme/tokens";
 import { ActionButton } from "./ActionButton";
 import { ProgressiveDisclosure } from "./ProgressiveDisclosure";
+
+const topics = [
+  { key: "guide", label: "Getting started" },
+  { key: "example", label: "Worked example" },
+  { key: "columns", label: "Word information" },
+] as const;
+type HelpTopic = typeof topics[number]["key"];
 
 export function TeacherHelp({
   mode,
@@ -13,11 +20,11 @@ export function TeacherHelp({
   onStartText,
   exampleReady = true,
 }: {
-  mode: "guide" | "columns";
+  mode: HelpTopic;
   onClose: () => void;
   returnFocusLabel: string;
   onStartLookup?: () => void;
-  onStartText?: () => void;
+  onStartText?: (exampleText?: string) => void;
   exampleReady?: boolean;
 }) {
   const [topic, setTopic] = useState(mode);
@@ -81,7 +88,7 @@ export function TeacherHelp({
             </Pressable>
           </View>
           <View role="tablist" accessibilityLabel="Help topics" style={styles.topics}>
-            {([{ key: "guide", label: "Getting started" }, { key: "columns", label: "Word information" }] as const).map(item => (
+            {topics.map(item => (
               <Pressable key={item.key} accessibilityRole="tab" accessibilityState={{ selected: topic === item.key }} aria-selected={topic === item.key}
                 onPress={() => setTopic(item.key)} style={[styles.topic, topic === item.key && styles.topicActive]}>
                 <Text style={[styles.topicLabel, topic === item.key && styles.topicLabelActive]}>{item.label}</Text>
@@ -117,11 +124,55 @@ export function TeacherHelp({
                   ))}
                 </ProgressiveDisclosure>
               </>
+            ) : topic === "example" ? (
+              <WorkedExample onStartText={onStartText} exampleReady={exampleReady} />
             ) : definitions}
           </ScrollView>
         </View>
       </View>
     </Modal>
+  );
+}
+
+
+function WorkedExample({ onStartText, exampleReady }: {
+  onStartText?: ((exampleText?: string) => void) | undefined;
+  exampleReady: boolean;
+}) {
+  const item = content.workedExample;
+  const { list, matched, total, outside } = item.coverage;
+  const [before, after] = item.passage.split(item.word);
+  return (
+    <>
+      <View style={styles.item}>
+        <Text accessibilityRole="header" aria-level={2} style={styles.label}>{item.title}</Text>
+        <Text style={styles.body}>{item.question}</Text>
+        <View style={styles.example}>
+          <Text selectable style={styles.body}>{before}<Text style={styles.sentence}>{item.word}</Text>{after}</Text>
+        </View>
+      </View>
+      <View style={styles.item}>
+        <Text accessibilityRole="header" aria-level={3} style={styles.caseWord}>{item.word}</Text>
+        <Text style={styles.caseLabel}>Word family · {item.family}</Text>
+        {item.records.map(record => (
+          <View key={record.label} style={styles.caseField}>
+            <Text style={styles.caseLabel}>{record.label}</Text>
+            <Text style={styles.caseValue}>{record.value}</Text>
+            <Text style={styles.body}>{record.body}</Text>
+          </View>
+        ))}
+      </View>
+      <View style={styles.item}>
+        <Text accessibilityRole="header" aria-level={3} style={styles.label}>Read the coverage result</Text>
+        <Text style={styles.caseValue}>{matched} of {total} words on the {list}% core list</Text>
+        <Text style={styles.body}><Text style={styles.caseValue}>{outside}</Text> is the one word outside this list. This count shows what matches the list. Ask which words your pupils know.</Text>
+      </View>
+      <View style={styles.item}>
+        <Text accessibilityRole="header" aria-level={3} style={styles.label}>Choose what to teach</Text>
+        <Text style={styles.body}>{item.decision}</Text>
+        {onStartText ? <ActionButton label="Try this passage" disabled={!exampleReady} onPress={() => onStartText(item.passage)} /> : null}
+      </View>
+    </>
   );
 }
 
@@ -150,20 +201,24 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
-  title: { fontSize: 23, lineHeight: 30, fontWeight: "800", flex: 1, color: colors.ink },
-  close: { minHeight: 44, paddingHorizontal: spacing.sm, justifyContent: "center" },
-  closeLabel: { fontSize: 18, fontWeight: "700", color: colors.primary },
-  content: { padding: spacing.md, gap: spacing.lg },
+  title: { ...typeScale.pageTitle, fontWeight: "700", flex: 1, color: colors.ink },
+  close: { minHeight: touchTarget, minWidth: touchTarget, paddingHorizontal: spacing.sm, justifyContent: "center" },
+  closeLabel: { ...typeScale.control, fontWeight: "700", color: colors.primary },
+  content: { padding: spacing.md, gap: spacing.md },
   topics: { flexDirection: "row", gap: spacing.xs, paddingHorizontal: spacing.sm, paddingTop: spacing.sm },
-  topic: { flex: 1, minHeight: 44, borderWidth: 1, borderColor: colors.border, borderRadius: 8, alignItems: "center", justifyContent: "center", padding: spacing.xs },
+  topic: { flex: 1, minWidth: 0, minHeight: touchTarget, borderWidth: 1, borderColor: colors.border, borderRadius: 8, alignItems: "center", justifyContent: "center", padding: spacing.xs },
   topicActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  topicLabel: { fontSize: 18, lineHeight: 26, fontWeight: "700", color: colors.ink, textAlign: "center" },
+  topicLabel: { ...typeScale.nav, fontWeight: "700", color: colors.ink, textAlign: "center" },
   topicLabelActive: { color: colors.surface },
   items: { gap: spacing.md },
   item: { gap: spacing.xs },
-  label: { fontSize: 19, fontWeight: "800", lineHeight: 27, color: colors.ink },
-  body: { fontSize: 18, lineHeight: 28, color: colors.ink },
-  sentence: { fontSize: 19, lineHeight: 28, fontWeight: "600", color: colors.primary },
+  label: { ...typeScale.section, fontWeight: "700", color: colors.ink },
+  body: { ...typeScale.body, color: colors.ink },
+  sentence: { ...typeScale.reading, fontWeight: "600", color: colors.primary },
+  caseWord: { ...typeScale.wordTitle, fontWeight: "700", color: colors.ink },
+  caseField: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border, paddingTop: spacing.sm, gap: 4 },
+  caseLabel: { ...typeScale.support, color: colors.muted, fontWeight: "600" },
+  caseValue: { ...typeScale.body, color: colors.primary, fontWeight: "700" },
   example: {
     gap: spacing.sm,
     backgroundColor: colors.primarySoft,

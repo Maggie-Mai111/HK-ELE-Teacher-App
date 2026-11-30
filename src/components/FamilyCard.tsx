@@ -1,73 +1,42 @@
-import { FamilyListBadges } from "./FamilyListBadges";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { type FamilyRecord } from "../domain/hkele";
-import { colors, spacing } from "../theme/tokens";
-import { ActionButton } from "./ActionButton";
-import { EvidenceBadge } from "./EvidenceBadge";
+import type { FamilyRecord } from "../domain/hkele";
 import type { DisplayedWordRow } from "../services/externalLevelPresentation";
+import { colors, spacing, touchTarget, typeScale } from "../theme/tokens";
+import { ActionButton } from "./ActionButton";
+import { FamilyListBadges } from "./FamilyListBadges";
 
 interface Props {
   family: DisplayedWordRow;
   onOpen: (family: FamilyRecord) => void;
   onAdd: (family: FamilyRecord) => void;
   added: boolean;
-  matchNote?: string;
   canAdd?: boolean;
   selectedForm?: string | undefined;
 }
 
-const shown = (value: unknown) =>
-  value === null || value === undefined || value === "" ? "—" : String(value);
-
-export function FamilyCard({
-  family,
-  onOpen,
-  onAdd,
-  added,
-  matchNote,
-  canAdd = true,
-  selectedForm,
-}: Props) {
+export function FamilyCard({ family, onOpen, onAdd, added, canAdd = true, selectedForm }: Props) {
+  const word = selectedForm || family.display_family;
+  const stage = family.displayedForm.firstSeen;
   return (
-    <View style={styles.card}>
+    <View style={styles.row}>
       <Pressable
-        accessibilityLabel={`Open word detail for ${selectedForm || family.display_family}`}
         accessibilityRole="button"
+        accessibilityLabel={`Open word detail for ${word}`}
         onPress={() => onOpen(family)}
-        style={({ pressed }) => pressed && styles.pressed}
+        style={({ pressed }) => [styles.wordButton, pressed && styles.pressed]}
       >
-        <View style={styles.titleRow}>
-          <Text style={styles.title}>{selectedForm || family.display_family}</Text>
-          <FamilyListBadges family={family} />
+        <View style={styles.identity}>
+          <Text style={styles.word}>{word}</Text>
+          <FamilyListBadges family={family} showOutside={false} />
         </View>
-        {selectedForm ? (
-          <Text style={styles.match}>Family: {family.display_family}</Text>
-        ) : matchNote ? (
-          <Text style={styles.match}>{matchNote}</Text>
-        ) : null}
-        <Text style={styles.meta}>
-          {selectedForm ? "Overall family rank" : "Overall family rank"}{" "}
-          {shown(family.overall_frequency_order)} · HK family rank{" "}
-          {shown(family.current_hk_frequency_rank)}
-        </Text>
-        <View style={styles.evidence}>
-          <EvidenceBadge
-            label="First seen in HK textbooks"
-            value={family.displayedForm.firstSeen}
-            tone="textbook"
-          />
-          <EvidenceBadge
-            label="US grade reference"
-            value={family.displayedForm.external}
-            tone="external"
-          />
-        </View>
+        {stage && stage !== "—" ? <Text style={styles.stage}>HK textbooks · {stage}</Text> : null}
       </Pressable>
       <ActionButton
         disabled={added || !canAdd}
         kind="secondary"
-        label={added ? "Selected" : "Add to selected words"}
+        label={added ? "Added" : "Add"}
+        accessibilityLabel={added ? `${word} added to selected words` : `Add ${word} to selected words`}
         onPress={() => onAdd(family)}
       />
     </View>
@@ -75,28 +44,14 @@ export function FamilyCard({
 }
 
 const styles = StyleSheet.create({
-  badge: {
-    backgroundColor: colors.subdued,
-    borderRadius: 999,
-    color: colors.primary,
-    fontSize: 18,
-    fontWeight: "700",
-    overflow: "hidden",
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
+  row: {
+    flexDirection: "row", alignItems: "center", gap: spacing.sm,
+    paddingVertical: spacing.xs, paddingHorizontal: spacing.sm,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border,
   },
-  card: {
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderRadius: 15,
-    borderWidth: 1,
-    gap: spacing.sm,
-    padding: spacing.md,
-  },
-  match: { color: colors.accent, fontSize: 18, fontWeight: "700" },
-  evidence: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs, marginTop: spacing.sm },
-  meta: { color: colors.muted, fontSize: 18, lineHeight: 26, marginTop: spacing.xs },
+  wordButton: { flex: 1, minWidth: 0, minHeight: touchTarget, justifyContent: "center", gap: 2 },
+  identity: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: spacing.xs },
+  word: { ...typeScale.section, color: colors.primary, fontWeight: "700", flexShrink: 1, textDecorationLine: "underline" },
+  stage: { ...typeScale.support, color: colors.muted },
   pressed: { opacity: 0.72 },
-  title: { color: colors.ink, flex: 1, fontSize: 22, fontWeight: "700" },
-  titleRow: { alignItems: "center", flexDirection: "row", gap: spacing.sm },
 });

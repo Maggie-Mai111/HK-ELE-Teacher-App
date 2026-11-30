@@ -7,7 +7,8 @@ import { resolveTextPrimary } from "../src/services/textPrimaryOwner";
 import { StaticShardRepository } from "../src/data/StaticShardRepository";
 import { scanTeacherText } from "../src/services/tokenizer";
 import { setWordView } from "../src/services/wordView";
-import { passageCoverage } from "../src/services/coverageLists";
+import { occurrenceInCoverage, passageCoverage } from "../src/services/coverageLists";
+import help from "../src/content/teacherHelp.json";
 import { readerMarks } from "../src/services/readerHighlights";
 import policy from "../src/services/reader_highlight_policy.js";
 import type { ResolvedOccurrence, SearchFamilyOwner } from "../src/domain/hkele";
@@ -65,6 +66,36 @@ test("full Check a text stays independent of familiar Find words, including prim
     assert.ok(policy.rankOptions.find(option=>option.value==="rank6")?.label.includes("29,887"));
     assert.equal(results.filter(item=>readerMarks(item,{...policy.plain,list:"98"},"98").list).length,passageCoverage(results,"98").included);
   }finally{globalThis.fetch=original;setWordView("all");}
+});
+
+test("the worked guide example agrees with the current word records and passage coverage", async () => {
+  const { word, family, records, passage, coverage } = help.workedExample;
+  const original = globalThis.fetch;
+  globalThis.fetch = async input => new Response(new Uint8Array(
+    readFileSync("public/hkele-data/" + String(input).split("/hkele-data/")[1]!.split("?")[0]),
+  ));
+  try {
+    const repo = new StaticShardRepository("https://fixture.invalid/hkele-data");
+    const detail = await repo.getFamily(family);
+    const form = detail.forms.find(item => item.form === word);
+    assert.ok(form);
+    const values = Object.fromEntries(records.map(({ label, value }) => [label, value]));
+    assert.equal(values["First seen in HK textbooks"], form.first_seen_hk_textbooks);
+    assert.equal(values["US grade reference"], form.external_level_reference);
+    assert.equal(values["Academic Word List (AWL)"], form.awl ? "Listed" : "—");
+    assert.equal(values["Middle School Vocabulary List (MSVL)"], String(form.msvl ?? "").replaceAll(" | ", " · "));
+    assert.equal(values["HK family rank"], String(detail.family.current_hk_frequency_rank));
+
+    const resolved = (await repo.resolveOccurrences(passage, scanTeacherText(passage).occurrences))
+      .map(resolveTextPrimary);
+    assert.equal(coverage.list, "95");
+    const summary = passageCoverage(resolved, "95");
+    assert.deepEqual([summary.included, summary.total], [coverage.matched, coverage.total]);
+    assert.deepEqual(resolved.filter(item => !occurrenceInCoverage(item, "95")).map(item => item.surface),
+      [coverage.outside]);
+  } finally {
+    globalThis.fetch = original;
+  }
 });
 
 test("genuinely competing owners and blocked primary records are not silently collapsed",()=>{

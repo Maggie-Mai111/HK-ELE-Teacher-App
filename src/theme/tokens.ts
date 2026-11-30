@@ -34,3 +34,17 @@ export const spacing = {
   lg: 24,
   xl: 32,
 } as const;
+
+export const typeScale = {
+  pageTitle: { fontSize: 24, lineHeight: 30 },
+  wordTitle: { fontSize: 26, lineHeight: 32 },
+  section: { fontSize: 18, lineHeight: 24 },
+  body: { fontSize: 16, lineHeight: 23 },
+  reading: { fontSize: 17, lineHeight: 27 },
+  support: { fontSize: 14, lineHeight: 20 },
+  control: { fontSize: 15, lineHeight: 21 },
+  nav: { fontSize: 13, lineHeight: 18 },
+  caption: { fontSize: 12, lineHeight: 17 },
+} as const;
+
+export const touchTarget = 44;

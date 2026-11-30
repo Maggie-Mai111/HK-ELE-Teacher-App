@@ -21,7 +21,7 @@ import {
   type FamilySearchGroup,
   type WordFormSort,
 } from "../services/wordFamilySearch";
-import { colors, spacing } from "../theme/tokens";
+import { colors, spacing, typeScale } from "../theme/tokens";
 import { ActionButton } from "./ActionButton";
 import { ChoiceChip } from "./ChoiceChip";
 import { ProgressiveDisclosure } from "./ProgressiveDisclosure";
@@ -201,18 +201,18 @@ const styles = StyleSheet.create({
     padding: spacing.md,
   },
   familyHeader: { gap: 3, alignItems: "flex-start" },
-  heading: { fontSize: 26, lineHeight: 33, fontWeight: "800", color: colors.ink },
-  familyLabel: { fontSize: 15, lineHeight: 21, color: colors.muted },
+  heading: { ...typeScale.pageTitle, fontWeight: "800", color: colors.ink },
+  familyLabel: { ...typeScale.support, color: colors.muted },
   ranks: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, borderRadius: 9,
     backgroundColor: colors.canvas, paddingHorizontal: spacing.sm, paddingVertical: 7 },
   rankField: { flexGrow: 1, flexBasis: 90, gap: 2 },
-  rankValue: { fontSize: 21, lineHeight: 26, color: colors.ink, fontWeight: "800" },
+  rankValue: { ...typeScale.section, color: colors.ink, fontWeight: "800" },
   toolbar: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: spacing.xs,
     borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 2 },
-  formsCount: { fontSize: 15, lineHeight: 22, color: colors.muted },
+  formsCount: { ...typeScale.support, color: colors.muted },
   toggleForms: { minHeight: 44, justifyContent: "center", paddingHorizontal: 8 },
   toggleLabel: { fontSize: 16, lineHeight: 22, color: colors.primary, fontWeight: "700", textDecorationLine: "underline" },
-  note: { fontSize: 18, lineHeight: 26, color: colors.muted },
+  note: { ...typeScale.body, color: colors.muted },
   wordRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -227,7 +227,7 @@ const styles = StyleSheet.create({
     borderLeftWidth: 4,
     borderRadius: 8,
   },
-  wordButton: { flex: 1, minWidth: 0, minHeight: 48, justifyContent: "center" },
-  word: { color: colors.primary, fontSize: 20, lineHeight: 27, fontWeight: "800", textDecorationLine: "underline" },
+  wordButton: { flex: 1, minWidth: 0, minHeight: 44, justifyContent: "center" },
+  word: { color: colors.primary, ...typeScale.section, fontWeight: "800", textDecorationLine: "underline" },
   marker: { color: colors.muted, fontSize: 14, lineHeight: 20 },
 });

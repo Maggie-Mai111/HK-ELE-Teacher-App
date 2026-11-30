@@ -17,7 +17,7 @@ import { nextBatchSize, PROGRESSIVE_BATCH_SIZE, visibleForms } from "../services
 import { teacherBandLabel } from "../services/teacherLabels";
 import type { TeachingListStore } from "../services/teachingListService";
 import { selectedFormEvidence, selectedWordForm, type CheckedTextEvidence } from "../services/textReaderService";
-import { colors, spacing } from "../theme/tokens";
+import { colors, spacing, typeScale } from "../theme/tokens";
 
 interface Props {
   guide?: GuideActions | undefined;
@@ -28,6 +28,7 @@ interface Props {
   teaching: TeachingListStore;
   onBack: () => void;
   onRevealWordCard: (card: View | null) => void;
+  onReadWordCard: () => void;
   backLabel?: string;
   onFeedback: (request: FeedbackRequest) => void;
   textEvidence?: CheckedTextEvidence;
@@ -114,6 +115,7 @@ export function WordDetailScreen({
   onBack,
   onFeedback,
   onRevealWordCard,
+  onReadWordCard,
   textEvidence,
   textTools,
   selectedForm,
@@ -210,14 +212,20 @@ export function WordDetailScreen({
           <FamilyListBadges family={family} />
         </View>
         <DataModeNotice mode={dataMode} />
+        <View style={styles.recordsHead}>
+          <Text accessibilityRole="header" aria-level={2} style={styles.sectionTitle}>Teaching records</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="How to read this card" onPress={onReadWordCard} style={styles.cardHelp}>
+            <Text style={styles.feedbackText}>How to read this card</Text>
+          </Pressable>
+        </View>
         <View style={styles.fields}>
-          <DetailField label="Overall family rank" value={family.overall_frequency_order} />
-          <DetailField label="HK family rank / band" value={hkRank} />
           <DetailField label="First seen in HK textbooks" value={evidence.firstSeen || (sourceLabel === "Check a text" ? "No HK textbook record" : null)} />
           <DetailField label="US grade reference" value={teacherLevelLabel(activeForm?.external_level_reference)} />
           <DetailField label="Academic Word List (AWL)" value={evidence.awl ? "Listed" : null} />
           <DetailField label="Middle School Vocabulary List (MSVL)" value={msvl} />
           <DetailField label="Subject links" value={subjectLinks.join(" · ")} />
+          <DetailField label="HK family rank / band" value={hkRank} />
+          <DetailField label="Overall family rank" value={family.overall_frequency_order} />
           {wordParts.map(({label,value}) => <DetailField key={label} label={label} value={value} />)}
         </View>
         {isOriginal && textEvidence?.context ? (
@@ -272,21 +280,23 @@ const styles = StyleSheet.create({
   card: { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: 14, borderWidth: 1,
     gap: spacing.sm, padding: spacing.md, minWidth: 0 },
   identity: { gap: 4, alignItems: "flex-start" },
-  heading: { color: colors.ink, fontSize: 32, lineHeight: 39, fontWeight: "800", maxWidth: "100%" },
-  family: { color: colors.muted, fontSize: 16, lineHeight: 22 },
+  heading: { color: colors.ink, ...typeScale.wordTitle, fontWeight: "700", maxWidth: "100%" },
+  family: { color: colors.muted, ...typeScale.support },
   listBadge: { backgroundColor: colors.primarySoft, color: colors.primary, borderRadius: 8, overflow: "hidden",
     paddingHorizontal: 9, paddingVertical: 4, fontSize: 15, lineHeight: 20, fontWeight: "700", maxWidth: "100%" },
   fields: { flexDirection: "row", flexWrap: "wrap", columnGap: spacing.sm, rowGap: 0 },
   field: { flexBasis: "46%", flexGrow: 1, minWidth: 0, paddingVertical: 7, gap: 2,
     borderTopColor: colors.border, borderTopWidth: StyleSheet.hairlineWidth },
-  fieldLabel: { color: colors.muted, fontSize: 15, lineHeight: 20, fontWeight: "600" },
-  fieldValue: { color: colors.ink, fontSize: 17, lineHeight: 24, fontWeight: "600" },
+  fieldLabel: { color: colors.muted, ...typeScale.support, fontWeight: "600" },
+  fieldValue: { color: colors.ink, ...typeScale.body, fontWeight: "600" },
   contextBox: { backgroundColor: colors.canvas, borderRadius: 8, padding: spacing.sm, gap: 2 },
   context: { color: colors.ink, fontSize: 17, lineHeight: 25 },
   feedback: { flexDirection: "row", flexWrap: "wrap", columnGap: spacing.md },
+  recordsHead: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", columnGap: spacing.sm },
+  cardHelp: { minHeight: 44, justifyContent: "center", alignSelf: "flex-start" },
   feedbackLink: { justifyContent: "center", minHeight: 44 },
   feedbackText: { color: colors.primary, fontSize: 15, lineHeight: 22, textDecorationLine: "underline" },
-  sectionTitle: { color: colors.ink, fontSize: 21, lineHeight: 28, fontWeight: "800" },
+  sectionTitle: { color: colors.ink, ...typeScale.section, fontWeight: "700" },
   formRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm, paddingVertical: 6,
     borderTopColor: colors.border, borderTopWidth: StyleSheet.hairlineWidth },
   formInfo: { flex: 1, minWidth: 0 },

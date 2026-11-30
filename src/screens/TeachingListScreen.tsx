@@ -14,7 +14,7 @@ import type { HkeleRepository } from "../domain/hkele";
 import { LESSON_FOCUS_OPTIONS, lessonFocusLabel } from "../services/lessonPlanning";
 import { exportTeachingList } from "../services/shareExport";
 import type { TeachingListStore } from "../services/teachingListService";
-import { colors, spacing } from "../theme/tokens";
+import { colors, spacing, typeScale } from "../theme/tokens";
 import { CompoundCard } from "../components/CompoundCard";
 
 interface Props {
@@ -272,16 +272,16 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   titleText: { flex: 1, flexDirection: "row", alignItems: "baseline", gap: spacing.sm },
-  title: { color: colors.primary, fontSize: 21, fontWeight: "800" },
+  title: { color: colors.primary, ...typeScale.section, fontWeight: "800" },
   wordLinks: { flex: 1, flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   wordLink: { minHeight: 44, justifyContent: "center" },
   lessonHeading: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: spacing.sm },
-  lessonTitle: { color: colors.ink, fontSize: 20, fontWeight: "800", flexShrink: 1 },
+  lessonTitle: { color: colors.ink, ...typeScale.section, fontWeight: "800", flexShrink: 1 },
   order: { color: colors.muted, fontSize: 18, fontWeight: "700" },
   editButton: { minHeight: 44, justifyContent: "center", paddingHorizontal: spacing.sm },
   editText: { color: colors.primary, fontSize: 18, fontWeight: "800" },
   metaRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: spacing.sm },
-  meta: { color: colors.muted, fontSize: 18, lineHeight: 26 },
+  meta: { color: colors.muted, ...typeScale.support },
   plan: {
     backgroundColor: colors.subdued,
     color: colors.muted,
@@ -292,7 +292,7 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
   focusPlan: { backgroundColor: colors.primarySoft, color: colors.primary },
-  notePreview: { color: colors.ink, fontSize: 18, lineHeight: 26 },
+  notePreview: { color: colors.ink, ...typeScale.body },
   editor: {
     borderTopWidth: 1,
     borderTopColor: colors.border,
@@ -339,7 +339,7 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
   },
   emptyTitle: { color: colors.ink, fontSize: 19, fontWeight: "800" },
-  emptyText: { color: colors.muted, fontSize: 18, lineHeight: 26 },
+  emptyText: { color: colors.muted, ...typeScale.body },
   exportBox: {
     backgroundColor: colors.primarySoft,
     borderRadius: 15,

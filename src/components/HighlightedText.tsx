@@ -4,7 +4,7 @@ import type { CoverageTarget } from "../services/coverageLists";
 import { readerMarks } from "../services/readerHighlights";
 import policy, { type HighlightSettings } from "../services/reader_highlight_policy.js";
 import { textReaderSegments } from "../services/textReaderService";
-import { colors, spacing } from "../theme/tokens";
+import { colors, spacing, typeScale } from "../theme/tokens";
 
 interface Props {
   text: string;
@@ -65,7 +65,7 @@ export function HighlightedText({ text, results, settings, coverageTarget, onWor
 
 const styles = StyleSheet.create({
   box:{gap:spacing.sm},
-  text:{color:colors.ink,fontSize:20,lineHeight:32},
+  text:{color:colors.ink,...typeScale.reading},
   list:{textDecorationLine:"underline",textDecorationStyle:"solid",textDecorationColor:colors.primary},
   cpb:{textDecorationLine:"underline",textDecorationStyle:"dotted",textDecorationColor:"#5d3890"},
   combined:{textDecorationLine:"underline",textDecorationStyle:"double"},

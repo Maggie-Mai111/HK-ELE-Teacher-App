@@ -25,7 +25,7 @@ import { textResultsAreCurrent } from "../services/textResultPresentation";
 import { textWordAction, type CheckedTextEvidence } from "../services/textReaderService";
 import type { TeachingListStore } from "../services/teachingListService";
 import { scanTeacherText } from "../services/tokenizer";
-import { colors, spacing } from "../theme/tokens";
+import { colors, spacing, typeScale } from "../theme/tokens";
 import type { SessionWork } from "../services/reopenSession";
 
 interface Props {
@@ -132,7 +132,7 @@ export function CheckTextScreen({
     handledGuideRequest.current = guide.request;
     const plan = guideTextPlan({ draft: text, checkedText, editing,
       photoWork: ocrWork || ocrOpen || loading, knowledgeWork: false });
-    if (plan.useExample) changeText(teacherHelp.example.sentence);
+    if (plan.useExample) changeText(guide.exampleText ?? teacherHelp.example.sentence);
     setTimeout(() => onRevealSection(plan.stage === "explore" ? readerRef.current : editorRef.current), 0);
   }, [guide, text, checkedText, editing, ocrWork, ocrOpen, loading, onRevealSection]);
   const familyEvidence = (key: string, surface?: string): CheckedTextEvidence => {
@@ -289,14 +289,13 @@ const styles = StyleSheet.create({
   editorLabel: { color: colors.ink, fontSize: 19, fontWeight: "700" },
   resultContent: { gap: spacing.md },
   hiddenResults: { display: "none" },
-  content: { padding: spacing.lg, gap: spacing.md },
+  content: { padding: spacing.md, gap: spacing.sm },
   textarea: {
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surface,
     color: colors.ink,
-    fontSize: 19,
-    lineHeight: 29,
+    ...typeScale.reading,
     minHeight: 180,
     borderRadius: 12,
     padding: spacing.md,
@@ -317,8 +316,8 @@ const styles = StyleSheet.create({
     alignItems: "baseline",
     justifyContent: "space-between",
   },
-  title: { fontSize: 21, fontWeight: "800", color: colors.ink },
-  meta: { fontSize: 18, lineHeight: 26, color: colors.muted },
+  title: { ...typeScale.section, fontWeight: "800", color: colors.ink },
+  meta: { ...typeScale.support, color: colors.muted },
   highlightOptions: {
     backgroundColor: colors.canvas,
     padding: spacing.sm,

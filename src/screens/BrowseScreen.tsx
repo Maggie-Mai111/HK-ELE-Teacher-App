@@ -39,7 +39,7 @@ import type {
 import { browseResultState, type BrowseResultMode } from "../services/browseResultState";
 import { describeAiFilterConditions, type AiFilterExecution } from "../services/aiFilterExecutor";
 import type { TeachingListStore } from "../services/teachingListService";
-import { colors, spacing } from "../theme/tokens";
+import { colors, spacing, typeScale } from "../theme/tokens";
 import { hasSelectedForm, searchSelectedForm } from "../services/lessonSelectionPresentation";
 import { displayedWordEvidence, type DisplayedWordRow } from "../services/externalLevelPresentation";
 
@@ -583,7 +583,7 @@ export function BrowseScreen({ repository, lookupRepository, teaching, onOpenFam
             </>
           ) : page ? (
             <>
-              <Text accessibilityRole="header" aria-level={2} style={styles.sectionTitle}>
+              <Text accessibilityLiveRegion="polite" style={styles.browseCount}>
                 {page.availableItems.toLocaleString("en")} families · page {page.page}
               </Text>
               {getWordView() === "familiar" ? <Text style={styles.muted}>Browsing familiar forms</Text> : null}
@@ -606,17 +606,19 @@ export function BrowseScreen({ repository, lookupRepository, teaching, onOpenFam
             canAdd={teaching.ready}
           />
         ) : (
-          displayedFamilies.map((family) => (
-            <FamilyCard
-              added={isAdded(family)}
-              family={family}
-              key={String(family.ai_match_key ?? family.baseword_key)}
-              onAdd={addFamily}
-              onOpen={openFamily}
-              canAdd={teaching.ready}
-              selectedForm={selectedFormFor(family)}
-            />
-          ))
+          <View style={styles.familyList}>
+            {displayedFamilies.map((family) => (
+              <FamilyCard
+                added={isAdded(family)}
+                family={family}
+                key={String(family.ai_match_key ?? family.baseword_key)}
+                onAdd={addFamily}
+                onOpen={openFamily}
+                canAdd={teaching.ready}
+                selectedForm={selectedFormFor(family)}
+              />
+            ))}
+          </View>
         )
       ) : null}
       {resultMode === "browse" && page && !loading ? (
@@ -657,7 +659,7 @@ const styles = StyleSheet.create({
   },
   batchText: { color: colors.ink, fontSize: 18, fontWeight: "700", lineHeight: 26 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-  content: { gap: spacing.md, padding: spacing.lg },
+  content: { gap: spacing.sm, padding: spacing.md },
   error: {
     backgroundColor: colors.dangerSoft,
     borderRadius: 10,
@@ -666,6 +668,8 @@ const styles = StyleSheet.create({
     lineHeight: 26,
     padding: spacing.md,
   },
+  browseCount: { ...typeScale.support, color: colors.muted },
+  familyList: { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: 12, overflow: "hidden" },
   filterBody: { gap: spacing.sm },
   input: {
     backgroundColor: colors.surface,
@@ -676,12 +680,12 @@ const styles = StyleSheet.create({
     flexBasis: 220,
     flexGrow: 1,
     flexShrink: 1,
-    fontSize: 18,
-    minHeight: 48,
+    ...typeScale.body,
+    minHeight: 44,
     minWidth: 220,
     paddingHorizontal: spacing.md,
   },
-  label: { color: colors.ink, fontSize: 18, fontWeight: "800" },
+  label: { color: colors.ink, ...typeScale.control, fontWeight: "700" },
   moreFilters: {
     alignItems: "flex-start",
     backgroundColor: colors.subdued,
@@ -689,14 +693,12 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     padding: spacing.md,
   },
-  muted: { color: colors.muted, fontSize: 18, lineHeight: 26 },
+  muted: { color: colors.muted, ...typeScale.support },
   pager: { flexDirection: "row", gap: spacing.sm, justifyContent: "space-between" },
-  resultStatus: { color: colors.primary, fontSize: 18, fontWeight: "700", lineHeight: 26 },
+  resultStatus: { color: colors.primary, ...typeScale.support, fontWeight: "700" },
   resultSummary: {
-    backgroundColor: colors.primarySoft,
-    borderRadius: 15,
-    gap: spacing.sm,
-    padding: spacing.md,
+    gap: 4,
+    paddingHorizontal: 2,
   },
   searchBox: {
     alignItems: "stretch",
@@ -704,7 +706,7 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
     gap: spacing.sm,
   },
-  sectionTitle: { color: colors.ink, fontSize: 20, fontWeight: "800", lineHeight: 27 },
+  sectionTitle: { color: colors.ink, ...typeScale.section, fontWeight: "700" },
   warning: {
     backgroundColor: colors.warningSoft,
     borderRadius: 8,

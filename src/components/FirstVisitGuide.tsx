@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { colors, spacing } from "../theme/tokens";
+import { colors, spacing, typeScale } from "../theme/tokens";
 
 export interface GuideActions { onFinish: () => void }
-export interface GuideRun extends GuideActions { request: number }
+export interface GuideRun extends GuideActions { request: number; exampleText?: string | undefined }
 
 export function GuideHint({ title, body, onFinish, finish = false, children }: GuideActions & {
   title: string; body: string; finish?: boolean; children?: ReactNode;
@@ -35,11 +35,11 @@ const styles = StyleSheet.create({
   box: { backgroundColor: colors.primarySoft, borderColor: colors.border, borderWidth: 1,
     borderLeftWidth: 4, borderLeftColor: colors.primary, borderRadius: 12, padding: spacing.md, gap: spacing.xs },
   heading: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: spacing.xs },
-  title: { flex: 1, minWidth: 140, color: colors.ink, fontSize: 20, lineHeight: 28, fontWeight: "800" },
-  body: { color: colors.ink, fontSize: 18, lineHeight: 27 },
+  title: { flex: 1, minWidth: 140, color: colors.ink, ...typeScale.section, fontWeight: "700" },
+  body: { color: colors.ink, ...typeScale.body },
   exit: { minHeight: 44, justifyContent: "center", paddingHorizontal: spacing.xs },
-  exitText: { color: colors.primary, fontSize: 18, lineHeight: 26, fontWeight: "700" },
+  exitText: { color: colors.primary, ...typeScale.control, fontWeight: "700" },
   actions: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   invite: { fontWeight: "700", textDecorationLine: "underline" },
-  dismiss: { color: colors.muted, fontSize: 16, lineHeight: 23 },
+  dismiss: { color: colors.muted, ...typeScale.support },
 });

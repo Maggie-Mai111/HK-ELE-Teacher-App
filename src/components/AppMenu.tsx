@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 
-import { colors, spacing } from "../theme/tokens";
+import { colors, spacing, typeScale } from "../theme/tokens";
 
 export function AppMenu({
   onHelp,
@@ -116,7 +116,7 @@ const styles = StyleSheet.create({
     minHeight: 44,
     paddingHorizontal: spacing.md,
   },
-  buttonText: { color: colors.primary, fontSize: 18, fontWeight: "800" },
+  buttonText: { color: colors.primary, ...typeScale.control, fontWeight: "700" },
   menu: {
     backgroundColor: colors.surface,
     borderColor: colors.border,
@@ -130,8 +130,8 @@ const styles = StyleSheet.create({
     zIndex: 20,
   },
   menuItem: { borderRadius: 9, gap: 2, minHeight: 48, padding: spacing.sm },
-  menuNote: { color: colors.muted, fontSize: 18, lineHeight: 26 },
-  menuTitle: { color: colors.ink, fontSize: 18, fontWeight: "800" },
+  menuNote: { color: colors.muted, ...typeScale.support },
+  menuTitle: { color: colors.ink, ...typeScale.body, fontWeight: "700" },
   pressed: { opacity: 0.7 },
   wrapper: {
     alignItems: "flex-end",

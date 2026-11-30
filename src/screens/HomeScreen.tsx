@@ -2,7 +2,7 @@ import { useAppDimensions } from "../components/useAppDimensions";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import classroomHero from "../../assets/learning-classroom-hero.png";
 import type { AppRoute } from "../components/NavigationBar";
-import { colors, spacing } from "../theme/tokens";
+import { colors, spacing, typeScale } from "../theme/tokens";
 
 const tasks = [
   {
@@ -97,9 +97,9 @@ const styles = StyleSheet.create({
   introduction: { gap: spacing.md, minWidth: 0 },
   half: { flex: 1 },
   eyebrow: { color: colors.muted, fontSize: 18, fontWeight: "600", lineHeight: 26 },
-  heading: { color: colors.ink, fontSize: 34, fontWeight: "700", lineHeight: 41 },
+  heading: { color: colors.ink, ...typeScale.pageTitle, fontWeight: "700" },
   headingWide: { fontSize: 46, lineHeight: 54 },
-  description: { color: colors.ink, fontSize: 20, lineHeight: 28 },
+  description: { color: colors.ink, ...typeScale.body },
   illustration: {
     overflow: "hidden",
     borderRadius: 20,
@@ -121,8 +121,8 @@ const styles = StyleSheet.create({
   },
   taskWide: { minHeight: 160 },
   primaryTask: { backgroundColor: "#e7f2eb", borderColor: "#b4d2c0" },
-  taskTitle: { color: colors.ink, fontSize: 21, fontWeight: "600", lineHeight: 28 },
-  taskDescription: { color: colors.muted, fontSize: 18, lineHeight: 27 },
+  taskTitle: { color: colors.ink, ...typeScale.section, fontWeight: "700" },
+  taskDescription: { color: colors.muted, ...typeScale.support },
   note: { color: colors.muted, fontSize: 18, lineHeight: 26 },
   pressed: { opacity: 0.75 },
 });

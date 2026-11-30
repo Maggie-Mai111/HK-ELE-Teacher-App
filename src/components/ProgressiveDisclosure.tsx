@@ -2,7 +2,7 @@ import type { PropsWithChildren } from "react";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { colors, spacing } from "../theme/tokens";
+import { colors, spacing, typeScale } from "../theme/tokens";
 
 interface Props extends PropsWithChildren {
   title: string;
@@ -69,8 +69,8 @@ const styles = StyleSheet.create({
   },
   chevron: { color: colors.primary, fontSize: 18, fontWeight: "800" },
   pressed: { backgroundColor: colors.primarySoft },
-  summary: { color: colors.muted, fontSize: 18, lineHeight: 26 },
-  title: { color: colors.ink, fontSize: 19, fontWeight: "800", lineHeight: 29 },
+  summary: { color: colors.muted, ...typeScale.support },
+  title: { color: colors.ink, ...typeScale.body, fontWeight: "700" },
   titleGroup: { flex: 1, gap: spacing.xs },
   trigger: {
     alignItems: "center",

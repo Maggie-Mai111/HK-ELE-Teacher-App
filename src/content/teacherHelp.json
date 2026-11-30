@@ -56,7 +56,7 @@
     ],
     [
       "Academic Word List (AWL)",
-      "Whether this spelling has an Academic Word List record."
+      "Whether this spelling has an Academic Word List record. Open Worked example to see how to use it during lesson planning."
     ],
     [
       "Middle School Vocabulary List (MSVL)",
@@ -76,7 +76,7 @@
     ],
     [
       "Open a word / Add",
-      "Tap a spelling to open its word card. Where you see View, it opens the same card. Add saves that spelling in Selected words."
+      "Tap a spelling to open its word card. Add saves that spelling in Selected words."
     ],
     [
       "— / 0",
@@ -130,5 +130,46 @@
     ]
   ],
   "vocabularySetHint": "These forms are rated as familiar in general English. Your class may know different words.",
-  "lookupWord": "stressed"
+  "lookupWord": "stressed",
+  "workedExample": {
+    "title": "How to read a word card",
+    "question": "What would you explain before pupils read this passage?",
+    "passage": "Some students felt stressed before the test. The invigilator gave a reminder.",
+    "word": "stressed",
+    "family": "stress",
+    "records": [
+      {
+        "label": "First seen in HK textbooks",
+        "value": "P5",
+        "body": "This spelling first appeared in Primary 5 in the Hong Kong textbooks we checked. Use it to think about when your pupils may have met it."
+      },
+      {
+        "label": "US grade reference",
+        "value": "Grade 6",
+        "body": "A separate US reference for this spelling. Use the HK textbook record for local context."
+      },
+      {
+        "label": "Academic Word List (AWL)",
+        "value": "Listed",
+        "body": "The record connects this spelling to vocabulary used in academic texts. Here, ask whether pupils understand stressed as feeling worried before a test."
+      },
+      {
+        "label": "Middle School Vocabulary List (MSVL)",
+        "value": "Health · Social Studies and History",
+        "body": "These subject records can suggest other lessons in which pupils might meet the word."
+      },
+      {
+        "label": "HK family rank",
+        "value": "933",
+        "body": "This compares how common the whole stress family is in the Hong Kong sources. A lower number means a more common family."
+      }
+    ],
+    "coverage": {
+      "list": "95",
+      "matched": 11,
+      "total": 12,
+      "outside": "invigilator"
+    },
+    "decision": "If pupils already know stressed in this sentence, spend the time explaining invigilator. You can keep it in Selected words with a note such as “person who supervises an exam”."
+  }
 }
