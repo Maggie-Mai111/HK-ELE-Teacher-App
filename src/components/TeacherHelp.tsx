@@ -9,13 +9,15 @@ export function TeacherHelp({
   mode,
   onClose,
   returnFocusLabel,
-  onStartExample,
+  onStartLookup,
+  onStartText,
   exampleReady = true,
 }: {
   mode: "guide" | "columns";
   onClose: () => void;
   returnFocusLabel: string;
-  onStartExample?: () => void;
+  onStartLookup?: () => void;
+  onStartText?: () => void;
   exampleReady?: boolean;
 }) {
   const [topic, setTopic] = useState(mode);
@@ -40,7 +42,7 @@ export function TeacherHelp({
         { title: "Words and lists", rows: content.columns.slice(0, 4) },
         { title: "Frequency and ranks", rows: [...content.columns.slice(4, 6), content.columns[12]!] },
         { title: "Textbooks, grades and subject lists", rows: content.columns.slice(6, 10) },
-        { title: "Word parts and table actions", rows: [...content.columns.slice(10, 12), ...content.columns.slice(13)] },
+        { title: "Word parts and actions", rows: [...content.columns.slice(10, 12), ...content.columns.slice(13)] },
       ].map(group => <ProgressiveDisclosure key={group.title} title={group.title}>
         {group.rows.map(([title, body]) => <View key={title} style={styles.item}>
           <Text style={styles.label}>{title}</Text>
@@ -89,14 +91,17 @@ export function TeacherHelp({
           <ScrollView key={topic} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
             {topic === "guide" ? (
               <>
-                {onStartExample ? <ActionButton label="Try an example" disabled={!exampleReady} onPress={onStartExample} /> : null}
-                {content.steps.map((step) => (
-                  <View key={step.title} style={styles.item}>
-                    <Text style={styles.label}>{step.title}</Text>
-                    <Text style={styles.body}>{step.body}</Text>
-                  </View>
-                ))}
-                {onStartExample ? null : <ProgressiveDisclosure title="Try this example">
+                {content.steps.map((step) => {
+                  const start = step.mode === "lookup" ? onStartLookup : step.mode === "text" ? onStartText : undefined;
+                  return (
+                    <View key={step.title} style={styles.item}>
+                      <Text style={styles.label}>{step.title}</Text>
+                      <Text style={styles.body}>{step.body}</Text>
+                      {start && step.action ? <ActionButton label={step.action} disabled={!exampleReady} onPress={start} /> : null}
+                    </View>
+                  );
+                })}
+                {onStartText ? null : <ProgressiveDisclosure title="Try this example">
                 <View style={styles.example}>
                   <Text selectable style={styles.sentence}>
                     {content.example.sentence}

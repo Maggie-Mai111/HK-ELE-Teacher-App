@@ -73,7 +73,7 @@ export function FeedbackPanel({
             <View style={styles.context}>
               <Text style={styles.value}>{canonicalWord || word}</Text>
               <Text style={styles.label}>
-                {request.context.expressionId ? "Compound" : `Family: ${request.context.family}`}
+                {request.context.expressionId ? `Word: ${request.context.word}` : `Family: ${request.context.family}`}
               </Text>
               <ActionButton
                 kind="secondary"

@@ -1,9 +1,9 @@
 # Readability estimates
 
-The optional panel remains inside Check a text > More text details. It reports the
-existing Flesch Reading Ease and Flesch–Kincaid U.S. grade estimate. It does not
-select teaching words, change the wordlist, grade a learner, or assign a Hong Kong
-curriculum level.
+The optional App panel appears after the text and list comparison. It shows
+the Flesch Reading Ease description followed by its score, for comparing passages. The grade-scale
+formula is retained for calculation checks only. Text length and syllable
+counts do not establish local curriculum placement.
 
 ## Formulas and sources
 
@@ -20,6 +20,7 @@ References:
 - Kincaid, J. P., Fishburne, R. P., Rogers, R. L., & Chissom, B. S. (1975).
   Derivation of new readability formulas for Navy enlisted personnel. Research
   Branch Report 8-75. https://doi.org/10.21236/ADA006655
+- Descriptive bands: https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/605317/0305_SimonAllan_et_al_using_readability_formulae_for_examination_questions.pdf
 - Formula cross-check: https://quanteda.io/reference/textstat_readability.html
 - Reader/task context: https://www.thecorestandards.org/ELA-Literacy/standard-10-range-quality-complexity/measuring-text-complexity-three-factors/
 
@@ -27,10 +28,12 @@ References:
 
 This small, deterministic estimator has no new dependency, network request or
 large pronunciation dictionary. English word occurrences still come from the
-existing text-check token stream. Changes are limited to readability processing:
+existing text-check token stream. The estimate uses all of the submitted text,
+including a pasted title. The descriptive bands follow the conventional Flesch scale
+as documented by the Qualifications and Curriculum Authority.
 
 - Preserve pronounced -ed and -es syllables, silent-e/syllabic-le distinctions,
-  common vowel hiatus, and a small explicit exception list for classroom words.
+  common vowel hiatus, and a small explicit exception list including going, being, and peaceful.
 - Protect decimal dots, common titles and abbreviations, initials and addresses
   when counting sentence spans. Soft line wraps do not create sentences; blank
   paragraph breaks can separate unpunctuated spans.

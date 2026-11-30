@@ -77,6 +77,7 @@ export function matchedWordRow(family: FamilyRecord, form: FormRecord): FamilyRe
   return {
     ...family,
     ai_match_form: form.form,
+    ai_matched_form_evidence: form,
     ai_match_key: family.baseword_key + "\u0000" + norm(form.form),
     ai_source_family: family,
     browse_display_word: form.form,

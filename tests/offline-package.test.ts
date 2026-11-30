@@ -190,7 +190,7 @@ test("offline manifest rejects traversal, duplicate files, missing OCR and incom
 test("actual built package includes full data, OCR and cold-start assets with exact fingerprints", async () => {
   const m = validateOfflineManifest(
     JSON.parse(readFileSync("dist/offline-package.json", "utf8")),
-    "0.5.0",
+    "0.5.1",
   );
   const approvals = JSON.parse(readFileSync("src/config/offlineDataReleases.json", "utf8"));
   const data = m.files

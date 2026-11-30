@@ -174,7 +174,7 @@ test("compound ratings prefill the expression without internal identifiers", () 
   };
   assert.ok(buildFeedbackUrl("rating", context, feedbackConfig));
   const reference = feedbackValues(context).reference;
-  assert.match(reference, /Compound word/);
+  assert.match(reference, /Word record/);
   assert.ok(reference.includes(expression.displayExpression));
   assert.doesNotMatch(reference, /Expression ID|Family key|version/i);
 });

@@ -1,10 +1,12 @@
+import { expressionLabel } from "../services/compoundPresentation";
+import {downloadListWorkbook} from "../services/listWorkbook";
 import {WordViewSelector} from "../components/WordViewSelector";
-import {getWordView,viewCounts} from "../services/wordView";
+import {getWordView, setWordView, viewCounts, type WordView} from "../services/wordView";
+import { FullDatabaseDownload } from "../components/FullDatabaseDownload";
 import { ProgressiveDisclosure } from "../components/ProgressiveDisclosure";
 import { useAppDimensions } from "../components/useAppDimensions";
-import { TeacherHelp } from "../components/TeacherHelp";
-import { LexicalUsesPanel } from "../components/LexicalUsesPanel";
-import { useEffect, useMemo, useRef, useState } from "react";
+import listDownloads from "../config/listDownloads.json";
+import { createElement, useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Platform,
@@ -15,6 +17,8 @@ import {
 } from "react-native";
 
 import { ActionButton } from "../components/ActionButton";
+import { GuideHint, GuideInvitation, type GuideRun } from "../components/FirstVisitGuide";
+import help from "../content/teacherHelp.json";
 import { AiFilterAssistant } from "../components/AiFilterAssistant";
 import { ChoiceChip } from "../components/ChoiceChip";
 import { DataModeNotice } from "../components/DataModeNotice";
@@ -36,20 +40,24 @@ import { browseResultState, type BrowseResultMode } from "../services/browseResu
 import { describeAiFilterConditions, type AiFilterExecution } from "../services/aiFilterExecutor";
 import type { TeachingListStore } from "../services/teachingListService";
 import { colors, spacing } from "../theme/tokens";
-import { inTeacherWordScope } from "../services/wordListPresentation";
 import { hasSelectedForm, searchSelectedForm } from "../services/lessonSelectionPresentation";
-import { displayedWordEvidence } from "../services/externalLevelPresentation";
+import { displayedWordEvidence, type DisplayedWordRow } from "../services/externalLevelPresentation";
 
 interface Props {
   repository: HkeleRepository;
+  lookupRepository: HkeleRepository;
   teaching: TeachingListStore;
-  onOpenFamily: (basewordKey: string, selectedForm?: string) => void;
+  onOpenFamily: (basewordKey: string, selectedForm?: string, fullLookup?: boolean) => void;
+  onOpenSelectedWords?: () => void;
+  guide?: GuideRun | undefined;
+  guideInvitation?: { onStart: () => void; onDismiss: () => void } | undefined;
 }
 
 const scopes: Array<[BrowseScope, string]> = [
   ["full", "All entries"],
   ["core", "90% core list"],
   ["core95", "95% core list"],
+  ["core98", "98% core list"],
 ];
 const sorts: Array<[BrowseSort, string]> = [
   ["overall", "Overall family rank"],
@@ -58,18 +66,17 @@ const sorts: Array<[BrowseSort, string]> = [
 ];
 
 function searchStatus(result: SurfaceSearchResult): string {
-  if (result.status === "REGISTERED_EXPRESSION") return "Compound found";
+  if (result.status === "REGISTERED_EXPRESSION") return `${expressionLabel(result.expression ?? undefined)} found`;
   if (result.status === "FULL_DATABASE_CHECK_UNAVAILABLE") return "Connect to check more words";
-  if (result.status === "UNMATCHED") return getWordView() === "familiar" ? "No match in Familiarity-rated forms." : "No automatic match for this spelling.";
-  if (result.status === "RESOLVED") return "Family found";
+  if (result.status === "UNMATCHED") return "No automatic match for this spelling.";
   if (result.status === "AMBIGUOUS") return "Choose a word family";
   if (result.status === "REGISTERED_GRAMMATICAL_RELATION") return "Grammar word";
   return "Check the sentence";
 }
 
-function focusAndReveal(target: View | null) {
+function focusAndReveal(target: { readonly current: View | null }) {
   setTimeout(() => {
-    const node = target as unknown as {
+    const node = target.current as unknown as {
       focus?: () => void;
       scrollIntoView?: (options: { block: string; behavior: string }) => void;
     } | null;
@@ -78,8 +85,7 @@ function focusAndReveal(target: View | null) {
   }, 0);
 }
 
-export function BrowseScreen({ repository, teaching, onOpenFamily }: Props) {
-  const [columnHelp, setColumnHelp] = useState(false);
+export function BrowseScreen({ repository, lookupRepository, teaching, onOpenFamily, onOpenSelectedWords, guide, guideInvitation }: Props) {
   const viewport = useAppDimensions();
   const [dataMode, setDataMode] = useState<DataMode>(() => repository.getDataMode());
   const [scope, setScope] = useState<BrowseScope>("full");
@@ -92,6 +98,12 @@ export function BrowseScreen({ repository, teaching, onOpenFamily }: Props) {
   const retrySearch = useRef(false);
   const [query, setQuery] = useState("");
   const currentQuery = useRef("");
+  const lookupRequest = guide?.request;
+  useEffect(() => {
+    if (lookupRequest === undefined || currentQuery.current.length) return;
+    currentQuery.current = help.lookupWord;
+    setQuery(help.lookupWord);
+  }, [lookupRequest]);
   const searchRequest = useRef(0);
   useEffect(
     () => () => {
@@ -106,8 +118,26 @@ export function BrowseScreen({ repository, teaching, onOpenFamily }: Props) {
   const [moreFiltersOpen, setMoreFiltersOpen] = useState(false);
   const [editRequestNonce, setEditRequestNonce] = useState(0);
   const [batchMessage, setBatchMessage] = useState("");
+  const listTarget=scope==="core98"?"98":scope==="core95"?"95":scope==="core"?"90":null;
+  const [listDownloading,setListDownloading]=useState<WordView | null>(null);
+  const [listDownloadMessage,setListDownloadMessage]=useState("");
+  const scopeRef=useRef(scope);scopeRef.current=scope;
+  const downloadList = async (view: WordView) => {
+    if (!listTarget) return;
+    const selected = scope;
+    setListDownloading(view);
+    setListDownloadMessage("");
+    try {
+      await downloadListWorkbook(await repository.getDataVersion?.() ?? "", view, listTarget, () => scopeRef.current === selected);
+    } catch {
+      if (scopeRef.current === selected) setListDownloadMessage("We couldn't download this list. Please try again.");
+    } finally {
+      setListDownloading(null);
+    }
+  };
   const resultSummaryRef = useRef<View>(null);
   const manualFiltersRef = useRef<View>(null);
+  const searchOptionsRef = useRef<View>(null);
   const focusAfterBrowseLoad = useRef(false);
   const state = browseResultState(resultMode);
 
@@ -123,7 +153,7 @@ export function BrowseScreen({ repository, teaching, onOpenFamily }: Props) {
         setDataMode(result.sourceMode);
         if (focusAfterBrowseLoad.current) {
           focusAfterBrowseLoad.current = false;
-          focusAndReveal(resultSummaryRef.current);
+          focusAndReveal(resultSummaryRef);
         }
       })
       .catch((reason: unknown) => {
@@ -153,17 +183,22 @@ export function BrowseScreen({ repository, teaching, onOpenFamily }: Props) {
     setAiSelection(null);
     setBatchMessage("");
   };
-  const selectScope = (next: BrowseScope) => {
-    if (resultMode === "search" && search) {
-      setScope(next);
-      setPageNumber(1);
-      focusAndReveal(resultSummaryRef.current);
-      return;
-    }
+  const returnToBrowse = () => {
     activateBrowse();
+    currentQuery.current = "";
+    setQuery("");
+  };
+  const selectScope = (next: BrowseScope) => {
+    returnToBrowse();
+    setListDownloadMessage("");
     focusAfterBrowseLoad.current = true;
     setScope(next);
     setPageNumber(1);
+  };
+  const changeBrowseView = () => {
+    returnToBrowse();
+    setPageNumber(1);
+    setWordView(getWordView() === "familiar" ? "all" : "familiar");
   };
   const selectSort = (next: BrowseSort) => {
     activateBrowse();
@@ -178,13 +213,13 @@ export function BrowseScreen({ repository, teaching, onOpenFamily }: Props) {
     setError("");
     setBatchMessage("");
     try {
-      const result = await repository.searchSurface(query);
+      const result = await lookupRepository.searchSurface(query);
       if (request !== searchRequest.current || currentQuery.current !== query) return;
       setSearch(result);
       setAiSelection(null);
       setResultMode("search");
       setDataMode(result.dataMode);
-      focusAndReveal(resultSummaryRef.current);
+      focusAndReveal(resultSummaryRef);
     } catch (reason) {
       void reason;
       if (request !== searchRequest.current) return;
@@ -194,7 +229,6 @@ export function BrowseScreen({ repository, teaching, onOpenFamily }: Props) {
       if (request === searchRequest.current) setSearching(false);
     }
   };
-  useEffect(()=>{setPageNumber(1);setAiSelection(null);if(query.trim())void searchNow();},[repository]);
   const clearSearch = () => {
     searchRequest.current += 1;
     setSearching(false);
@@ -202,7 +236,7 @@ export function BrowseScreen({ repository, teaching, onOpenFamily }: Props) {
     setQuery("");
     setSearch(null);
     setResultMode("browse");
-    focusAndReveal(resultSummaryRef.current);
+    focusAndReveal(resultSummaryRef);
   };
   const selectedFormFor = (family: FamilyRecord) =>
     state.aiActive && typeof family.ai_match_form === "string"
@@ -219,56 +253,50 @@ export function BrowseScreen({ repository, teaching, onOpenFamily }: Props) {
   const openFamily = (family: FamilyRecord) =>
     onOpenFamily(family.baseword_key, selectedFormFor(family));
   const useTable = Platform.OS === "web" && viewport.width >= 760;
-  const searchFamilies = (search?.owners ?? []).filter(
-    (family) => !family.blocked && inTeacherWordScope(family, scope),
-  );
-  const outsideCore =
-    scope !== "full" && Boolean(search?.owners.length) && searchFamilies.length === 0;
+  const searchFamilies = useMemo(() => (search?.owners ?? []).filter(family => !family.blocked), [search]);
+  const openLookupFamily = (key: string, form?: string) => onOpenFamily(key, form, true);
+  const guideResults = Boolean(guide && state.searchActive && searchFamilies.length);
+  const lookupSelected = guideResults && searchFamilies.some(isAdded);
   const activeFamilies = useMemo(
     () =>
       state.aiActive
         ? (aiSelection?.families ?? [])
         : state.searchActive
-          ? (search?.owners ?? []).filter(
-              (family) => !family.blocked && inTeacherWordScope(family, scope),
-            )
+          ? searchFamilies
           : (page?.families ?? []),
-    [state.aiActive, state.searchActive, aiSelection, search, scope, page],
+    [state.aiActive, state.searchActive, aiSelection, searchFamilies, page],
   );
   const [wordEvidence, setWordEvidence] = useState<{
     source: FamilyRecord[];
-    families: FamilyRecord[];
+    families: DisplayedWordRow[];
   } | null>(null);
+  const pendingRows = useMemo(() => activeFamilies.map(family => {
+    const matched = family.ai_matched_form_evidence;
+    const word = typeof family.ai_match_form === "string" ? family.ai_match_form : family.display_family;
+    return displayedWordEvidence(family, matched ? [matched] : [], word);
+  }), [activeFamilies]);
   useEffect(() => {
-    if (state.searchActive || state.aiActive) return;
+    if (state.searchActive) return;
     let active = true;
-    void Promise.all(
-      activeFamilies.map(async (family) => {
-        const word = state.searchActive ? searchSelectedForm(family, search) : undefined;
-        try {
-          const detail = await repository.getFamily(family.baseword_key);
-          return displayedWordEvidence(family, detail.forms, word);
-        } catch {
-          return displayedWordEvidence(family, [], word);
-        }
-      }),
-    ).then((families) => {
+    void Promise.all(pendingRows.map(async (row) => {
+      if (row.ai_matched_form_evidence) return row;
+      try {
+        const detail = await repository.getFamily(row.baseword_key);
+        return displayedWordEvidence(row, detail.forms, row.browse_display_word);
+      } catch {
+        return row;
+      }
+    })).then(families => {
       if (active) setWordEvidence({ source: activeFamilies, families });
     });
-    return () => {
-      active = false;
-    };
-  }, [activeFamilies, repository, state.searchActive, state.aiActive, search]);
-  const displayedFamilies = state.aiActive
-    ? activeFamilies
-    : wordEvidence?.source === activeFamilies
-      ? wordEvidence.families
-      : activeFamilies.map((family) => displayedWordEvidence(family, []));
+    return () => { active = false; };
+  }, [activeFamilies, pendingRows, repository, state.searchActive]);
+  const displayedFamilies = wordEvidence?.source === activeFamilies ? wordEvidence.families : pendingRows;
 
   const showManualFilters = () => {
     activateBrowse();
     setMoreFiltersOpen(true);
-    focusAndReveal(manualFiltersRef.current);
+    focusAndReveal(manualFiltersRef);
   };
   const applyAi = (execution: AiFilterExecution) => {
     searchRequest.current += 1;
@@ -278,13 +306,12 @@ export function BrowseScreen({ repository, teaching, onOpenFamily }: Props) {
     setSearch(null);
     setResultMode("ai");
     setBatchMessage("");
-    focusAndReveal(resultSummaryRef.current);
+    focusAndReveal(resultSummaryRef);
   };
 
   return (
     <View style={styles.content}>
       <ScreenHeader intro="Find a word and its related forms." title="Find words" />
-      <WordViewSelector />
       <View style={styles.searchBox}>
         <TextInput
           accessibilityLabel="Search a word or form"
@@ -311,37 +338,63 @@ export function BrowseScreen({ repository, teaching, onOpenFamily }: Props) {
           onPress={() => void searchNow()}
         />
       </View>
-      <Text style={styles.label}>Word list</Text>
-      <View accessibilityLabel="Word list" style={styles.chips}>
-        {scopes.map(([value, label]) => (
-          <ChoiceChip
-            key={value}
-            label={label}
-            onPress={() => selectScope(value)}
-            selected={scope === value}
-          />
-        ))}
-      </View>
-      {scope !== "full" ? <Text style={styles.label}>{viewCounts()[scope === "core95" ? "95" : "90"].toLocaleString()} word families</Text> : null}
-      <ProgressiveDisclosure title="What do 90% and 95% mean?">
-        <Text style={styles.muted}>The 90% core list matched at least 90 in every 100 words in each group of Hong Kong texts we studied. The 95% core list adds more words to reach at least 95. Repeated words count each time; your text may differ.</Text>
-        <Text style={styles.label}>Why aim for 95%?</Text>
-        <Text style={styles.muted}>Knowing around 95% of the words in a text is a research-based starting target for basic reading comprehension with some support.</Text>
-        <Text style={styles.muted}>Use these core lists to help choose words to teach. Check which words your class still needs help with. The list names describe the research texts, not what your students know.</Text>
-      </ProgressiveDisclosure>
-      {state.searchActive && search ? <LexicalUsesPanel word={search.submittedQuery} repository={repository} /> : null}
+      {guideInvitation && !query.length ? <GuideInvitation {...guideInvitation} /> : null}
+      {guide && !guideResults ? <GuideHint title="Look up a word" body="Tap Search. Your spelling appears first, with related forms below." onFinish={guide.onFinish} /> : null}
+      {state.searchActive && search ? (
+        <>
+          <View accessibilityLiveRegion="polite" ref={resultSummaryRef} style={styles.resultSummary} tabIndex={-1}>
+            <Text accessibilityRole="header" aria-level={2} style={styles.sectionTitle}>
+              Results for “{search.submittedQuery}”
+            </Text>
+            {search.status !== "RESOLVED" ? (
+              <Text style={styles.resultStatus}>{searchStatus(search)}</Text>
+            ) : null}
+            {search.identityException ? (
+              <Text style={styles.warning}>{search.identityException.teacherDisplay}</Text>
+            ) : null}
+            {search.owners.length === 0 && !search.expression ? (
+              <Text style={styles.muted}>
+                {search.status === "FULL_DATABASE_CHECK_UNAVAILABLE"
+                  ? "This word isn't in the saved wordlist. Connect to the internet and search again."
+                  : search.status === "UNMATCHED"
+                    ? "Try another spelling or word form."
+                    : "Read the word in context before choosing a family."}
+              </Text>
+            ) : null}
+            <View style={styles.actions}>
+              <ActionButton kind="secondary" label="Browse options" onPress={() => focusAndReveal(searchOptionsRef)} />
+              <ActionButton kind="secondary" label="Back to word list" onPress={clearSearch} />
+            </View>
+          </View>
+          {state.searchActive && search?.expression ? (
+            <CompoundCard
+              expression={search.expression}
+              teaching={teaching}
+              onOpenFamily={openLookupFamily}
+            />
+          ) : null}
+          {state.searchActive && search?.expressionLayerStatus === "UNAVAILABLE" ? (
+            <Text style={styles.label}>Connect to the internet or update your offline download to check compounds.</Text>
+          ) : null}
+          {guide && guideResults ? (
+            <GuideHint title={lookupSelected ? "Keep a word" : "Open the word card"} body={lookupSelected ? "Open Selected words to use this spelling in your lesson." : "Tap the spelling to open its word card. Tap Add to keep it in Selected words."}
+              finish={lookupSelected} onFinish={guide.onFinish}>
+              {lookupSelected && onOpenSelectedWords ? <ActionButton label="Open Selected words" onPress={onOpenSelectedWords} /> : null}
+            </GuideHint>
+          ) : null}
+          {activeFamilies.length > 0 ? (
+            <FamilySearchResults
+              families={activeFamilies}
+              query={search.submittedQuery}
+              repository={lookupRepository}
+              teaching={teaching}
+              onOpenFamily={openLookupFamily}
+            />
+          ) : null}
+        </>
+      ) : null}
       <DataModeNotice mode={dataMode} />
 
-      {state.searchActive && search?.expression ? (
-        <CompoundCard
-          expression={search.expression}
-          teaching={teaching}
-          onOpenFamily={onOpenFamily}
-        />
-      ) : null}
-      {state.searchActive && search?.expressionLayerStatus === "UNAVAILABLE" ? (
-        <Text style={styles.label}>Connect to the internet or update your offline download to check compounds.</Text>
-      ) : null}
       <AiFilterAssistant
         scope={scope}
         editRequestNonce={editRequestNonce}
@@ -349,6 +402,49 @@ export function BrowseScreen({ repository, teaching, onOpenFamily }: Props) {
         onUseManualFilters={showManualFilters}
         repository={repository}
       />
+      <View ref={searchOptionsRef} style={styles.filterBody} tabIndex={-1}>
+        <WordViewSelector onToggle={changeBrowseView}>
+          <Text style={styles.label}>Word list</Text>
+          <View accessibilityLabel="Word list" style={styles.chips}>
+            {scopes.map(([value, label]) => (
+              <ChoiceChip
+                key={value}
+                label={label}
+                onPress={() => selectScope(value)}
+                selected={scope === value}
+              />
+            ))}
+          </View>
+          {listTarget ? <Text style={styles.label}>{viewCounts()[listTarget].toLocaleString()} word families</Text> : null}
+          <ProgressiveDisclosure title="Excel downloads">
+            {listTarget ? (
+              <>
+                <Text style={styles.label}>Download the {listTarget}% core list</Text>
+                {(["all", "familiar"] as const).map(view => {
+                  const file = listDownloads.exports[`${view}-${listTarget}`];
+                  const label = view === "all" ? "All forms (.xlsx)" : "Familiar forms (.xlsx)";
+                  return Platform.OS === "web" ? createElement("a", {
+                    key: view, href: `/HK-ELE-Teacher-App/${file.assetPath}`, download: file.filename,
+                    style: { display: "flex", alignItems: "center", justifyContent: "center", minHeight: 48,
+                      padding: "10px 14px", border: "1px solid #0E6550", borderRadius: 11, color: "#0E6550",
+                      backgroundColor: "#FFFFFF", fontSize: 18, fontWeight: 700, textDecoration: "none", textAlign: "center" },
+                  }, label) : (
+                    <ActionButton key={view} kind="secondary"
+                      label={listDownloading === view ? "Preparing download…" : label}
+                      onPress={() => void downloadList(view)} disabled={listDownloading !== null} />
+                  );
+                })}
+                {listDownloadMessage ? <Text accessibilityRole="alert" style={styles.muted}>{listDownloadMessage}</Text> : null}
+              </>
+            ) : <FullDatabaseDownload repository={lookupRepository} />}
+          </ProgressiveDisclosure>
+          <ProgressiveDisclosure title="Which list should I use?">
+            <Text style={styles.muted}>90% gives you a shorter list to plan vocabulary teaching. 95% is a reading target with some support. 98% is a higher target for more independent reading.</Text>
+            <Text style={styles.muted}>Knowing 95 of every 100 words leaves about 5 unfamiliar. Knowing 98 leaves about 2.</Text>
+            <Text style={styles.muted}>The list names come from the Hong Kong texts in our study. Your class may know a different set of words.</Text>
+          </ProgressiveDisclosure>
+        </WordViewSelector>
+      </View>
       {!state.searchActive ? (
         <View ref={manualFiltersRef} style={styles.moreFilters} tabIndex={-1}>
           <ActionButton
@@ -358,7 +454,6 @@ export function BrowseScreen({ repository, teaching, onOpenFamily }: Props) {
           />
           {moreFiltersOpen ? (
             <View style={styles.filterBody}>
-              <Text style={styles.label}>Sort</Text>
               <View style={styles.chips}>
                 {sorts.map(([value, label]) => (
                   <ChoiceChip
@@ -400,148 +495,108 @@ export function BrowseScreen({ repository, teaching, onOpenFamily }: Props) {
       {loading && resultMode === "browse" ? (
         <ActivityIndicator accessibilityLabel="Loading words" color={colors.primary} size="large" />
       ) : null}
-      <View style={{ alignSelf: "flex-end" }}>
-        <ActionButton kind="secondary" label="About these columns" onPress={() => setColumnHelp(true)} />
-      </View>
-      {columnHelp ? <TeacherHelp mode="columns" returnFocusLabel="About these columns" onClose={() => setColumnHelp(false)} /> : null}
-      <View
-        accessibilityLiveRegion="polite"
-        ref={resultSummaryRef}
-        style={styles.resultSummary}
-        tabIndex={-1}
-      >
-        {state.searchActive && search ? (
-          <>
-            <Text accessibilityRole="header" aria-level={2} style={styles.sectionTitle}>
-              {(searchFamilies.length + (search.expression ? 1 : 0)).toLocaleString("en")} result
-              {searchFamilies.length + (search.expression ? 1 : 0) === 1 ? "" : "s"} for “
-              {search.submittedQuery}”
-            </Text>
-            <Text style={styles.resultStatus}>
-              {outsideCore ? "Outside the selected list" : searchStatus(search)}
-            </Text>
-            {outsideCore ? (
-              <>
+      {!state.searchActive ? (
+        <View
+          accessibilityLiveRegion="polite"
+          ref={resultSummaryRef}
+          style={styles.resultSummary}
+          tabIndex={-1}
+        >
+          {state.aiActive && aiSelection ? (
+            <>
+              <Text accessibilityRole="header" aria-level={2} style={styles.sectionTitle}>
+                {aiSelection.matchedBeforeLimit.toLocaleString("en")}{" "}
+                {aiSelection.filters.semanticQuery ? "HK-ELE suggestions" : aiSelection.resultUnit === "word" ? "matching words" : "matching families"} · showing
+                first {aiSelection.families.length.toLocaleString("en")}
+              </Text>
+              {aiSelection.filters.semanticQuery ? <Text style={styles.muted}>AI suggests which words fit your request. HK-ELE provides the word information. Check meanings for your lesson.</Text> : null}
+              <Text style={styles.aiConditions}>
+                {describeAiFilterConditions(aiSelection.filters, aiSelection.browseScope).join(" · ")}
+              </Text>
+              <View style={styles.actions}>
                 <ActionButton
                   kind="secondary"
-                  label="View in All entries"
-                  onPress={() => setScope("full")}
+                  label="Clear results"
+                  onPress={() => {
+                    setAiSelection(null);
+                    setBatchMessage("");
+                    setResultMode("browse");
+                  }}
                 />
-              </>
-            ) : null}
-            {search.identityException ? (
-              <Text style={styles.warning}>{search.identityException.teacherDisplay}</Text>
-            ) : null}
-            {search.owners.length === 0 && !search.expression ? (
-              <Text style={styles.muted}>
-                {search.status === "FULL_DATABASE_CHECK_UNAVAILABLE"
-                  ? "This word isn't in the saved wordlist. Connect to the internet and search again."
-                  : search.status === "UNMATCHED"
-                    ? getWordView() === "familiar" ? "Switch to All word forms for a wider search, or try another spelling." : "Try another spelling or word form."
-                    : "Read the word in context before choosing a family."}
-              </Text>
-            ) : null}
-            <ActionButton kind="secondary" label="Clear search" onPress={clearSearch} />
-          </>
-        ) : state.aiActive && aiSelection ? (
-          <>
-            <Text accessibilityRole="header" aria-level={2} style={styles.sectionTitle}>
-              {aiSelection.matchedBeforeLimit.toLocaleString("en")}{" "}
-              {aiSelection.filters.semanticQuery ? "HK-ELE suggestions" : aiSelection.resultUnit === "word" ? "matching words" : "matching families"} · showing
-              first {aiSelection.families.length.toLocaleString("en")}
-            </Text>
-            {aiSelection.filters.semanticQuery ? <Text style={styles.muted}>AI suggests which words fit your request. HK-ELE provides the word information. Check meanings for your lesson.</Text> : null}
-            <Text style={styles.aiConditions}>
-              {describeAiFilterConditions(aiSelection.filters, aiSelection.browseScope).join(" · ")}
-            </Text>
-            <View style={styles.actions}>
-              <ActionButton
-                kind="secondary"
-                label="Clear results"
-                onPress={() => {
-                  setAiSelection(null);
-                  setBatchMessage("");
-                  setResultMode("browse");
-                }}
-              />
-              <ActionButton
-                kind="secondary"
-                label="Edit AI request"
-                onPress={() => {
-                  setAiSelection(null);
-                  setBatchMessage("");
-                  setResultMode("browse");
-                  setEditRequestNonce((value) => value + 1);
-                }}
-              />
-              <ActionButton
-                kind="secondary"
-                label="Browse and sort words"
-                onPress={showManualFilters}
-              />
-              <ActionButton
-                disabled={aiSelection.families.length === 0}
-                label="Add shown words to selected words"
-                onPress={() => {
-                  if (aiSelection.resultUnit === "word") {
-                    const result = teaching.addSelections(
-                      aiSelection.families.map((family) => ({
-                        family: sourceFamily(family),
-                        selectedForms: [selectedFormFor(family)!],
-                        sourceLabel: "Find words",
-                      })),
-                    );
-                    setBatchMessage(`${result.formsAdded} words added.`);
-                  } else {
-                    const result = teaching.addMany(aiSelection.families);
-                    setBatchMessage(
-                      `${result.added} added · ${result.existing} already in list · ${result.total} total`,
-                    );
-                  }
-                }}
-              />
-            </View>
-            {batchMessage ? (
-              <View accessibilityLiveRegion="polite" style={styles.batchNotice}>
-                <Text style={styles.batchText}>{batchMessage}</Text>
-                {teaching.undoState?.label === "Bulk addition to Teaching list" ? (
-                  <ActionButton
-                    kind="secondary"
-                    label="Undo added words"
-                    onPress={() => {
-                      teaching.undo();
-                      setBatchMessage("Addition undone.");
-                    }}
-                  />
-                ) : null}
+                <ActionButton
+                  kind="secondary"
+                  label="Edit AI request"
+                  onPress={() => {
+                    setAiSelection(null);
+                    setBatchMessage("");
+                    setResultMode("browse");
+                    setEditRequestNonce((value) => value + 1);
+                  }}
+                />
+                <ActionButton
+                  kind="secondary"
+                  label="Browse and sort words"
+                  onPress={showManualFilters}
+                />
+                <ActionButton
+                  disabled={aiSelection.families.length === 0}
+                  label="Add shown words to selected words"
+                  onPress={() => {
+                    if (aiSelection.resultUnit === "word") {
+                      const result = teaching.addSelections(
+                        aiSelection.families.map((family) => ({
+                          family: sourceFamily(family),
+                          selectedForms: [selectedFormFor(family)!],
+                          sourceLabel: "Find words",
+                        })),
+                      );
+                      setBatchMessage(`${result.formsAdded} words added.`);
+                    } else {
+                      const result = teaching.addMany(aiSelection.families);
+                      setBatchMessage(
+                        `${result.added} added · ${result.existing} already in list · ${result.total} total`,
+                      );
+                    }
+                  }}
+                />
               </View>
-            ) : null}
-            {aiSelection.families.length === 0 ? (
-              <Text style={styles.muted}>
-                No words match all your filters. Try a broader search or remove a filter.
+              {batchMessage ? (
+                <View accessibilityLiveRegion="polite" style={styles.batchNotice}>
+                  <Text style={styles.batchText}>{batchMessage}</Text>
+                  {teaching.undoState?.label === "Bulk addition to Teaching list" ? (
+                    <ActionButton
+                      kind="secondary"
+                      label="Undo added words"
+                      onPress={() => {
+                        teaching.undo();
+                        setBatchMessage("Addition undone.");
+                      }}
+                    />
+                  ) : null}
+                </View>
+              ) : null}
+              {aiSelection.families.length === 0 ? (
+                <Text style={styles.muted}>
+                  No words match all your filters. Try a broader search or remove a filter.
+                </Text>
+              ) : null}
+            </>
+          ) : page ? (
+            <>
+              <Text accessibilityRole="header" aria-level={2} style={styles.sectionTitle}>
+                {page.availableItems.toLocaleString("en")} families · page {page.page}
               </Text>
-            ) : null}
-          </>
-        ) : page ? (
-          <>
-            <Text accessibilityRole="header" aria-level={2} style={styles.sectionTitle}>
-              {page.availableItems.toLocaleString("en")} families · page {page.page}
-            </Text>
-            <Text style={styles.resultStatus}>
-              {scopes.find(([value]) => value === page.scope)?.[1]}
-            </Text>
-          </>
-        ) : null}
-      </View>
-      {state.searchActive && activeFamilies.length > 0 ? (
-        <FamilySearchResults
-          families={activeFamilies}
-          query={search!.submittedQuery}
-          repository={repository}
-          teaching={teaching}
-          onOpenFamily={onOpenFamily}
-        />
-      ) : activeFamilies.length > 0 ? (
+              {getWordView() === "familiar" ? <Text style={styles.muted}>Browsing familiar forms</Text> : null}
+              {page.scope !== "full" ? (
+                <Text style={styles.resultStatus}>
+                  {scopes.find(([value]) => value === page.scope)?.[1]}
+                </Text>
+              ) : null}
+            </>
+          ) : null}
+        </View>
+      ) : null}
+      {!state.searchActive && activeFamilies.length > 0 ? (
         useTable ? (
           <WebFamilyTable
             families={displayedFamilies}
@@ -556,17 +611,6 @@ export function BrowseScreen({ repository, teaching, onOpenFamily }: Props) {
               added={isAdded(family)}
               family={family}
               key={String(family.ai_match_key ?? family.baseword_key)}
-              {...(state.searchActive
-                ? {
-                    matchNote: `Matched: ${
-                      search?.owners
-                        .find((owner) => owner.baseword_key === family.baseword_key)
-                        ?.matched_forms.join(", ") ||
-                      search?.normalizedQuery ||
-                      ""
-                    }`,
-                  }
-                : {})}
               onAdd={addFamily}
               onOpen={openFamily}
               canAdd={teaching.ready}

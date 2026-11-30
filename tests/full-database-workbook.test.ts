@@ -23,12 +23,15 @@ test("download refuses an older data generation, a truncated file and a corrupt 
     verifyWorkbookDownload(new Uint8Array([0x50, 0x4b, 3, 5]), fixture, release.dataVersion, hash),
   );
 });
-test("the full workbook joins explicit offline download but is excluded from first-visit precaching", () => {
+test("optional bulk Excel stays online; offline includes running data and selected lists", () => {
   const manifest = JSON.parse(readFileSync("dist/offline-package.json", "utf8")) as {
     files: { path: string; byteSize: number; sha256: string }[];
   };
   const file=manifest.files.find(f=>f.path===release.assetPath);
-  assert.equal(file?.byteSize,release.byteSize);assert.equal(file?.sha256,release.sha256);
+  assert.equal(file,undefined);
+  assert.ok(manifest.files.some(f=>f.path.endsWith("HK_ELE_All_98_Percent_List.xlsx")));
+  assert.ok(manifest.files.some(f=>f.path.endsWith("HK_ELE_Familiar_98_Percent_List.xlsx")));
+  assert.ok(manifest.files.some(f=>f.path==="hkele-data/ai_full_projection.json.gz"));
   const sw = readFileSync("dist/sw.js", "utf8");
   const shell = sw.slice(sw.indexOf("const BUILD_ASSETS"), sw.indexOf("const OFFLINE_STATE_CACHE"));
   assert.ok(!shell.includes(release.assetPath));

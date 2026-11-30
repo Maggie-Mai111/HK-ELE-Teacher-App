@@ -211,10 +211,10 @@ test("grouped text results honour first occurrence and family alphabetic order; 
   );
   assert.equal(hkFrequencyDisplay(1001).label, "HK family ranks 1,001–2,000");
   assert.equal(hkFrequencyDisplay(2000).band, "next-1k");
-  assert.equal(hkFrequencyDisplay(2001).band, "later");
+  assert.equal(hkFrequencyDisplay(2001).band, "third-1k");
   assert.match(
-    readFileSync("src/screens/CheckTextScreen.tsx", "utf8"),
-    /label="100 sight words \(CPB100\)"/,
+    readFileSync("src/components/TextHighlightTools.tsx", "utf8"),
+    /accessibilityLabel=\{policy\.cpbLabel\}/,
   );
 });
 

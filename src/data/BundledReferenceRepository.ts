@@ -146,7 +146,7 @@ export class BundledReferenceRepository implements HkeleRepository {
   }
 
   async browse(request: BrowseRequest): Promise<BrowsePage> {
-    if (request.scope === "full" || request.scope === "core95") {
+    if (request.scope === "full" || request.scope === "core95" || request.scope === "core98") {
       throw new Error("Full database requires the registered static-shard connection.");
     }
     const source = (await this.families()).filter((family) =>
@@ -174,7 +174,7 @@ export class BundledReferenceRepository implements HkeleRepository {
   }
 
   async aiFilterFamilies(scope?: import("../domain/hkele").BrowseScope): Promise<FamilyRecord[]> {
-    if (scope === "full" || scope === "core95") throw new Error("Connect to load the full database for AI filtering.");
+    if (scope === "full" || scope === "core95" || scope === "core98") throw new Error("Connect to load the full database for AI filtering.");
     const [families, forms] = await Promise.all([this.families(), this.forms()]);
     return deriveAiFilterFamilies(families, forms);
   }

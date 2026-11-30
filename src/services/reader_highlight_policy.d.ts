@@ -1,0 +1,30 @@
+import type { CoverageTarget } from "./coverageLists";
+
+export type HighlightList = "none" | CoverageTarget | "outside" | "awl" | "msvl";
+export type RankBandKey = "rank1" | "rank2" | "rank3" | "rank4" | "rank5" | "rank6";
+export type HighlightRank = "all" | "off" | RankBandKey;
+export type ClassYear = `${"P" | "S"}${1 | 2 | 3 | 4 | 5 | 6}`;
+export interface HighlightSettings { list: HighlightList; rank: HighlightRank; cpb: boolean; classYear?: ClassYear | undefined }
+export interface HighlightBand {
+  value: RankBandKey; start: number; end: number; label: string; background: string; foreground: string;
+}
+interface Option<T> { value: T; label: string }
+
+declare const policy: {
+  defaults: Readonly<HighlightSettings>;
+  plain: Readonly<HighlightSettings>;
+  rankBands: readonly HighlightBand[];
+  listOptions: readonly Option<HighlightList>[];
+  rankOptions: readonly Option<HighlightRank>[];
+  classYears: readonly Option<ClassYear | "">[];
+  classYearAction(year: ClassYear | "", active: boolean): string;
+  cpbLabel: string;
+  listForCoverage(list: HighlightList, selected: CoverageTarget): CoverageTarget;
+  listLabel(list: HighlightList, target: CoverageTarget): string | undefined;
+  markLabel(settings: HighlightSettings, target: CoverageTarget): string | undefined;
+  marks(settings: HighlightSettings, facts: {
+    rank: number | null; inList: boolean; cpb: boolean; awl: unknown; msvl: unknown; firstSeen?: string | null | undefined;
+  }): { rank: HighlightBand | null; list: boolean; cpb: boolean };
+  comparison(included: number, total: number): { value: string; outsideLabel: string };
+};
+export default policy;

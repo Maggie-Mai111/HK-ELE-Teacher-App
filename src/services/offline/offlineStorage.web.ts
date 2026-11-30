@@ -110,12 +110,17 @@ export async function readInstalledData(url: string): Promise<Response | null> {
     target.origin !== window.location.origin ||
     !(
       target.pathname.startsWith(`${OFFLINE_BASE}hkele-data/`) ||
-      target.pathname.startsWith(`${OFFLINE_BASE}assets/compounds/`)
+      target.pathname.startsWith(`${OFFLINE_BASE}assets/compounds/`) ||
+      target.pathname.startsWith(`${OFFLINE_BASE}assets/downloads/`)
     )
   )
     return null;
   const selection = await selectSession();
   if (!selection) return null;
+  const listedFile = selection.manifest.files.find(file=>OFFLINE_BASE+file.path===target.pathname);
+  // Older compatible packages do not yet contain selected-list Excel files.
+  // They remain readable; an online download can supply the new optional file.
+  if(target.pathname.startsWith(`${OFFLINE_BASE}assets/downloads/`)&&!listedFile)return null;
   const cached = await (
     await caches.open(selection.cacheName)
   ).match(target.origin + target.pathname);

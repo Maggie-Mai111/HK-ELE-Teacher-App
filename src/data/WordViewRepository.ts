@@ -8,7 +8,7 @@ export class WordViewRepository implements HkeleRepository {
  getDataVersion(){return this.base.getDataVersion?.()??Promise.resolve("");}
  async aiFilterFamilies(scope:BrowseScope="full"){
   const rows=(await this.base.aiFilterFamilies!("full")).filter(f=>familiarFamily(f.baseword_key)).map(f=>projectWordView(f,this.view));
-  return scope==="full"?rows:rows.filter(f=>inCoverageFamily(f,scope==="core95"?"95":"90"));
+  return scope==="full"?rows:rows.filter(f=>inCoverageFamily(f,scope==="core98"?"98":scope==="core95"?"95":"90",this.view));
  }
  aiFilterCpbFamilyKeys(scope?:BrowseScope){return this.base.aiFilterCpbFamilyKeys!(scope);}
  async browse(request:BrowseRequest){

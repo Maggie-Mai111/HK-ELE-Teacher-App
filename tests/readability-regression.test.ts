@@ -4,10 +4,17 @@ import {
   countReadabilitySentences,
   estimateSyllables,
   estimateTextComplexity,
+  estimatePassageReadability,
+  readingEaseDescription,
 } from "../src/services/readabilityService.js";
+
+import { scanTeacherText } from "../src/services/tokenizer.js";
 
 test("readability handles independently counted classroom and inflected word examples", () => {
   const examples: Array<[string, number]> = [
+    ["going", 2],
+    ["being", 2],
+    ["peaceful", 2],
     ["wanted", 2],
     ["needed", 2],
     ["waited", 2],
@@ -95,4 +102,16 @@ test("readability retains the existing short-passage boundary without fabricatin
   assert.equal(result.fleschKincaidGrade, null);
   words.push("cat");
   assert.equal(estimateTextComplexity(words.join(" "), words).status, "READY");
+});
+
+test("the estimate includes a pasted title and adds a descriptive Flesch band", () => {
+  const body = Array(3).fill("The cat sat on the mat and ate its fish.").join(" ");
+  const text = "A short story\r\n\r\n" + body;
+  const tokens = scanTeacherText(text).occurrences;
+  const value = estimatePassageReadability(text, tokens);
+  assert.deepEqual([value.words, value.sentences, value.syllables], [33, 4, 34]);
+  assert.equal(readingEaseDescription(56.5), "Fairly difficult");
+  assert.equal(readingEaseDescription(60), "Standard");
+  assert.equal(readingEaseDescription(value.fleschReadingEase!), "Very easy");
+  assert.equal(tokens.length, 33);
 });

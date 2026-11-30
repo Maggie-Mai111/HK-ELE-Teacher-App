@@ -1,128 +1,75 @@
 import { Platform, StyleSheet, Text, View } from "react-native";
-
 import type { ResolvedOccurrence } from "../domain/hkele";
-import { matchCpb100 } from "../services/cpbService";
-import { hkFrequencyDisplay, inHkRange } from "../services/frequencyService";
+import type { CoverageTarget } from "../services/coverageLists";
+import { readerMarks } from "../services/readerHighlights";
+import policy, { type HighlightSettings } from "../services/reader_highlight_policy.js";
 import { textReaderSegments } from "../services/textReaderService";
 import { colors, spacing } from "../theme/tokens";
 
 interface Props {
   text: string;
   results: ResolvedOccurrence[];
-  cpbEnabled: boolean;
-  hkEnabled: boolean;
-  customRange: { start: number; end: number } | null;
-  onWordPress: (item: ResolvedOccurrence) => void;
+  settings: HighlightSettings;
+  coverageTarget: CoverageTarget;
+  onWordPress: (item: ResolvedOccurrence, labels: string[]) => void;
 }
 
-export function HighlightedText({
-  text,
-  results,
-  cpbEnabled,
-  hkEnabled,
-  customRange,
-  onWordPress,
-}: Props) {
-  const segments = textReaderSegments(text, results);
+export function HighlightedText({ text, results, settings, coverageTarget, onWordPress }: Props) {
+  const bands = policy.rankBands.filter(band => settings.rank === "all" || settings.rank === band.value);
+  const target = policy.listForCoverage(settings.list, coverageTarget);
+  const listLabel = policy.markLabel(settings,target);
+  const classMode = Boolean(settings.classYear);
+  const marked = new Map(results.map(item => [item.occurrenceId,readerMarks(item,settings,coverageTarget)]));
+  const listCount = [...marked.values()].filter(marks => marks.list).length;
   return (
     <View style={styles.box}>
       <Text selectable style={styles.text}>
-        {segments.map((segment) => {
+        {textReaderSegments(text,results).map(segment => {
           const item = segment.occurrence;
           if (!item) return segment.text;
-          const cpb = cpbEnabled ? matchCpb100(item.surface) : null;
-          const owner =
-            item.status === "RESOLVED" &&
-            item.owners.length === 1 &&
-            !item.owners[0]?.blocked &&
-            !item.owners[0]?.display_blocked
-              ? item.owners[0]
-              : null;
-          const rank = owner?.current_hk_frequency_rank ?? null;
-          const hk = hkEnabled && owner ? hkFrequencyDisplay(rank) : null;
-          const custom = customRange ? inHkRange(rank, customRange.start, customRange.end) : false;
+          const marks = marked.get(item.occurrenceId)!;
           const labels = [
-            cpb ? `CPB 100 rank ${cpb.rank}` : null,
-            hk?.label,
-            custom ? `HK ranks ${customRange?.start} to ${customRange?.end}` : null,
-          ].filter(Boolean);
-          const keyboard =
-            Platform.OS === "web"
-              ? {
-                  onKeyDown: (event: { key: string; preventDefault: () => void }) => {
-                    if (event.key === "Enter" || event.key === " ") {
-                      event.preventDefault();
-                      onWordPress(item);
-                    }
-                  },
-                }
-              : {};
+            marks.rank ? "HK family ranks " + marks.rank.label : null,
+            marks.list ? listLabel : null,
+            marks.cpb ? "CPB100 sight word" : null,
+          ].filter((label): label is string => Boolean(label));
+          const keyboard = Platform.OS === "web" ? {
+            onKeyDown: (event: { key: string; preventDefault: () => void }) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                onWordPress(item, labels);
+              }
+            },
+          } : {};
           return (
-            <Text
-              key={segment.key}
-              accessibilityRole="link"
-              tabIndex={0}
-              accessibilityLabel={`${item.surface}${labels.length ? `: ${labels.join(", ")}` : ""}`}
-              onPress={() => onWordPress(item)}
-              {...keyboard}
+            <Text key={segment.key} accessibilityRole="link" tabIndex={0}
+              accessibilityLabel={[item.surface,...labels].join(", ")}
+              onPress={() => onWordPress(item,labels)} {...keyboard}
               style={[
-                styles.token,
-                cpb && styles.cpb,
-                hk?.band === "top-1k" && styles.hkTop,
-                hk?.band === "next-1k" && styles.hkNext,
-                hk?.band === "later" && styles.hkLater,
-                custom && styles.custom,
-              ]}
-            >
-              {segment.text}
-            </Text>
+                marks.rank && {backgroundColor:marks.rank.background,color:marks.rank.foreground},
+                marks.cpb && styles.cpb,
+                marks.list && (classMode ? styles.classYear : marks.cpb ? styles.combined : styles.list),
+              ]}>{segment.text}</Text>
           );
         })}
       </Text>
-      {cpbEnabled || hkEnabled || customRange ? (
-        <View accessibilityLabel="Highlight legend" style={styles.legend}>
-          {cpbEnabled ? (
-            <Text style={[styles.legendItem, styles.cpb]}>CPB100 sight words · underline</Text>
-          ) : null}
-          {hkEnabled ? (
-            <>
-              <Text style={[styles.legendItem, styles.hkTop]}>● HK family ranks 1–1,000</Text>
-              <Text style={[styles.legendItem, styles.hkNext]}>◆ HK family ranks 1,001–2,000</Text>
-              <Text style={[styles.legendItem, styles.hkLater]}>▨ HK family ranks 2,001+</Text>
-            </>
-          ) : null}
-          {customRange ? (
-            <Text style={[styles.legendItem, styles.custom]}>
-              ◎ HK {customRange.start}–{customRange.end}
-            </Text>
-          ) : null}
-        </View>
-      ) : null}
-      {cpbEnabled && hkEnabled ? <Text style={styles.legendItem}>CPB100 uses an underline; HK family rank uses colour.</Text> : null}
+      <View accessibilityLabel="Highlight legend" style={styles.legend}>
+        {bands.length ? <Text style={styles.legendItem}>HK family ranks</Text> : null}
+        {bands.map(band => <Text key={band.value} style={[styles.legendItem,{backgroundColor:band.background,color:band.foreground}]}>{band.label}</Text>)}
+        {classMode || settings.list !== "none" ? <Text accessibilityLiveRegion="polite" style={[styles.legendItem,classMode ? styles.classYear : styles.list]}>{listLabel} · {listCount} {classMode ? "boxed" : "marked"}</Text> : null}
+        {settings.cpb ? <Text style={[styles.legendItem,styles.cpb]}>CPB100 · dotted underline</Text> : null}
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  box: { gap: spacing.sm },
-  text: { color: colors.ink, fontSize: 20, lineHeight: 32 },
-  token: { borderRadius: 3, overflow: "hidden" },
-  cpb: { textDecorationLine: "underline", textDecorationStyle: "dotted", textDecorationColor: colors.cpb },
-  hkTop: { backgroundColor: colors.hkTopSoft, color: colors.hkTop },
-  hkNext: { backgroundColor: colors.hkNextSoft, color: colors.hkNext },
-  hkLater: { backgroundColor: colors.hkLaterSoft, color: colors.hkLater },
-  custom: {
-    backgroundColor: colors.customSoft,
-    color: colors.custom,
-    textDecorationLine: "underline",
-  },
-  legend: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs, paddingTop: spacing.sm },
-  legendItem: {
-    borderRadius: 7,
-    fontSize: 18,
-    fontWeight: "700",
-    overflow: "hidden",
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
-  },
+  box:{gap:spacing.sm},
+  text:{color:colors.ink,fontSize:20,lineHeight:32},
+  list:{textDecorationLine:"underline",textDecorationStyle:"solid",textDecorationColor:colors.primary},
+  cpb:{textDecorationLine:"underline",textDecorationStyle:"dotted",textDecorationColor:"#5d3890"},
+  combined:{textDecorationLine:"underline",textDecorationStyle:"double"},
+  classYear:{boxShadow:"0 0 0 2px #795018",borderRadius:3},
+  legend:{flexDirection:"row",flexWrap:"wrap",gap:spacing.xs},
+  legendItem:{borderRadius:5,fontSize:14,lineHeight:20,color:colors.ink,overflow:"hidden",paddingHorizontal:spacing.xs,paddingVertical:3},
 });

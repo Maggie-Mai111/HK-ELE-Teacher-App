@@ -98,6 +98,13 @@ export class StaticShardRepository implements HkeleRepository {
 
   async browse(request: BrowseRequest): Promise<BrowsePage> {
     const manifest = await this.manifest();
+    if (request.scope === "core98") {
+      const rows=await this.aiFilterFamilies("core98");
+      const field=request.sort==="az"?"display_family":request.sort==="hk"?"current_hk_frequency_rank":"overall_frequency_order";
+      rows.sort((a,b)=>a[field]==null?b[field]==null?a.baseword_key.localeCompare(b.baseword_key):1:b[field]==null?-1:typeof a[field]==="string"?String(a[field]).localeCompare(String(b[field]),"en"):Number(a[field])-Number(b[field])||a.baseword_key.localeCompare(b.baseword_key));
+      const start=(request.page-1)*request.pageSize;
+      return {...request,totalItems:rows.length,availableItems:rows.length,sourceMode:this.getDataMode(),families:rows.slice(start,start+request.pageSize)};
+    }
     if (request.scope === "core95") {
       if (manifest.metadata.data_version !== coverageRelease.dataVersion) throw new Error("Please update the offline word data.");
       const rows = await this.load<unknown[][]>(`coverage-lists/${coverageRelease.version}/${request.sort}.json.gz`);
@@ -169,9 +176,11 @@ export class StaticShardRepository implements HkeleRepository {
     }
     // Both scopes use the same form-enriched generation, including pinned offline releases.
     const projection = await this.fullAiProjection();
+    const keyIndex=projection.fields.indexOf("baseword_key");
     return projection.rows
+      .filter(row=>scope!=="core98"||inCoverageFamily({baseword_key:String(row[keyIndex]),candidate_member:0,overall_frequency_order:null},"98","all"))
       .map((row) => teacherFamilyRecord(inflateRecord<FamilyRecord>(projection.fields, row)))
-      .filter((family) => inCoverageFamily(family, scope === "core95" ? "95" : "90"));
+      .filter((family) => inCoverageFamily(family, scope === "core98" ? "98" : scope === "core95" ? "95" : "90","all"));
   }
 
   async aiFilterCpbFamilyKeys(): Promise<ReadonlySet<string>> {

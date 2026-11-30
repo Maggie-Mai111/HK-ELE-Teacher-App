@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 import type { SupplementaryExpression } from "../domain/supplementaryExpressions";
 import type { TeachingListStore } from "../services/teachingListService";
 import { expressionItemKey } from "../services/compoundTeaching";
-import { compoundDisplayParts } from "../services/compoundPresentation";
+import { compoundDisplayParts, expressionLabel } from "../services/compoundPresentation";
 import { colors, spacing } from "../theme/tokens";
 import { ActionButton } from "./ActionButton";
 import { FeedbackPanel, type FeedbackRequest } from "./FeedbackPanel";
@@ -30,7 +30,7 @@ export function CompoundCard({
   };
   return (
     <View style={styles.card}>
-      <Text style={styles.badge}>Compound</Text>
+      <Text style={styles.badge}>{expressionLabel(expression)}</Text>
       <Text style={styles.word}>{expression.displayExpression}</Text>
       {parts.length ? (
         <View style={styles.parts}>

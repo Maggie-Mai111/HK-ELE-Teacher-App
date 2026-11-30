@@ -35,7 +35,7 @@ export function OccurrenceCard({
       ? item.owners[0]
       : null;
   const cpb = matchCpb100(item.surface);
-  const hk = owner ? hkFrequencyDisplay(owner.current_hk_frequency_rank) : null;
+  const hk = owner ? hkFrequencyDisplay(owner.current_hk_frequency_rank,owner.word_view==="familiar"?"familiar":"all") : null;
   const custom =
     owner && customRange
       ? inHkRange(owner.current_hk_frequency_rank, customRange.start, customRange.end)

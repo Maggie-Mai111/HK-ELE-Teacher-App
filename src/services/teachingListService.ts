@@ -384,7 +384,7 @@ export function useTeachingList(repository: HkeleRepository) {
           ...itemsRef.current,
           createCompoundTeachingItem(expression, itemsRef.current.length, source),
         ],
-        "Added compound word",
+        "Added word",
       );
     },
     [commit],

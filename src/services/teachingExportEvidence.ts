@@ -2,8 +2,7 @@ import type { FormRecord, HkeleRepository } from "../domain/hkele";
 import type { TeachingListItem } from "../domain/teachingList";
 import { registeredExternalLevel } from "./externalLevelPresentation";
 
-const normalize = (word: string) =>
-  word.normalize("NFKC").trim().replace(/[’‘]/g, "'").toLocaleLowerCase();
+import { selectedWordForm } from "./textReaderService";
 
 /** Build export-only copies. Saved lessons and family-derived evidence are never rewritten. */
 export async function prepareTeachingExportItems(
@@ -32,11 +31,7 @@ export async function prepareTeachingExportItems(
       } else if (!review) review = "Word details need review";
       const selected = item.selectedForms.map((word) => ({
         word,
-        form: forms.find(
-          (form) =>
-            normalize(form.form) === normalize(word) ||
-            normalize(form.normalized_form) === normalize(word),
-        ),
+        form: selectedWordForm(forms, word),
       }));
       if (!review && selected.some(({ form }) => !form)) review = "Word form needs review";
       const label = (value: (form: FormRecord) => string | null) =>

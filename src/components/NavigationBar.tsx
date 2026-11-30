@@ -13,8 +13,8 @@ interface NavigationBarProps {
 
 const items: ReadonlyArray<{ route: AppRoute; label: string }> = [
   { route: "home", label: "Home" },
-  { route: "check", label: "Check a text" },
   { route: "browse", label: "Find words" },
+  { route: "check", label: "Check a text" },
   { route: "list", label: "Selected words" },
 ];
 

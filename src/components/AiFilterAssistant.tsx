@@ -219,7 +219,7 @@ export function AiFilterAssistant({
           <Text style={styles.description}>
             {scope === "full"
               ? "Search all entries in this vocabulary set."
-              : `Search the ${scope === "core95" ? "95% core list" : "90% core list"} in this vocabulary set.`}
+              : `Search the ${scope === "core98" ? "98% core list" : scope === "core95" ? "95% core list" : "90% core list"} in this vocabulary set.`}
           </Text>
           <TextInput
             accessibilityLabel="Describe the words to find"

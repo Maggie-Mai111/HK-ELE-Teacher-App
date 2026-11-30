@@ -1,8 +1,13 @@
+import type { TokenOccurrence } from "../domain/contracts";
+
 export const READABILITY_MIN_WORDS = 30;
 
 // Small, explicit exceptions keep this offline estimate independent of a large dictionary.
 // Pronunciation variants and unfamiliar names remain estimates; see READABILITY_METHOD.md.
 const SYLLABLE_EXCEPTIONS: Readonly<Record<string, number>> = {
+  being: 2,
+  going: 2,
+  peaceful: 2,
   anyone: 3,
   anything: 3,
   beautiful: 3,
@@ -130,9 +135,9 @@ export function countReadabilitySentences(text: string): number {
 export function estimateTextComplexity(text: string, wordSurfaces: string[]): ReadabilityResult {
   const words = wordSurfaces.filter((word) => /[A-Za-z]/.test(word));
   const wordCount = words.length;
-  const sentences = Math.max(1, countReadabilitySentences(text));
+  const sentences = countReadabilitySentences(text);
   const syllables = words.reduce((sum, word) => sum + estimateSyllables(word), 0);
-  if (wordCount < READABILITY_MIN_WORDS) {
+  if (wordCount < READABILITY_MIN_WORDS || sentences === 0) {
     return {
       status: "TOO_SHORT",
       words: wordCount,
@@ -152,4 +157,23 @@ export function estimateTextComplexity(text: string, wordSurfaces: string[]): Re
     fleschReadingEase: 206.835 - 1.015 * wordsPerSentence - 84.6 * syllablesPerWord,
     fleschKincaidGrade: 0.39 * wordsPerSentence + 11.8 * syllablesPerWord - 15.59,
   };
+}
+
+/** Describe the formula score using the conventional Flesch interpretation bands. */
+export function readingEaseDescription(score: number): string {
+  if (score >= 90) return "Very easy";
+  if (score >= 80) return "Easy";
+  if (score >= 70) return "Fairly easy";
+  if (score >= 60) return "Standard";
+  if (score >= 50) return "Fairly difficult";
+  if (score >= 30) return "Difficult";
+  return "Very difficult";
+}
+
+export function estimatePassageReadability(
+  text: string,
+  occurrences: Pick<TokenOccurrence, "surface" | "tokenStatus">[],
+): ReadabilityResult {
+  const words = occurrences.filter(item => item.tokenStatus === "SUPPORTED_TOKEN").map(item => item.surface);
+  return estimateTextComplexity(text, words);
 }

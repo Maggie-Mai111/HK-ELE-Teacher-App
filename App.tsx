@@ -1,7 +1,7 @@
 import { createGuidePreference, offerFirstVisitGuide } from "./src/services/firstVisitGuide";
 import {WordViewRepository} from "./src/data/WordViewRepository";
 import {getWordView,subscribeWordView} from "./src/services/wordView";
-import type { TextReviewTools } from "./src/components/TextReviewActions";
+import type { TextOccurrenceTools } from "./src/services/textReviewService";
 import { useAppDimensions } from "./src/components/useAppDimensions";
 import { TeacherHelp } from "./src/components/TeacherHelp";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -89,8 +89,6 @@ export default function App() {
         PRIVACY_STORAGE_KEY,
         JSON.stringify(consentChoice(true, new Date().toISOString())),
       );
-      setDetail(null);
-      setRoute("home");
       setFirstVisit(false);
       setPrivacyOpen(false);
     } catch {
@@ -114,13 +112,14 @@ export default function App() {
       setPrivacyBusy(false);
     }
   };
-  const [route, setRoute] = useState<AppRoute>("home");
+  const [route, setRoute] = useState<AppRoute>("browse");
   const [detail, setDetail] = useState<{
     basewordKey: string;
     previousRoute: AppRoute;
+    fullLookup?: boolean;
     selectedForm?: string;
     textEvidence?: CheckedTextEvidence;
-    textTools?: TextReviewTools;
+    textTools?: TextOccurrenceTools;
   } | null>(null);
   const wordView = useSyncExternalStore(subscribeWordView,getWordView,getWordView);
   const appRepository = useMemo(() => wordView === "familiar" ? new WordViewRepository(repository,wordView) : repository, [wordView]);
@@ -130,7 +129,7 @@ export default function App() {
   const guideChoice = useMemo(() => createGuidePreference(AsyncStorage), []);
   const [guideReady, setGuideReady] = useState(false);
   const [guideSeen, setGuideSeen] = useState(false);
-  const [guideActive, setGuideActive] = useState(false);
+  const [guideMode, setGuideMode] = useState<"browse" | "check" | null>(null);
   const [guideRequest, setGuideRequest] = useState(0);
   useEffect(() => {
     let active = true;
@@ -140,14 +139,14 @@ export default function App() {
     return () => { active = false; };
   }, [guideChoice]);
   const finishGuide = () => {
-    setGuideActive(false); setGuideSeen(true); void guideChoice.remember();
+    setGuideMode(null); setGuideSeen(true); void guideChoice.remember();
   };
-  const firstGuide = guideActive && !privacyOpen && !helpOpen && !feedbackRequest
+  const firstGuide = guideMode && !privacyOpen && !helpOpen && !feedbackRequest
     ? { request: guideRequest, onFinish: finishGuide } : undefined;
   const showGuideInvitation = offerFirstVisitGuide({
     ready: guideReady && privacyReady && teaching.ready,
-    seen: guideSeen, returningUser, blocked: privacyOpen || firstVisit || helpOpen || Boolean(feedbackRequest) || guideActive,
-    home: route === "home" && !detail,
+    seen: guideSeen, returningUser, blocked: privacyOpen || firstVisit || helpOpen || Boolean(feedbackRequest) || Boolean(guideMode),
+    findWords: route === "browse" && !detail,
     hasSavedWords: teaching.lessons.some(lesson => lesson.items.length > 0), work: sessionWork,
   });
   useEffect(() => {
@@ -187,32 +186,37 @@ export default function App() {
     basewordKey: string,
     textEvidence?: CheckedTextEvidence,
     selectedForm?: string,
-    textTools?: TextReviewTools,
+    textTools?: TextOccurrenceTools,
+    fullLookup = false,
   ) => {
     setDetail({
       basewordKey,
       previousRoute: route,
+      fullLookup,
       ...(selectedForm ? { selectedForm } : {}),
       ...(textEvidence ? { textEvidence } : {}),
       ...(textTools ? { textTools: { ...textTools, onShowOccurrences: () => { setDetail(null); textTools.onShowOccurrences(); } } } : {}),
     });
   };
   const navigate = (next: AppRoute) => {
-    if (next !== "check" && next !== "list") setGuideActive(false);
+    if (next !== guideMode && next !== "list") setGuideMode(null);
     setDetail(null);
     setRoute(next);
   };
 
-  const startGuide = () => {
+  const startGuide = (target: "browse" | "check") => {
     if (!teaching.ready || privacyOpen || firstVisit) return;
     setHelpOpen(false); setGuideSeen(true); void guideChoice.remember();
-    setGuideActive(true); setGuideRequest(value => value + 1);
-    scrollPositions.current.check = 0; navigate("check");
+    scrollPositions.current[target] = 0;
+    if (target === "browse") scrollRef.current?.scrollTo({ y: 0, animated: false });
+    navigate(target);
+    setGuideMode(target);
+    setGuideRequest(value => value + 1);
   };
 
   useEffect(() => {
     // The active guide reveals its real editor or reader after it is ready.
-    if (guideActive && !detail && route === "check") return;
+    if (guideMode === "check" && !detail && route === "check") return;
     const target = detail ? 0 : scrollPositions.current[route];
     const timer = setTimeout(() => scrollRef.current?.scrollTo({ y: target, animated: false }), 0);
     return () => clearTimeout(timer);
@@ -272,9 +276,10 @@ export default function App() {
                 />
                 {detail ? (
                   <WordDetailScreen
-                    guide={detail.previousRoute === "check" ? firstGuide : undefined}
+                    guide={detail.previousRoute === guideMode ? firstGuide : undefined}
                     onOpenSelectedWords={() => navigate("list")}
                     onFeedback={setFeedbackRequest}
+                    onRevealWordCard={revealTextSection}
                     basewordKey={detail.basewordKey}
                     backLabel={
                       detail.previousRoute === "check"
@@ -288,7 +293,7 @@ export default function App() {
                       setRoute(detail.previousRoute);
                       setDetail(null);
                     }}
-                    repository={detail.previousRoute === "list" ? repository : detailRepository}
+                    repository={detail.fullLookup || detail.previousRoute !== "browse" ? repository : detailRepository}
                     teaching={teaching}
                     sourceLabel={
                       detail.previousRoute === "check"
@@ -302,23 +307,26 @@ export default function App() {
                   />
                 ) : null}
                 <View {...screenVisibility("home")}>
-                  <HomeScreen guideInvitation={showGuideInvitation ? { onStart: startGuide, onDismiss: finishGuide } : undefined} onNavigate={navigate} selectedWordCount={teaching.items.reduce((sum, item) => sum + item.selectedForms.length, 0)} />
+                  <HomeScreen onNavigate={navigate} selectedWordCount={teaching.items.reduce((sum, item) => sum + item.selectedForms.length, 0)} />
                 </View>
                 <View {...screenVisibility("browse")}>
                   <BrowseScreen
-                    onOpenFamily={(key, form) => openFamily(key, undefined, form)}
+                    guide={guideMode === "browse" ? firstGuide : undefined}
+                    guideInvitation={showGuideInvitation ? { onStart: () => startGuide("browse"), onDismiss: finishGuide } : undefined}
+                    onOpenSelectedWords={() => navigate("list")}
+                    onOpenFamily={(key, form, fullLookup) => openFamily(key, undefined, form, undefined, fullLookup)}
                     repository={appRepository}
+                    lookupRepository={repository}
                     teaching={teaching}
                   />
                 </View>
                 <View {...screenVisibility("check")}>
                   <CheckTextScreen
-                    guide={firstGuide}
+                    guide={guideMode === "check" ? firstGuide : undefined}
                     onSessionWorkChange={setSessionWork}
                     onRevealSection={revealTextSection}
-                    onOpenTeachingList={() => navigate("list")}
                     onOpenFamily={openFamily}
-                    repository={appRepository}
+                    repository={repository}
                     teaching={teaching}
                   />
                 </View>
@@ -353,7 +361,7 @@ export default function App() {
                 0,
               )}
             />
-            {helpOpen ? <TeacherHelp mode="guide" returnFocusLabel="Open menu" onClose={() => setHelpOpen(false)} onStartExample={startGuide} exampleReady={teaching.ready} /> : null}
+            {helpOpen ? <TeacherHelp mode="guide" returnFocusLabel="Open menu" onClose={() => setHelpOpen(false)} onStartLookup={() => startGuide("browse")} onStartText={() => startGuide("check")} exampleReady={teaching.ready} /> : null}
             <FeedbackPanel request={feedbackRequest} onClose={() => setFeedbackRequest(null)} />
           </>
         ) : !privacyReady ? (

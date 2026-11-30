@@ -217,6 +217,7 @@ export function OcrInputPanel({ currentText, onApplyText, onWorkChange, onReview
       {originalText!==null ? (
         <View style={styles.review}>
           <Text style={styles.title}>Review recognized text</Text>
+          <Text style={styles.note}>Check the wording, then tap Use this text.</Text>
           <AutoGrowingTextInput
             accessibilityLabel="Text from your photo"
             minimumHeight={240}

@@ -30,7 +30,7 @@ export function feedbackValues(context: FeedbackContext) {
     family: (context.family ?? "").slice(0, 160),
   };
   const reference = [
-    context.expressionId && "Compound word",
+    context.expressionId && "Word record",
     values.word && `Word: ${values.word}`,
     values.family && `Family: ${values.family}`,
     `Product: ${values.product}`,

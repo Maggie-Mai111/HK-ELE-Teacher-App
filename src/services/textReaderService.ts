@@ -2,16 +2,17 @@ import type { FormRecord, ResolvedOccurrence } from "../domain/hkele";
 import { hasFlag } from "../domain/hkele";
 
 export function selectedFormEvidence(form: FormRecord | null | undefined) {
-  const withheld = String(form?.phase1c_evidence_withheld_fields ?? "").toLowerCase();
+  const withheld = new Set(String(form?.phase1c_evidence_withheld_fields ?? "").toLowerCase().match(/[a-z_]+/g));
+  const root = withheld.has("root") ? null : form?.root ?? null;
   return {
     firstSeen: form?.first_seen_hk_textbooks ?? null,
     awl: hasFlag(form?.awl),
     msvl: form?.msvl ?? null,
-    root: form?.root ?? null,
-    meaning:
-      form?.root_meaning_alignment_status === "MATCHED_UNIQUE_EXACT" ? form.root_meaning : null,
-    prefix: withheld.includes("prefix") ? null : (form?.prefix ?? null),
-    suffix: withheld.includes("suffix") ? null : (form?.suffix ?? null),
+    root,
+    meaning: root && !withheld.has("root_meaning") && form?.root_meaning_alignment_status === "MATCHED_UNIQUE_EXACT"
+      ? form.root_meaning : null,
+    prefix: withheld.has("prefix") ? null : form?.prefix ?? null,
+    suffix: withheld.has("suffix") ? null : form?.suffix ?? null,
     subjects: form?.academic_subject_evidence ?? null,
   };
 }
@@ -68,15 +69,13 @@ export function textWordAction(
   return "missing";
 }
 
-export function selectedWordForm(forms: FormRecord[], surface?: string): FormRecord | undefined {
+/** Prefer the printed spelling and case, then allow a unique case-insensitive match. */
+export function selectedWordForm(forms: readonly FormRecord[], surface?: string): FormRecord | undefined {
   if (!surface) return undefined;
-  const normalize = (value: string) =>
-    value
-      .normalize("NFKC")
-      .replace(/[\u2018\u2019]/g, "'")
-      .toLocaleLowerCase();
-  const key = normalize(surface);
-  return forms.find(
-    (form) => normalize(form.form) === key || normalize(form.normalized_form) === key,
-  );
+  const spelling = (value: string) => value.normalize("NFKC").trim().replace(/[’‘ʼ＇]/g, "'");
+  const key = spelling(surface);
+  const exact = forms.filter(form => spelling(form.form) === key);
+  if (exact.length) return exact.length === 1 ? exact[0] : undefined;
+  const folded = forms.filter(form => spelling(form.form).toLowerCase() === key.toLowerCase());
+  return folded.length === 1 ? folded[0] : undefined;
 }

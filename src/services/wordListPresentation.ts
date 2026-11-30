@@ -6,9 +6,10 @@ export function teacherWordListLabel(value: string | null | undefined): string {
 }
 
 export function inTeacherWordScope(
-  family: { candidate_member: number | boolean; overall_frequency_order?: number | null },
+  family: { baseword_key?: string; candidate_member: number | boolean; overall_frequency_order?: number | null },
   scope: string,
 ): boolean {
+  if (scope === "core98") return inCoverageFamily({...family,overall_frequency_order:family.overall_frequency_order??null},"98");
   if (scope === "core95") return inCoverageFamily({ ...family, overall_frequency_order: family.overall_frequency_order ?? null }, "95");
   return scope !== "core" || family.candidate_member === true || family.candidate_member === 1;
 }

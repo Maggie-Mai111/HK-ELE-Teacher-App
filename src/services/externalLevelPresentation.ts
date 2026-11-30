@@ -1,4 +1,5 @@
 import type { FamilyRecord, FormRecord } from "../domain/hkele";
+import { selectedFormEvidence, selectedWordForm } from "./textReaderService";
 
 /** Source-provided grade labels only: never round a raw VXGL score into a grade. */
 export function teacherLevelLabel(value: unknown): string | null {
@@ -8,24 +9,24 @@ export function teacherLevelLabel(value: unknown): string | null {
   return label;
 }
 
-/** Match the visible word exactly; never substitute a family aggregate or another form. */
+export type DisplayedWordRow = FamilyRecord & {
+  browse_display_word: string;
+  displayedForm: ReturnType<typeof selectedFormEvidence> & { external: string | null };
+};
+
+/** Keep the displayed spelling's fields separate from family and filter data. */
 export function displayedWordEvidence(
   family: FamilyRecord,
-  forms: FormRecord[],
+  forms: readonly FormRecord[],
   currentWord = family.display_family,
-): FamilyRecord {
-  const normalize = (value: string) =>
-    value.normalize("NFKC").trim().replace(/[’‘]/g, "'").toLocaleLowerCase();
-  const word = normalize(currentWord);
-  const form = forms.find(
-    (item) => normalize(item.form) === word || normalize(item.normalized_form) === word,
-  );
+): DisplayedWordRow {
+  const form = selectedWordForm(forms.filter(item => item.baseword_key === family.baseword_key), currentWord);
+  const external = form ? registeredExternalLevel(form, "external_level_reference") : null;
   return {
     ...family,
     browse_display_word: currentWord,
-    browse_external_level_reference: form
-      ? registeredExternalLevel(form, "external_level_reference")
-      : null,
+    browse_external_level_reference: external,
+    displayedForm: { ...selectedFormEvidence(form), external },
   };
 }
 

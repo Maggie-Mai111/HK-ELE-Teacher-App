@@ -94,32 +94,27 @@ test("selected form matching preserves registered forms without guessing a stem"
   assert.equal(selectedWordForm(forms), undefined);
 });
 
-test("main passage flow starts with reading and pre-teaching, with extra tools on demand", () => {
+test("main passage flow starts with reading and list coverage, with the readability estimate after coverage", () => {
   const source = readFileSync("src/screens/CheckTextScreen.tsx", "utf8");
   const reader = source.indexOf('accessibilityLabel="Checked text"');
-  const suggestions = source.indexOf("<PreteachPanel", reader);
-  const tools = source.indexOf('title="More text tools" keepMounted', suggestions);
-  const knowledge = source.indexOf('title="Review words for your class"', tools);
-  const details = source.indexOf('title="All word results" keepMounted', knowledge);
-  const picker = source.indexOf("<LessonWordPicker", details);
-  assert.ok(
-    reader > 0 &&
-      suggestions > reader &&
-      tools > suggestions &&
-      knowledge > tools &&
-      details > knowledge &&
-      picker > details,
-  );
+  const coverage = source.indexOf("<PassageCoverage", reader);
+  const highlights = source.indexOf("<TextHighlightTools", reader);
+  const readability = source.indexOf('title="Readability estimates"', coverage);
+  assert.ok(reader > 0 && highlights > reader && coverage > highlights && readability > coverage);
+  assert.doesNotMatch(source, /<KnowledgeTestPanel|<LessonWordPicker|title="All word results"/);
   assert.match(source, /useState\(false\)/);
   assert.match(source, /setCheckedText\(source\)/);
   assert.match(source, /sourceRef\.current !== source/);
   assert.match(source, /showResults/);
   assert.doesNotMatch(source, /<UnmatchedWordsPanel|<ContextReviewPanel|<PendingFullCheckPanel/);
   const readerSource = readFileSync("src/components/HighlightedText.tsx", "utf8");
-  assert.match(readerSource, /onWordPress\(item\)/);
+  assert.match(readerSource, /onWordPress\(item, labels\)/);
   assert.match(readerSource, /event.key === "Enter"/);
   assert.match(readerSource, /accessibilityRole="link"/);
   assert.doesNotMatch(readerSource, /Symbols and labels accompany/);
+  const controls = readFileSync("src/components/TextHighlightTools.tsx", "utf8");
+  assert.doesNotMatch(controls, /Find a word in this text|onShowMatches/);
+  assert.match(source, /onShowOccurrences/);
 });
 
 test("teacher workflow copy omits internal disclaimers while retaining privacy and result scope", () => {

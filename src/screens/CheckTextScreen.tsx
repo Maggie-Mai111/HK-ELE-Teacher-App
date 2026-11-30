@@ -1,93 +1,56 @@
 import { GuideHint, type GuideRun } from "../components/FirstVisitGuide";
 import { guideTextPlan } from "../services/firstVisitGuide";
 import teacherHelp from "../content/teacherHelp.json";
-import {WordViewSelector} from "../components/WordViewSelector";
+import { resolveTextPrimary } from "../services/textPrimaryOwner";
+import { AppCard } from "../components/AppCard";
 import { PassageCoverage } from "../components/PassageCoverage";
-import { occurrenceInCoverage, type CoverageTarget } from "../services/coverageLists";
-import { normalizedCounts } from "../services/textNormalization";
+import { type CoverageTarget } from "../services/coverageLists";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 
 import { ActionButton } from "../components/ActionButton";
 import { AutoGrowingTextInput } from "../components/AutoGrowingTextInput";
-import { ChoiceChip } from "../components/ChoiceChip";
 import { ComplexityPanel } from "../components/ComplexityPanel";
 import { DataModeNotice } from "../components/DataModeNotice";
-import { HighlightedText } from "../components/HighlightedText";
-import { KnowledgeTestPanel } from "../components/KnowledgeTestPanel";
-import { LessonWordPicker } from "../components/LessonWordPicker";
+import { TextHighlightTools } from "../components/TextHighlightTools";
+import policy, { type HighlightSettings } from "../services/reader_highlight_policy.js";
 import { TextOccurrencesModal } from "../components/TextOccurrencesModal";
-import type { TextReviewTools } from "../components/TextReviewActions";
-import { textOccurrenceExcerpt, updateWordJudgement, type WordJudgements } from "../services/textReviewService";
+import { textOccurrenceExcerpt, type TextOccurrenceTools } from "../services/textReviewService";
 import { OcrInputPanel } from "../components/OcrInputPanel";
-import { PreteachPanel } from "../components/PreteachPanel";
 import { ProgressiveDisclosure } from "../components/ProgressiveDisclosure";
 import { ScreenHeader } from "../components/ScreenHeader";
 import { TextWordSheet } from "../components/TextWordSheet";
-import { CompoundCard } from "../components/CompoundCard";
 import type { DataMode, HkeleRepository, ResolvedOccurrence } from "../domain/hkele";
-import { matchCpb100 } from "../services/cpbService";
-import { validHkRange } from "../services/frequencyService";
-import {
-  groupOccurrences,
-  nextBatchSize,
-  OCCURRENCE_BATCH_SIZE,
-} from "../services/progressiveResults";
-import {
-  textResultsAreCurrent,
-  textResultFilterCategory,
-} from "../services/textResultPresentation";
+import { textResultsAreCurrent } from "../services/textResultPresentation";
 import { textWordAction, type CheckedTextEvidence } from "../services/textReaderService";
 import type { TeachingListStore } from "../services/teachingListService";
 import { scanTeacherText } from "../services/tokenizer";
 import { colors, spacing } from "../theme/tokens";
 import type { SessionWork } from "../services/reopenSession";
 
-type ResultFilter =
-  | "all"
-  | "outside"
-  | "candidate"
-  | "other"
-  | "grammar"
-  | "cpb"
-  | "unavailable"
-  | "unmatched"
-  | "review"
-  | "compound";
-type ResultSort = "occurrence" | "family";
-type Category = Exclude<ResultFilter, "all" | "cpb" | "outside">;
 interface Props {
   guide?: GuideRun | undefined;
   onSessionWorkChange: (work: SessionWork) => void;
   onRevealSection: (section: View | null) => void;
-  onOpenTeachingList: () => void;
   repository: HkeleRepository;
   teaching: TeachingListStore;
   onOpenFamily: (
     basewordKey: string,
     evidence?: CheckedTextEvidence,
     selectedForm?: string,
-    textTools?: TextReviewTools,
+    textTools?: TextOccurrenceTools,
   ) => void;
 }
-function category(item: ResolvedOccurrence): Category {
-  return textResultFilterCategory(item);
-}
-
 export function CheckTextScreen({
   repository,
   teaching,
   onOpenFamily,
-  onOpenTeachingList,
   onRevealSection,
   onSessionWorkChange,
   guide,
 }: Props) {
   const [text, setText] = useState("");
   const [coverageTarget, setCoverageTarget] = useState<CoverageTarget>("90");
-  const [allResultsOpen, setAllResultsOpen] = useState(false);
-  const [moreToolsOpen, setMoreToolsOpen] = useState(false);
-  const allResultsRef = useRef<View>(null);
   const sourceRef = useRef("");
   const [checkedText, setCheckedText] = useState<string | null>(null);
   const [results, setResults] = useState<ResolvedOccurrence[]>([]);
@@ -95,34 +58,20 @@ export function CheckTextScreen({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [dataMode, setDataMode] = useState<DataMode>(() => repository.getDataMode());
-  const [showHighlights, setShowHighlights] = useState(false);
-  const [cpbEnabled, setCpbEnabled] = useState(false);
-  const [hkEnabled, setHkEnabled] = useState(false);
-  const [customEnabled, setCustomEnabled] = useState(false);
-  const [customStart, setCustomStart] = useState("1");
-  const [customEnd, setCustomEnd] = useState("500");
-  const [wordSheet, setWordSheet] = useState<ResolvedOccurrence | null>(null);
-  const [filter, setFilter] = useState<ResultFilter>("all");
-  const [sort, setSort] = useState<ResultSort>("occurrence");
-  const [groupLimit, setGroupLimit] = useState(OCCURRENCE_BATCH_SIZE);
+  const [highlights, setHighlights] = useState<HighlightSettings>(policy.defaults);
+  const [readerGeneration, setReaderGeneration] = useState(0);
+  const [wordSheet, setWordSheet] = useState<{ item: ResolvedOccurrence; highlights: string[] | undefined } | null>(null);
   const [occurrencesWord, setOccurrencesWord] = useState<string | null>(null);
-  const [wordJudgements, setWordJudgements] = useState<WordJudgements>({});
-  const judgementsRef = useRef(wordJudgements);
-  judgementsRef.current = wordJudgements;
-  const judgeWord = (occurrenceId: string, value: boolean | undefined) => setWordJudgements(current => updateWordJudgement(current, occurrenceId, value));
-  useEffect(() => { setWordJudgements({}); setOccurrencesWord(null); }, [teaching.activeLessonId]);
   const [ocrWork, setOcrWork] = useState(false);
   const [ocrOpen, setOcrOpen] = useState(false);
   const [ocrReviewing, setOcrReviewing] = useState(false);
   const editorRef = useRef<View>(null);
-  const [knowledgeWork, setKnowledgeWork] = useState(false);
   const hasText = Boolean(text.trim() || checkedText?.trim());
   useEffect(
-    () => onSessionWorkChange({ text: hasText, ocr: ocrWork, knowledge: knowledgeWork || Object.keys(wordJudgements).length > 0 }),
-    [hasText, ocrWork, knowledgeWork, wordJudgements, onSessionWorkChange],
+    () => onSessionWorkChange({ text: hasText, ocr: ocrWork, knowledge: false }),
+    [hasText, ocrWork, onSessionWorkChange],
   );
   const readerRef = useRef<View>(null);
-  const suggestionsRef = useRef<View>(null);
   const changeText = (value: string) => {
     sourceRef.current = value;
     setText(value);
@@ -141,7 +90,7 @@ export function CheckTextScreen({
     setWordSheet(null);
     try {
       const tokens = scanTeacherText(source);
-      const next = await repository.resolveOccurrences(source, tokens.occurrences);
+      const next = (await repository.resolveOccurrences(source, tokens.occurrences)).map(resolveTextPrimary);
       if (sourceRef.current !== source) return;
       if (!next.length) {
         setError("No words found. Paste or type some English text to check.");
@@ -151,11 +100,9 @@ export function CheckTextScreen({
       setResults(next);
       setCheckedText(source);
       setEditing(false);
-      setFilter("all");
-      setSort("occurrence");
-      setGroupLimit(OCCURRENCE_BATCH_SIZE);
+      setHighlights(policy.defaults);
+      setReaderGeneration(value => value + 1);
       setOccurrencesWord(null);
-      setWordJudgements({});
       setDataMode(repository.getDataMode());
       setTimeout(() => onRevealSection(readerRef.current), 0);
     } catch (reason) {
@@ -167,40 +114,7 @@ export function CheckTextScreen({
       setLoading(false);
     }
   };
-  useEffect(()=>{let active=true;if(checkedText!==null){const source=checkedText;void repository.resolveOccurrences(source,scanTeacherText(source).occurrences).then(next=>{if(active)setResults(next);});}return()=>{active=false;};},[repository]);
-  const counts = useMemo(() => {
-    const values = {
-      candidate: 0,
-      compound: 0,
-      other: 0,
-      grammar: 0,
-      unavailable: 0,
-      unmatched: 0,
-      review: 0,
-      cpb: 0,
-    };
-    for (const item of results) {
-      values[item.status === "RESOLVED" ? (occurrenceInCoverage(item,coverageTarget) ? "candidate" : "other") : category(item)] += 1;
-      if (matchCpb100(item.surface)) values.cpb += 1;
-    }
-    return values;
-  }, [results,coverageTarget]);
-  const visible = useMemo(() => {
-    const values =
-      filter === "all"
-        ? [...results]
-        : results.filter((item) =>
-            filter === "outside" ? !occurrenceInCoverage(item,coverageTarget) : filter === "cpb" ? Boolean(matchCpb100(item.surface)) : (item.status === "RESOLVED" ? (occurrenceInCoverage(item,coverageTarget) ? "candidate" : "other") : category(item)) === filter,
-          );
-    if (sort === "family")
-      values.sort((a, b) =>
-        (a.owners[0]?.display_family ?? a.surface).localeCompare(
-          b.owners[0]?.display_family ?? b.surface,
-        ),
-      );
-    return values;
-  }, [filter, results, sort,coverageTarget]);
-  const groups = useMemo(() => groupOccurrences(visible, sort), [visible, sort]);
+  useEffect(()=>{let active=true;if(checkedText!==null){const source=checkedText;void repository.resolveOccurrences(source,scanTeacherText(source).occurrences).then(next=>{if(active)setResults(next.map(resolveTextPrimary));});}return()=>{active=false;};},[repository]);
   const uniqueFamilies = useMemo(
     () =>
       new Set(
@@ -210,13 +124,6 @@ export function CheckTextScreen({
       ).size,
     [results],
   );
-  const customRange = useMemo(
-    () =>
-      customEnabled && validHkRange(Number(customStart), Number(customEnd))
-        ? { start: Number(customStart), end: Number(customEnd) }
-        : null,
-    [customEnabled, customStart, customEnd],
-  );
   const current = textResultsAreCurrent(text, checkedText);
   const showResults = results.length > 0 && current && !editing && !loading;
   const handledGuideRequest = useRef(0);
@@ -224,10 +131,10 @@ export function CheckTextScreen({
     if (!guide || handledGuideRequest.current === guide.request) return;
     handledGuideRequest.current = guide.request;
     const plan = guideTextPlan({ draft: text, checkedText, editing,
-      photoWork: ocrWork || ocrOpen || loading, knowledgeWork: knowledgeWork || Object.keys(wordJudgements).length > 0 });
+      photoWork: ocrWork || ocrOpen || loading, knowledgeWork: false });
     if (plan.useExample) changeText(teacherHelp.example.sentence);
     setTimeout(() => onRevealSection(plan.stage === "explore" ? readerRef.current : editorRef.current), 0);
-  }, [guide, text, checkedText, editing, ocrWork, ocrOpen, loading, knowledgeWork, wordJudgements, onRevealSection]);
+  }, [guide, text, checkedText, editing, ocrWork, ocrOpen, loading, onRevealSection]);
   const familyEvidence = (key: string, surface?: string): CheckedTextEvidence => {
     const forms = new Map<string, number>();
     for (const item of results) {
@@ -244,25 +151,32 @@ export function CheckTextScreen({
       ...(context ? { context } : {}),
     };
   };
-  const reviewTools = (item: ResolvedOccurrence):TextReviewTools => ({surface:item.surface,occurrenceId:item.occurrenceId,excerpt:textOccurrenceExcerpt(checkedText ?? "",item),getKnown:()=>judgementsRef.current[item.occurrenceId],onJudge:value=>judgeWord(item.occurrenceId,value),onShowOccurrences:()=>setOccurrencesWord(item.surface)});
-  const openWord = (item: ResolvedOccurrence) => {
+  const occurrenceTools = (item: ResolvedOccurrence, matches?: string[]): TextOccurrenceTools => ({
+    surface: item.surface,
+    excerpt: textOccurrenceExcerpt(checkedText ?? "", item),
+    ...(matches?.length ? { highlights: matches } : {}),
+    onShowOccurrences: () => {
+      setWordSheet(null);
+      setOccurrencesWord(item.surface);
+    },
+  });
+  const openWord = (item: ResolvedOccurrence, highlights?: string[]) => {
     if (textWordAction(item) === "family")
       onOpenFamily(
         item.owners[0]!.baseword_key,
         { ...familyEvidence(item.owners[0]!.baseword_key), context: item.context },
         item.surface,
-        reviewTools(item),
+        occurrenceTools(item, highlights),
       );
-    else setWordSheet(item);
+    else setWordSheet({ item, highlights });
   };
   return (
     <View style={styles.content}>
       <ScreenHeader title="Check a text" intro="Paste a passage or scan a photo." />
-      <WordViewSelector />
       {editing || !current || !results.length ? (
         <>
           {guide && ocrOpen && ocrReviewing ? <GuideHint title="1 of 3 · Check a text"
-            body="Review the photo text, then choose Use this text." onFinish={guide.onFinish} /> : null}
+            body="Review the photo text, tap Use this text, then tap Check text." onFinish={guide.onFinish} /> : null}
           <ProgressiveDisclosure title="Scan text from a photo" open={ocrOpen} onOpenChange={setOcrOpen} keepMounted>
             <OcrInputPanel currentText={text} onApplyText={applyPhotoText} onWorkChange={setOcrWork} onReviewChange={setOcrReviewing} />
           </ProgressiveDisclosure>
@@ -335,228 +249,34 @@ export function CheckTextScreen({
             </View>
             {guide ? <GuideHint title="2 of 3 · Explore a word"
               body={results.some(item => textWordAction(item) === "family")
-                ? (results.some(item => item.surface.toLowerCase() === "stressed" && textWordAction(item) === "family") ? "Tap stressed to see its information and related forms." : "Tap a word to see its information and related forms.")
+                ? (results.some(item => item.surface.toLowerCase() === "stressed" && textWordAction(item) === "family") ? "Tap stressed in the passage to open its word card." : "Tap a word in your passage to see its teaching records.")
                 : "No automatic matches here. Edit the text to try again, or finish the guide."}
               finish={!results.some(item => textWordAction(item) === "family")} onFinish={guide.onFinish} />
-              : <Text style={styles.meta}>Tap a word for details or to mark May need explaining.</Text>}
-            {results.length > 80 ? (
-              <ActionButton
-                kind="secondary"
-                label="Words to explain ↓"
-                onPress={() => onRevealSection(suggestionsRef.current)}
-              />
-            ) : null}
+              : <Text style={styles.meta}>Tap a word to see its details.</Text>}
             <View style={styles.actions}>
               <ActionButton kind="secondary" label="Edit text" onPress={() => setEditing(true)} />
-              <ActionButton
-                kind="secondary"
-                label={showHighlights ? "Hide highlight options" : "Highlight words"}
-                onPress={() => setShowHighlights(!showHighlights)}
-              />
             </View>
-            {showHighlights ? (
-              <View style={styles.highlightOptions}>
-                <View style={styles.actions}>
-                  <ChoiceChip
-                    label="100 sight words (CPB100)"
-                    selected={cpbEnabled}
-                    onPress={() => setCpbEnabled(!cpbEnabled)}
-                  />
-                  <ChoiceChip
-                    label="Colour by HK family rank"
-                    selected={hkEnabled}
-                    onPress={() => setHkEnabled(!hkEnabled)}
-                  />
-                  <ChoiceChip
-                    label="Custom rank range"
-                    selected={customEnabled}
-                    onPress={() => setCustomEnabled(!customEnabled)}
-                  />
-                </View>
-                {customEnabled ? (
-                  <View style={styles.actions}>
-                    <TextInput
-                      accessibilityLabel="Custom HK rank start"
-                      keyboardType="number-pad"
-                      value={customStart}
-                      onChangeText={setCustomStart}
-                      style={styles.rangeInput}
-                    />
-                    <Text style={styles.meta}>to</Text>
-                    <TextInput
-                      accessibilityLabel="Custom HK rank end"
-                      keyboardType="number-pad"
-                      value={customEnd}
-                      onChangeText={setCustomEnd}
-                      style={styles.rangeInput}
-                    />
-                  </View>
-                ) : null}
-                {customEnabled && !customRange ? (
-                  <Text accessibilityRole="alert" style={styles.error}>
-                    Enter a valid start and end rank.
-                  </Text>
-                ) : null}
-              </View>
-            ) : null}
-            <HighlightedText
-              text={checkedText!}
-              results={results}
-              cpbEnabled={cpbEnabled}
-              hkEnabled={hkEnabled}
-              customRange={customRange}
-              onWordPress={openWord}
-            />
+            <TextHighlightTools key={readerGeneration} text={checkedText} results={results} settings={highlights}
+              onChange={setHighlights} coverageTarget={coverageTarget} onWordPress={openWord} />
           </View>
-          <PassageCoverage results={results} target={coverageTarget} onTarget={setCoverageTarget} onOutside={()=>{setFilter("outside");setMoreToolsOpen(true);setAllResultsOpen(true);setTimeout(()=>onRevealSection(allResultsRef.current),0);}} />
-          <View
-            ref={suggestionsRef}
-            tabIndex={-1}
-            accessibilityLabel="Words to explain"
-            style={styles.resultContent}
-          >
-            {results.length > 80 ? (
-              <ActionButton
-                kind="secondary"
-                label="↑ Back to text"
-                onPress={() => onRevealSection(readerRef.current)}
-              />
-            ) : null}
-
-            <PreteachPanel
-              key={teaching.activeLessonId}
-              text={checkedText!}
-              results={results}
-              teaching={teaching}
-              judgements={wordJudgements}
-              onOpenWord={openWord}
-              onOpenList={onOpenTeachingList}
-            />
-          </View>
-          <ProgressiveDisclosure title="More text tools" keepMounted open={moreToolsOpen} onOpenChange={setMoreToolsOpen}>
-          {results.some((item) => item.expression) ? (
-            <ProgressiveDisclosure title="Compound words in this text">
-              {[
-                ...new Map(
-                  results
-                    .filter((item) => item.expression)
-                    .map((item) => [item.expression!.expressionId, item.expression!]),
-                ).values(),
-              ].map((expression) => (
-                <CompoundCard
-                  key={expression.expressionId}
-                  expression={expression}
-                  teaching={teaching}
-                  onOpenFamily={(key, form) => onOpenFamily(key, undefined, form)}
-                  source="Check a text"
-                />
-              ))}
-            </ProgressiveDisclosure>
-          ) : null}
-          <ProgressiveDisclosure title="Review words for your class" keepMounted>
-            <KnowledgeTestPanel
-              key={teaching.activeLessonId}
-              text={checkedText!}
-              results={results}
-              teaching={teaching}
-              judgements={wordJudgements}
-              onJudge={judgeWord}
-              onHasResponsesChange={setKnowledgeWork}
-            />
-          </ProgressiveDisclosure>
-            <ProgressiveDisclosure title="Readability estimates">
-              <ComplexityPanel text={checkedText!} results={results} />
-            </ProgressiveDisclosure>
-            <View ref={allResultsRef}><ProgressiveDisclosure title="All word results" keepMounted open={allResultsOpen} onOpenChange={setAllResultsOpen}>
-              <Text style={styles.meta}>Choose a word to see where it appears in your text.</Text>
-              {results.some(item=>item.normalizedAnalysis?.applied) ? <ProgressiveDisclosure title="Short forms and spelling variants">
-                <Text style={styles.meta}>Original text: {results.length} words.</Text>
-                <Text style={styles.meta}>With short forms and spelling variants expanded: {normalizedCounts(results).tokens} words; {normalizedCounts(results).families} matched families; {normalizedCounts(results).wordList} words in the 90% core list.</Text>
-                <Text style={styles.meta}>These extra counts do not change the percentage shown for your original text.</Text>
-              </ProgressiveDisclosure> : null}
-            <ProgressiveDisclosure title="Choose several words" keepMounted>
-            <LessonWordPicker
-              key={`${checkedText}:${teaching.activeLessonId}`}
-              showHeading={false}
-              results={results}
-              teaching={teaching}
-              onOpenList={onOpenTeachingList}
-            />
-            </ProgressiveDisclosure>
-              <View style={styles.actions}>
-                {(
-                  [
-                    ["all", `All (${results.length})`],
-                    ["outside", `Outside ${coverageTarget}% core list (${results.filter(item=>!occurrenceInCoverage(item,coverageTarget)).length})`],
-                    ["candidate", `${coverageTarget}% core list (${counts.candidate})`],
-                    ["other", `Other words (${counts.other})`],
-                    ["compound", `Compounds (${counts.compound})`],
-                    ["grammar", `Short forms (${counts.grammar})`],
-                    ["cpb", `CPB100 words (${counts.cpb})`],
-                    ["unavailable", `Check online (${counts.unavailable})`],
-                    ["unmatched", `Not matched in this text (${counts.unmatched})`],
-                    ["review", `Check in context (${counts.review})`],
-                  ] as Array<[ResultFilter, string]>
-                )
-                  .filter(([value]) => value === "all" || value === "outside" || counts[value as keyof typeof counts] > 0)
-                  .map(([value, label]) => (
-                    <ChoiceChip
-                      key={value}
-                      label={label}
-                      selected={filter === value}
-                      onPress={() => {
-                        setFilter(value);
-                        setGroupLimit(OCCURRENCE_BATCH_SIZE);
-                      }}
-                    />
-                  ))}
-              </View>
-              <View style={styles.actions}>
-                <ChoiceChip
-                  label="In text"
-                  selected={sort === "occurrence"}
-                  onPress={() => setSort("occurrence")}
-                />
-                <ChoiceChip
-                  label="Family A–Z"
-                  selected={sort === "family"}
-                  onPress={() => setSort("family")}
-                />
-              </View>
-              <Text style={styles.meta}>
-                {visible.length} word {visible.length === 1 ? "occurrence" : "occurrences"} · {groups.length} different {groups.length === 1 ? "form" : "forms"}
-              </Text>
-              {groups.slice(0, groupLimit).map((group) => (
-                <View key={group.key} style={styles.groupRow}>
-                  <ActionButton kind="secondary" label={`${group.form} · ${group.count} ${group.count === 1 ? "occurrence" : "occurrences"}`} onPress={() => setOccurrencesWord(group.form)} />
-                  <Text style={styles.meta}>
-                    {group.family === "No single family" ? group.status : `${group.family} · ${group.status}`}
-                  </Text>
-                </View>
-              ))}
-              {groupLimit < groups.length ? (
-                <ActionButton
-                  kind="secondary"
-                  label="Show more words"
-                  onPress={() =>
-                    setGroupLimit((value) =>
-                      nextBatchSize(value, groups.length, OCCURRENCE_BATCH_SIZE),
-                    )
-                  }
-                />
-              ) : null}
-            </ProgressiveDisclosure></View>
-          </ProgressiveDisclosure>
+          <PassageCoverage key={readerGeneration} results={results} target={coverageTarget} onTarget={setCoverageTarget}
+            onOutside={() => {
+              setHighlights(current => ({...current, list:"outside", classYear:undefined}));
+              setTimeout(() => onRevealSection(readerRef.current), 0);
+            }} />
+          <AppCard title="Readability estimates">
+            <ComplexityPanel text={checkedText} results={results} />
+          </AppCard>
         </View>
       ) : null}
       <TextOccurrencesModal surface={occurrencesWord} results={results} text={checkedText ?? ""} onClose={() => setOccurrencesWord(null)} onOpenWord={openWord} />
       <TextWordSheet
         teaching={teaching}
-        reviewTools={wordSheet ? reviewTools(wordSheet) : undefined}
-        item={wordSheet}
+        occurrenceTools={wordSheet ? occurrenceTools(wordSheet.item, wordSheet.highlights) : undefined}
+        item={wordSheet?.item ?? null}
         onClose={() => setWordSheet(null)}
         onOpenFamily={(key, surface, context) =>
-          onOpenFamily(key, { members: [{ surface, count: 1 }], count: 1, context }, surface, wordSheet && surface === wordSheet.surface ? reviewTools(wordSheet) : undefined)
+          onOpenFamily(key, { members: [{ surface, count: 1 }], count: 1, context }, surface, wordSheet && surface === wordSheet.item.surface ? occurrenceTools(wordSheet.item, wordSheet.highlights) : undefined)
         }
         onRetry={() => void analyze()}
       />

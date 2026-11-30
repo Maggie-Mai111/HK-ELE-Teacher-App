@@ -1,12 +1,14 @@
+import { FamilyListBadges } from "./FamilyListBadges";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { familySetLabel, type FamilyRecord } from "../domain/hkele";
+import { type FamilyRecord } from "../domain/hkele";
 import { colors, spacing } from "../theme/tokens";
 import { ActionButton } from "./ActionButton";
 import { EvidenceBadge } from "./EvidenceBadge";
+import type { DisplayedWordRow } from "../services/externalLevelPresentation";
 
 interface Props {
-  family: FamilyRecord;
+  family: DisplayedWordRow;
   onOpen: (family: FamilyRecord) => void;
   onAdd: (family: FamilyRecord) => void;
   added: boolean;
@@ -37,7 +39,7 @@ export function FamilyCard({
       >
         <View style={styles.titleRow}>
           <Text style={styles.title}>{selectedForm || family.display_family}</Text>
-          <Text style={styles.badge}>{familySetLabel(family)}</Text>
+          <FamilyListBadges family={family} />
         </View>
         {selectedForm ? (
           <Text style={styles.match}>Family: {family.display_family}</Text>
@@ -52,12 +54,12 @@ export function FamilyCard({
         <View style={styles.evidence}>
           <EvidenceBadge
             label="First seen in HK textbooks"
-            value={family.textbook_first_seen_level}
+            value={family.displayedForm.firstSeen}
             tone="textbook"
           />
           <EvidenceBadge
             label="US grade reference"
-            value={family.browse_external_level_reference}
+            value={family.displayedForm.external}
             tone="external"
           />
         </View>

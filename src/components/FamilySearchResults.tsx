@@ -1,21 +1,16 @@
-import { useAppDimensions } from "./useAppDimensions";
+import { FamilyListBadges } from "./FamilyListBadges";
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   View,
 } from "react-native";
 import {
-  familySetLabel,
-  hasFlag,
   type FamilyRecord,
-  type FormRecord,
   type HkeleRepository,
 } from "../domain/hkele";
-import { vocabularyListLabel } from "../services/externalLevelPresentation";
 import { hasSelectedForm } from "../services/lessonSelectionPresentation";
 import type { TeachingListStore } from "../services/teachingListService";
 import {
@@ -30,8 +25,6 @@ import { colors, spacing } from "../theme/tokens";
 import { ActionButton } from "./ActionButton";
 import { ChoiceChip } from "./ChoiceChip";
 import { ProgressiveDisclosure } from "./ProgressiveDisclosure";
-import { EvidenceTokens } from "./EvidenceTokens";
-import { evidenceKind } from "../services/evidenceTokens";
 
 interface Props {
   families: FamilyRecord[];
@@ -42,32 +35,7 @@ interface Props {
 }
 const shown = (value: unknown) =>
   value === null || value === undefined || value === "" ? "—" : String(value);
-const columns = [
-  ["Word", 160],
-  ["First seen in HK textbooks", 150],
-  ["US grade reference", 160],
-  ["Academic Word List (AWL)", 160],
-  ["Middle School Vocabulary List (MSVL)", 200],
-  ["Greek/Latin root", 120],
-  ["Root meaning", 180],
-  ["Prefix", 100],
-  ["Suffix", 100],
-  ["View", 85],
-  ["Add", 85],
-] as const;
-function evidence(form: FormRecord) {
-  const withheld = String(form.phase1c_evidence_withheld_fields ?? "").toLowerCase();
-  return [
-    shown(form.first_seen_hk_textbooks),
-    shown(form.external_level_reference),
-    hasFlag(form.awl) ? "Yes" : "—",
-    vocabularyListLabel(form.msvl),
-    shown(form.root),
-    shown(form.root_meaning_alignment_status === "MATCHED_UNIQUE_EXACT" ? form.root_meaning : null),
-    shown(withheld.includes("prefix") ? null : form.prefix),
-    shown(withheld.includes("suffix") ? null : form.suffix),
-  ];
-}
+
 export function FamilySearchResults({
   families,
   query,
@@ -80,7 +48,6 @@ export function FamilySearchResults({
     [error, setError] = useState("");
   const [retry, setRetry] = useState(0),
     [sort, setSort] = useState<WordFormSort>("frequency-desc");
-  const wide = useAppDimensions().width >= 760;
   const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set());
   useEffect(() => {
     setSort("frequency-desc");
@@ -116,8 +83,7 @@ export function FamilySearchResults({
     );
   return (
     <View style={styles.stack}>
-      <Text style={styles.note}>{familySearchFormSummary(groups, query)}</Text>
-      <Text style={styles.note}>Ranks compare whole word families; 1 is the highest.</Text>
+      {groups.length !== 1 ? <Text style={styles.note}>{familySearchFormSummary(groups, query)}</Text> : null}
       <ProgressiveDisclosure title="Sort words">
         <View style={styles.chips}>
           {(
@@ -152,148 +118,71 @@ export function FamilySearchResults({
       {groups.map((group) => {
         const allRows = sortWordForms(group.forms, query, group.frequencies, sort);
         const expanded = expandedGroups.has(group.family.baseword_key);
-        const rows = previewWordForms(allRows, group.family.baseword_key, expanded);
-        const hasMore = previewWordForms(allRows, group.family.baseword_key).length < allRows.length;
-        const add = (form: FormRecord) => teaching.add(group.family, form.form, "Find words");
+        const preview = previewWordForms(allRows, group.family.baseword_key);
+        const rows = expanded ? allRows : preview;
+        const remaining = allRows.length - preview.length;
+        const toggleLabel = expanded ? "Show fewer forms" : `Show ${remaining} more ${remaining === 1 ? "form" : "forms"}`;
         return (
           <View key={group.family.baseword_key} style={styles.group}>
-            <Text accessibilityRole="header" style={styles.heading}>
-              Word family: {group.family.display_family}
-            </Text>
-            <Text style={styles.note}>
-              {familySetLabel(group.family)} · {group.forms.length} word forms
-            </Text>
-            <Text style={styles.note}>
-              Overall family rank: {shown(group.family.overall_frequency_order)} · HK family rank:{" "}
-              {shown(group.family.current_hk_frequency_rank)}
-            </Text>
-            {hasMore ? <View style={styles.stack}>
-              <Text style={styles.note}>Showing {rows.length} of {allRows.length} word forms{expanded ? "." : " · your search and familiar forms."}</Text>
-              <ActionButton kind="secondary" label={expanded ? "Show fewer word forms" : `Show all ${allRows.length} word forms`}
-                onPress={() => setExpandedGroups(previous => { const next = new Set(previous); if (next.has(group.family.baseword_key)) next.delete(group.family.baseword_key); else next.add(group.family.baseword_key); return next; })} />
-            </View> : null}
-            {wide ? (
-              <ScrollView horizontal nestedScrollEnabled>
-                <View>
-                  <View style={styles.tableRow}>
-                    {columns.map(([label, width]) => (
-                      <Text key={label} style={[styles.tableHead, { width }]}>
-                        {label}
-                      </Text>
-                    ))}
-                  </View>
-                  {rows.map(({ form, isSearch }) => {
-                    const values = [
-                      form.form,
-                      ...evidence(form),
-                    ];
-                    const added = hasSelectedForm(teaching.items, group.family, form.form);
-                    return (
-                      <View
-                        key={form.form_key ?? form.normalized_form}
-                        style={[styles.tableRow, isSearch && styles.searchHit]}
-                      >
-                        {columns.map(([label, width], index) =>
-                          index === 0 ? (
-                            <Pressable
-                              accessibilityRole="button"
-                              key={label}
-                              onPress={() => onOpenFamily(group.family.baseword_key, form.form)}
-                              style={[styles.cell, { width }]}
-                            >
-                              <Text style={styles.word}>{form.form}</Text>
-                              {isSearch ? <Text style={styles.marker}>Your search</Text> : null}
-                            </Pressable>
-                          ) : index === 4 || index === 5 || index === 6 ? (
-                            <View key={label} style={[styles.cell, { width }]}>
-                              <EvidenceTokens
-                                value={values[index]}
-                                kind={index === 4 ? "subject" : index === 5 ? "root" : "meaning"}
-                              />
-                            </View>
-                          ) : index < 9 ? (
-                            <Text key={label} style={[styles.cell, { width }]}>
-                              {values[index]}
-                            </Text>
-                          ) : (
-                            <View key={label} style={[styles.cell, { width }]}>
-                              <ActionButton
-                                kind="secondary"
-                                disabled={index === 10 && (added || !teaching.ready)}
-                                label={index === 9 ? "View" : added ? "Added" : "Add"}
-                                onPress={() =>
-                                  index === 9
-                                    ? onOpenFamily(group.family.baseword_key, form.form)
-                                    : add(form)
-                                }
-                              />
-                            </View>
-                          ),
-                        )}
-                      </View>
-                    );
-                  })}
-                </View>
-              </ScrollView>
-            ) : (
-              rows.map(({ form, isSearch }) => {
-                const values = evidence(form),
-                  added = hasSelectedForm(teaching.items, group.family, form.form);
+            <View style={styles.familyHeader}>
+              <Text style={styles.familyLabel}>Word family</Text>
+              <Text accessibilityRole="header" style={styles.heading}>{group.family.display_family}</Text>
+              <FamilyListBadges family={group.family} />
+            </View>
+            <View style={styles.ranks}>
+              <View style={styles.rankField}>
+                <Text style={styles.familyLabel}>Overall family rank</Text>
+                <Text style={styles.rankValue}>{shown(group.family.overall_frequency_order)}</Text>
+              </View>
+              <View style={styles.rankField}>
+                <Text style={styles.familyLabel}>HK family rank</Text>
+                <Text style={styles.rankValue}>{shown(group.family.current_hk_frequency_rank)}</Text>
+              </View>
+            </View>
+            <View style={styles.toolbar}>
+              <Text style={styles.formsCount}>{rows.length < allRows.length
+                ? `${rows.length} of ${allRows.length} forms shown`
+                : `${rows.length} word ${rows.length === 1 ? "form" : "forms"}`}</Text>
+              {remaining > 0 ? <Pressable accessibilityRole="button"
+                accessibilityLabel={toggleLabel}
+                accessibilityState={{ expanded }} aria-expanded={expanded} style={styles.toggleForms}
+                onPress={() => setExpandedGroups(previous => {
+                  const next = new Set(previous);
+                  if (next.has(group.family.baseword_key)) next.delete(group.family.baseword_key);
+                  else next.add(group.family.baseword_key);
+                  return next;
+                })}>
+                <Text style={styles.toggleLabel}>{toggleLabel}</Text>
+              </Pressable> : null}
+            </View>
+            <View>
+              {rows.map(({ form, isSearch }, index) => {
+                const added = hasSelectedForm(teaching.items, group.family, form.form);
                 return (
                   <View
                     key={form.form_key ?? form.normalized_form}
-                    style={[styles.wordCard, isSearch && styles.searchHit]}
+                    style={[styles.wordRow, index > 0 && styles.wordDivider, isSearch && styles.searchHit]}
                   >
-                    <View style={styles.titleRow}>
-                      <Pressable
-                        accessibilityRole="button"
-                        accessibilityLabel={`View ${form.form}`}
-                        onPress={() => onOpenFamily(group.family.baseword_key, form.form)}
-                        style={styles.wordButton}
-                      >
-                        <Text style={styles.word}>{form.form}</Text>
-                      </Pressable>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={`View ${form.form}`}
+                      onPress={() => onOpenFamily(group.family.baseword_key, form.form)}
+                      style={styles.wordButton}
+                    >
+                      <Text style={styles.word}>{form.form}</Text>
                       {isSearch ? <Text style={styles.marker}>Your search</Text> : null}
-                    </View>
-                    <View style={styles.evidenceRow}>
-                      <Text style={styles.textbook}>First seen in HK textbooks: {values[0]}</Text>
-                      <Text style={styles.grade}>US grade reference: {values[1]}</Text>
-                    </View>
-                    <ProgressiveDisclosure title="Word information">
-                      <View style={styles.stack}>
-                        {columns.slice(3, 9).map(([label], index) => {
-                          const kind = evidenceKind(label);
-                          return kind ? (
-                            <View key={label} style={styles.stack}>
-                              <Text style={[styles.note, styles.bold]}>{label}</Text>
-                              <EvidenceTokens value={values[index + 2]} kind={kind} />
-                            </View>
-                          ) : (
-                            <Text key={label} style={styles.note}>
-                              <Text style={styles.bold}>{label}: </Text>
-                              {values[index + 2]}
-                            </Text>
-                          );
-                        })}
-                      </View>
-                    </ProgressiveDisclosure>
-                    <View style={styles.chips}>
-                      <ActionButton
-                        kind="secondary"
-                        label="View"
-                        onPress={() => onOpenFamily(group.family.baseword_key, form.form)}
-                      />
-                      <ActionButton
-                        kind="secondary"
-                        label={added ? "Added" : "Add to selected words"}
-                        disabled={added || !teaching.ready}
-                        onPress={() => add(form)}
-                      />
-                    </View>
+                    </Pressable>
+                    <ActionButton
+                      kind="secondary"
+                      label={added ? "Added" : "Add"}
+                      accessibilityLabel={added ? `${form.form} added to selected words` : `Add ${form.form} to selected words`}
+                      disabled={added || !teaching.ready}
+                      onPress={() => teaching.add(group.family, form.form, "Find words")}
+                    />
                   </View>
                 );
-              })
-            )}
+              })}
+            </View>
           </View>
         );
       })}
@@ -311,49 +200,34 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: spacing.md,
   },
-  heading: { fontSize: 21, fontWeight: "800", color: colors.ink },
+  familyHeader: { gap: 3, alignItems: "flex-start" },
+  heading: { fontSize: 26, lineHeight: 33, fontWeight: "800", color: colors.ink },
+  familyLabel: { fontSize: 15, lineHeight: 21, color: colors.muted },
+  ranks: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, borderRadius: 9,
+    backgroundColor: colors.canvas, paddingHorizontal: spacing.sm, paddingVertical: 7 },
+  rankField: { flexGrow: 1, flexBasis: 90, gap: 2 },
+  rankValue: { fontSize: 21, lineHeight: 26, color: colors.ink, fontWeight: "800" },
+  toolbar: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: spacing.xs,
+    borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 2 },
+  formsCount: { fontSize: 15, lineHeight: 22, color: colors.muted },
+  toggleForms: { minHeight: 44, justifyContent: "center", paddingHorizontal: 8 },
+  toggleLabel: { fontSize: 16, lineHeight: 22, color: colors.primary, fontWeight: "700", textDecorationLine: "underline" },
   note: { fontSize: 18, lineHeight: 26, color: colors.muted },
-  wordCard: {
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 10,
-    padding: spacing.md,
+  wordRow: {
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.sm,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
   },
+  wordDivider: { borderTopWidth: 1, borderTopColor: colors.border },
   searchHit: {
-    backgroundColor: "#E1F3E8",
-    borderColor: "#7EB59A",
+    backgroundColor: colors.primarySoft,
     borderLeftColor: colors.primary,
     borderLeftWidth: 4,
+    borderRadius: 8,
   },
-  titleRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: spacing.sm },
-  wordButton: { flexGrow: 1 },
-  word: { color: colors.primary, fontSize: 20, fontWeight: "800", textDecorationLine: "underline" },
-  marker: {
-    fontSize: 18,
-    fontWeight: "800",
-    color: colors.primary,
-    backgroundColor: colors.surface,
-    padding: 5,
-    borderRadius: 5,
-  },
-  bold: { fontWeight: "700" },
-  evidenceRow: { gap: spacing.xs },
-  textbook: { fontSize: 18, lineHeight: 26, color: colors.hkTop },
-  grade: { fontSize: 18, lineHeight: 26, color: colors.cpb },
-  tableRow: { flexDirection: "row" },
-  tableHead: {
-    fontSize: 18,
-    color: colors.surface,
-    fontWeight: "800",
-    backgroundColor: colors.primary,
-    padding: spacing.sm,
-  },
-  cell: {
-    fontSize: 18,
-    lineHeight: 26,
-    padding: spacing.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
+  wordButton: { flex: 1, minWidth: 0, minHeight: 48, justifyContent: "center" },
+  word: { color: colors.primary, fontSize: 20, lineHeight: 27, fontWeight: "800", textDecorationLine: "underline" },
+  marker: { color: colors.muted, fontSize: 14, lineHeight: 20 },
 });

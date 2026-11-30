@@ -6,6 +6,8 @@ import test from "node:test";
 import { gunzipSync } from "node:zlib";
 import { StaticShardRepository } from "../src/data/StaticShardRepository";
 import { HybridRepository } from "../src/data/HybridRepository";
+import { WordViewRepository } from "../src/data/WordViewRepository";
+import { matchedWordRow } from "../src/services/aiFormFilter";
 import type { HkeleRepository } from "../src/domain/hkele";
 import { scan } from "../src/services/tokenizer";
 import { deriveAiFilterFamilies } from "../src/services/aiFilterFamilyProjection";
@@ -18,7 +20,7 @@ import {
   vocabularyListLabel,
 } from "../src/services/externalLevelPresentation";
 import { makeFamily } from "./support/phase3-fixtures";
-import { selectedFormEvidence } from "../src/services/textReaderService";
+import { selectedFormEvidence, selectedWordForm } from "../src/services/textReaderService";
 
 test("word-card annotations and parts use the selected real form without inheriting the family's union", async () => {
   const original = globalThis.fetch;
@@ -229,5 +231,56 @@ test("App matches captured Web grade-label cases", () => {
   );
   for (const item of cases) {
     assert.equal(registeredExternalLevel(item.input, item.field), item.expected);
+  }
+});
+
+test("browse presentation discards family aggregates across full, familiar and installed data", async () => {
+  const original = globalThis.fetch;
+  globalThis.fetch = async (input) => dataResponse(String(input));
+  try {
+    const remote = new StaticShardRepository("https://fixture.invalid/hkele-data");
+    const installed = new StaticShardRepository("https://installed.invalid/hkele-data", "installed-full");
+    const { families } = await remote.browse({ scope: "full", sort: "overall", page: 1, pageSize: 25 });
+    for (const repository of [remote, installed, new WordViewRepository(remote, "familiar")]) {
+      for (const key of ["the", "be", "to", "in"]) {
+        const family = families.find(item => item.baseword_key === key)!;
+        assert.ok(family.browse_root || family.browse_prefix || family.browse_suffix);
+        const { forms } = await repository.getFamily(key);
+        const row = displayedWordEvidence(family, forms);
+        assert.deepEqual(
+          [row.displayedForm.root, row.displayedForm.meaning, row.displayedForm.prefix, row.displayedForm.suffix],
+          [null, null, null, null], key,
+        );
+        const own = forms.find(item => item.form === key);
+        assert.equal(row.displayedForm.firstSeen, own?.first_seen_hk_textbooks ?? null);
+        assert.equal(row.displayedForm.msvl, own?.msvl ?? null);
+      }
+    }
+
+    const { family, forms } = await remote.getFamily("stress");
+    const stressed = selectedWordForm(forms, "stressed")!;
+    const matched = matchedWordRow(family, stressed);
+    const row = displayedWordEvidence(matched, [matched.ai_matched_form_evidence!], stressed.form);
+    assert.equal(row.displayedForm.firstSeen, "P5");
+    assert.equal(row.displayedForm.external, "Grade 6");
+    assert.equal(row.displayedForm.root, "string / strict");
+    assert.deepEqual(row.displayedForm, {
+      ...selectedFormEvidence(stressed), external: "Grade 6",
+    });
+    const missing = displayedWordEvidence({
+      ...family, textbook_first_seen_level: "P1", awl: 1, msvl: "Science",
+      browse_root: "family root", browse_prefix: "family prefix",
+    }, forms, "unknown-form");
+    assert.deepEqual(missing.displayedForm, {
+      ...selectedFormEvidence(null), external: null,
+    });
+    const otherIdentity = displayedWordEvidence({...family, baseword_key: "other"}, forms, "stressed");
+    assert.equal(otherIdentity.displayedForm.root, null);
+    const met = (await remote.getFamily("met")).forms;
+    assert.equal(selectedFormEvidence(selectedWordForm(met, "MET")).root, null);
+    assert.equal(selectedFormEvidence(selectedWordForm(met, "met")).root, "met / meta");
+    assert.equal(selectedWordForm(met, "mEt"), undefined);
+  } finally {
+    globalThis.fetch = original;
   }
 });

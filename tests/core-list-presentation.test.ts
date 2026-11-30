@@ -66,7 +66,7 @@ test("list labels follow the ranking view of the record, including saved full re
   }
 });
 
-test("every full-database label agrees with the sealed 2907-family list", () => {
+test("90/95 labels agree with the sealed 2767-family list; 98 labels remain separate", () => {
   const read = (path: string) => JSON.parse(gunzipSync(readFileSync(path)).toString());
   const projection = read("public/hkele-data/ai_full_projection.json.gz") as {
     fields: string[];
@@ -88,8 +88,8 @@ test("every full-database label agrees with the sealed 2907-family list", () => 
         projection.fields.map((key, i) => [key, row[i]]),
       ) as unknown as FamilyRecord;
       const label = familySetLabel(f);
-      assert.equal(label !== "Full database", expected.has(row[index]), f.baseword_key);
-      if (label !== "Full database") included++;
+      assert.equal(label === "90% core list family" || label === "95% core list family", expected.has(row[index]), f.baseword_key);
+      if (label === "90% core list family" || label === "95% core list family") included++;
     }
   } finally {
     setWordView("all");
@@ -140,8 +140,8 @@ test("the A-main compact data contains 1625 Core families and four related-owner
   );
   assert.equal(families.filter((family) => inTeacherWordScope(family, "core")).length, 1625);
   assert.equal(families.filter((family) => inTeacherWordScope(family, "full")).length, 3604);
-  const fabric = families.find((family) => !family.candidate_member)!;
-  assert.equal(familySetLabel(fabric), "Full database");
+  const fabric = families.find((family) => family.baseword_key === "ab")!;
+  assert.equal(familySetLabel(fabric), "98% core list family");
   assert.equal(inTeacherWordScope(fabric, "core"), false);
   assert.equal(inTeacherWordScope(fabric, "full"), true);
 });

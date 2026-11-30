@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { colors, spacing } from "../theme/tokens";
-import { ActionButton } from "./ActionButton";
 
 export interface GuideActions { onFinish: () => void }
 export interface GuideRun extends GuideActions { request: number }
@@ -22,13 +21,13 @@ export function GuideHint({ title, body, onFinish, finish = false, children }: G
 }
 
 export function GuideInvitation({ onStart, onDismiss }: { onStart: () => void; onDismiss: () => void }) {
-  return <View style={styles.box}>
-    <Text accessibilityRole="header" aria-level={2} style={styles.title}>New to HK-ELE?</Text>
-    <Text style={styles.body}>Try checking a short text, then choose a word to keep.</Text>
-    <View style={styles.actions}>
-      <ActionButton label="Try an example" onPress={onStart} />
-      <ActionButton label="Not now" kind="secondary" onPress={onDismiss} />
-    </View>
+  return <View style={styles.actions}>
+    <Pressable accessibilityRole="button" onPress={onStart} style={styles.exit}>
+      <Text style={[styles.exitText, styles.invite]}>Try a word lookup</Text>
+    </Pressable>
+    <Pressable accessibilityRole="button" onPress={onDismiss} style={styles.exit}>
+      <Text style={styles.dismiss}>Not now</Text>
+    </Pressable>
   </View>;
 }
 
@@ -40,5 +39,7 @@ const styles = StyleSheet.create({
   body: { color: colors.ink, fontSize: 18, lineHeight: 27 },
   exit: { minHeight: 44, justifyContent: "center", paddingHorizontal: spacing.xs },
   exitText: { color: colors.primary, fontSize: 18, lineHeight: 26, fontWeight: "700" },
-  actions: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, marginTop: spacing.sm },
+  actions: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
+  invite: { fontWeight: "700", textDecorationLine: "underline" },
+  dismiss: { color: colors.muted, fontSize: 16, lineHeight: 23 },
 });

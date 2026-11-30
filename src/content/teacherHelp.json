@@ -1,20 +1,20 @@
 {
   "steps": [
     {
-      "title": "1. Check a text",
-      "body": "Paste a passage or scan a photo, then tap Check text."
+      "title": "Look up a word",
+      "body": "Search for a word. Tap a spelling to open its word card, or tap Add to keep it.",
+      "mode": "lookup",
+      "action": "Try a word lookup"
     },
     {
-      "title": "2. Explore a word",
-      "body": "Tap a word for its details and related forms."
+      "title": "Check a lesson text",
+      "body": "Paste a passage and tap Check text. Tap a word in the passage to see its record in context.",
+      "mode": "text",
+      "action": "Try checking a text"
     },
     {
-      "title": "3. Mark words to explain",
-      "body": "Choose May need explaining for words your class needs help with."
-    },
-    {
-      "title": "4. Save and copy",
-      "body": "Tap Add. Open Selected words to add notes or copy your list."
+      "title": "Keep words for a lesson",
+      "body": "Open Selected words to add a note, copy your list with or without notes, or download Excel."
     }
   ],
   "example": {
@@ -31,12 +31,12 @@
       "Related forms, such as stress, stressed and stressful. Their meanings can differ."
     ],
     [
-      "All word forms / Familiarity-rated forms",
-      "All word forms searches the full database. Familiarity-rated forms uses BAWF familiar members completed with the existing familiarity estimates. Your class may know different words."
+      "Browse familiar forms",
+      "Find words searches the full database. In Word options, Browse familiar forms opens a smaller set for browsing. Your class may know different words."
     ],
     [
-      "90% / 95% core lists",
-      "The 90% core list matched at least 90 in every 100 words in each group of Hong Kong texts we studied. The 95% core list adds more words to reach at least 95. Repeated words count each time; your text may differ. Knowing around 95% of the words in a text is a research-based starting target for basic reading comprehension with some support. Use these core lists to help choose words to teach. Check which words your class still needs help with."
+      "90% / 95% / 98% core lists",
+      "90% is a short list to help plan vocabulary teaching. In 100 words, knowing 95 leaves about 5 unfamiliar. Knowing 98 leaves about 2. Research uses 95% as a starting point for reading with some help and 98% for more independent reading. The list names come from the Hong Kong texts in the study."
     ],
     [
       "Overall family rank",
@@ -52,7 +52,7 @@
     ],
     [
       "US grade reference",
-      "A US grade reference. Choose what suits your class."
+      "A grade reference for this spelling in US materials. Use the HK textbook field for the local record."
     ],
     [
       "Academic Word List (AWL)",
@@ -75,8 +75,8 @@
       "Sorts by how often each spelling appears in Hong Kong speech, writing and web texts (ICE-HK and GloWbE-HK). The word you searched for stays first."
     ],
     [
-      "View / Add",
-      "View opens the details. Add saves that spelling in Selected words."
+      "Open a word / Add",
+      "Tap a spelling to open its word card. Where you see View, it opens the same card. Add saves that spelling in Selected words."
     ],
     [
       "— / 0",
@@ -85,33 +85,50 @@
   ],
   "features": [
     [
+      "See more word forms",
+      "The spelling you searched for stays first. Related forms rated familiar appear first with it. Tap Show more forms to see the rest."
+    ],
+    [
+      "Browse or download word lists",
+      "Open Word options in Find words. Choose a core list or tap Browse familiar forms. In Excel downloads, choose All forms or Familiar forms."
+    ],
+    [
       "Find words with AI",
-      "Describe the words you need. Review the search, then show the results. Needs internet."
+      "Try Music words, then tap Review search and Show matching words. AI suggests words for your topic and HK-ELE checks its records. Needs internet."
     ],
     [
       "Highlight words",
-      "The sight-word list (CPB100) adds an underline. HK family rank adds colour. A word can have both marks."
+      "HK rank colours and CPB100 dotted underlines are on by default. Open Highlight words to change the rank band or mark a core list, AWL or MSVL."
     ],
     [
-      "All word results",
-      "Find words and their sentences under More text tools → All word results."
+      "Review for my class",
+      "Choose a Class year, then tap Highlight words first seen in that year or later. A box marks these words in your text."
     ],
     [
-      "Review words for your class",
-      "See one example per word family. Mark Known or May need explaining."
+      "Core list coverage",
+      "Choose 90%, 95% or 98% to see how many words in your text match. Tap the button below the score to highlight words outside that list."
+    ],
+    [
+      "See a word in context",
+      "Tap a word in the text and choose View all occurrences to see its other uses."
+    ],
+    [
+      "Scan text from a photo",
+      "Take a photo or choose an image, then tap Recognize text. Edit the recognised text and tap Use this text, then Check text."
     ],
     [
       "Readability estimates",
-      "Get a rough idea of how easy your passage may be to read."
+      "Read the Flesch Reading Ease score and its explanation below the passage. A higher score usually suggests easier reading."
     ],
     [
       "Offline use",
-      "Go to Menu → Offline use and download while online. Wait for it to finish, then reopen HK-ELE."
+      "Open Menu → Offline use. Download while online, wait for it to finish, then reopen HK-ELE."
     ],
     [
       "Give feedback",
       "Tap Rate this word or Report a problem, then submit the form."
     ]
   ],
-  "vocabularySetHint": "Choose Familiarity-rated forms to use forms supported by the existing familiarity estimates. Your class may know different words."
+  "vocabularySetHint": "These forms are rated as familiar in general English. Your class may know different words.",
+  "lookupWord": "stressed"
 }

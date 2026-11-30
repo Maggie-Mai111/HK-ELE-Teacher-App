@@ -66,6 +66,16 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  // File downloads can be navigation requests. Serve their installed bytes
+  // before the HTML navigation fallback; never return an App page as Excel.
+  if (url.pathname.startsWith(`${BASE_PATH}ocr/`) || url.pathname.startsWith(`${BASE_PATH}assets/ai-form-evidence/`) || url.pathname.startsWith(`${BASE_PATH}assets/downloads/`)) {
+    event.respondWith(
+      installedResponse(url.origin + url.pathname).then((saved) => saved || fetch(request)),
+    );
+    return;
+  }
+
+
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request)
@@ -85,12 +95,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  if (url.pathname.startsWith(`${BASE_PATH}ocr/`) || url.pathname.startsWith(`${BASE_PATH}assets/ai-form-evidence/`) || url.pathname.startsWith(`${BASE_PATH}assets/downloads/`)) {
-    event.respondWith(
-      installedResponse(url.origin + url.pathname).then((saved) => saved || fetch(request)),
-    );
-    return;
-  }
 
   if (
     APP_SHELL.includes(url.pathname) ||

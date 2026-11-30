@@ -161,5 +161,5 @@ test("rotation, safe-area, keyboard and accessibility release guards are configu
   assert.match(shell, /SafeAreaView/);
   assert.match(shell, /keyboardShouldPersistTaps="handled"/);
   assert.match(checkText, /accessibilityLabel="Text to check"/);
-  assert.match(checkText, /keyboardType="number-pad"/);
+  assert.match(await readFile(resolve(process.cwd(), "src/components/TextHighlightTools.tsx"), "utf8"), /title="HK family ranks"[\s\S]*?options=\{policy.rankOptions\}/);
 });

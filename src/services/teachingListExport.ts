@@ -1,3 +1,4 @@
+import { expressionLabel } from "./compoundPresentation";
 import { strToU8, zipSync } from "fflate";
 
 import type { TeachingListItem } from "../domain/teachingList";
@@ -49,7 +50,7 @@ function row(
     item.recordType === "compound" ? "" : item.displayFamily,
     (item.sourceLabels ?? []).join(" | "),
     item.recordType === "compound" ? "" : item.basewordKey,
-    item.recordType === "compound" ? "Compound" : teacherWordListLabel(item.derived.set_membership),
+    item.recordType === "compound" ? expressionLabel(item.expression) : teacherWordListLabel(item.derived.set_membership),
     item.derived.overall_frequency_order ?? "",
     item.derived.current_hk_frequency_rank ?? "",
     item.derived.current_hk_frequency_band ?? "",
@@ -60,7 +61,7 @@ function row(
     item.dataReviewStatus ?? "",
     ...(expressions
       ? [
-          item.recordType === "compound" ? "Compound" : "Word family",
+          item.recordType === "compound" ? expressionLabel(item.expression) : "Word family",
           item.expression?.expressionId || "",
           item.expression?.sourceVersion || "",
         ]
@@ -115,7 +116,7 @@ export function teachingListToMarkdown(items: TeachingListItem[], lessonTitle = 
         item.recordType === "compound" ? "" : item.displayFamily,
         (item.sourceLabels ?? []).join(", "),
         item.recordType === "compound"
-          ? `Compound (${item.expression?.expressionId}; ${item.expression?.sourceVersion})`
+          ? `${expressionLabel(item.expression)} (${item.expression?.expressionId}; ${item.expression?.sourceVersion})`
           : teacherWordListLabel(item.derived.set_membership),
         item.status,
         item.dataReviewStatus ?? "",

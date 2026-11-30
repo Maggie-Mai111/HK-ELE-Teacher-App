@@ -8,3 +8,8 @@ export function compoundDisplayParts(expression: SupplementaryExpression) {
     (part) => Boolean(part.familyKey) && normalize(part.form) !== whole,
   );
 }
+
+/** The broad source-layer kind is not a classroom formation label. */
+export function expressionLabel(expression: SupplementaryExpression | undefined): string {
+  return expression?.formationCategory && !expression.formationCategory.startsWith("COMPOUND") ? "Word" : "Compound";
+}

@@ -1,8 +1,8 @@
 import type { RegisteredGrammaticalRelation, ResolutionStatus, TokenOccurrence } from "./contracts";
-import { inCoverageFamily } from "../services/coverageLists";
+import { inCoverageFamily, type CoverageTarget } from "../services/coverageLists";
 import type { SupplementaryExpression } from "./supplementaryExpressions";
 
-export type BrowseScope = "core" | "core95" | "broader" | "full";
+export type BrowseScope = "core" | "core95" | "core98" | "broader" | "full";
 export type BrowseSort = "overall" | "hk" | "az";
 export type DataMode = "bundled-reference" | "remote-full" | "installed-full";
 
@@ -28,6 +28,7 @@ export interface FamilyRecord {
   browse_root_meaning?: string | null;
   browse_prefix?: string | null;
   browse_suffix?: string | null;
+  ai_matched_form_evidence?: FormRecord;
   [key: string]: unknown;
 }
 
@@ -99,6 +100,7 @@ export interface SurfaceSearchResult {
 }
 
 export interface ResolvedOccurrence extends TokenOccurrence {
+  sourceOwners?: SearchFamilyOwner[];
   normalizedAnalysis?: {applied:boolean;ambiguous:boolean;tokens:Array<{form:string;familyKey:string|null;wordListMember:boolean}>};
   expression?: SupplementaryExpression | null;
   expressionLayerStatus?: "READY" | "UNAVAILABLE";
@@ -129,5 +131,10 @@ export const hasFlag = (value: unknown): boolean => value === true || value === 
 export function familySetLabel(family: FamilyRecord): string {
   // Saved selections use full records even while a familiar-view search is open.
   const view = family.word_view === "familiar" ? "familiar" : "all";
-  return inCoverageFamily(family, "90", view) ? "90% core list family" : inCoverageFamily(family, "95", view) ? "95% core list family" : "Full database";
+  return inCoverageFamily(family, "90", view) ? "90% core list family" : inCoverageFamily(family, "95", view) ? "95% core list family" : inCoverageFamily(family, "98", view) ? "98% core list family" : "Full database";
+}
+
+export function familyCoverageMemberships(family: FamilyRecord): CoverageTarget[] {
+  const view = family.word_view === "familiar" ? "familiar" : "all";
+  return (["90", "95", "98"] as const).filter(target => inCoverageFamily(family,target,view));
 }

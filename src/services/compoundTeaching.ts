@@ -44,7 +44,7 @@ export function refreshCompoundTeachingItem(
   )
     return {
       ...item,
-      dataReviewStatus: "Saved compound kept — update the wordlist to check its details.",
+      dataReviewStatus: "Saved word kept. Find it again to check its current details.",
     };
   return { ...item, expression, dataReviewStatus: undefined };
 }

@@ -4,6 +4,7 @@
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "noEmit": false,
+    "allowJs": true,
     "outDir": ".test-dist",
     "rootDir": "."
   },
@@ -12,6 +13,7 @@
     "src/data/**/*.ts",
     "src/domain/**/*.ts",
     "src/services/**/*.ts",
+    "src/services/reader_highlight_policy.js",
     "src/config/**/*.ts",
     "worker/src/**/*.ts"
   ],

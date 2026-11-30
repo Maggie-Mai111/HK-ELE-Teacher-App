@@ -1,41 +1,22 @@
-import { GuideHint, type GuideActions } from "../components/FirstVisitGuide";
-import { teacherBandLabel } from "../services/teacherLabels";
-import { MarkedContext } from "../components/MarkedContext";
-import { TextReviewActions, type TextReviewTools } from "../components/TextReviewActions";
-import { normalizeCpbSurface } from "../services/cpbService";
-import { LexicalUsesPanel } from "../components/LexicalUsesPanel";
-import { useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+import { FamilyListBadges } from "../components/FamilyListBadges";
+import { useEffect, useRef, useState } from "react";
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 
-import { WordOriginsPanel } from "../components/WordOriginsPanel";
 import { ActionButton } from "../components/ActionButton";
-import { AppCard } from "../components/AppCard";
-import { EvidenceBadge } from "../components/EvidenceBadge";
-import { EvidenceTokens } from "../components/EvidenceTokens";
-import { evidenceKind } from "../services/evidenceTokens";
-import type { FeedbackRequest } from "../components/FeedbackPanel";
 import { DataModeNotice } from "../components/DataModeNotice";
-import { ProgressiveDisclosure } from "../components/ProgressiveDisclosure";
-import { MorphologyLegend, SafeMorphologyForm } from "../components/SafeMorphologyForm";
-import {
-  familySetLabel,
-  type DataMode,
-  type FamilyDetail,
-  type FormRecord,
-  type HkeleRepository,
-} from "../domain/hkele";
-import {
-  nextBatchSize,
-  PROGRESSIVE_BATCH_SIZE,
-  visibleForms,
-} from "../services/progressiveResults";
-import type { TeachingListStore } from "../services/teachingListService";
-import {
-  selectedWordForm,
-  selectedFormEvidence,
-  type CheckedTextEvidence,
-} from "../services/textReaderService";
+import type { FeedbackRequest } from "../components/FeedbackPanel";
+import { GuideHint, type GuideActions } from "../components/FirstVisitGuide";
+import { MarkedContext } from "../components/MarkedContext";
+import type { TextOccurrenceTools } from "../services/textReviewService";
+import { WordOriginsPanel } from "../components/WordOriginsPanel";
+import { type FamilyDetail, type FormRecord, type HkeleRepository } from "../domain/hkele";
+import { normalizeCpbSurface } from "../services/cpbService";
+import { evidenceTokenValues } from "../services/evidenceTokens";
 import { teacherLevelLabel, vocabularyListLabel } from "../services/externalLevelPresentation";
+import { nextBatchSize, PROGRESSIVE_BATCH_SIZE, visibleForms } from "../services/progressiveResults";
+import { teacherBandLabel } from "../services/teacherLabels";
+import type { TeachingListStore } from "../services/teachingListService";
+import { selectedFormEvidence, selectedWordForm, type CheckedTextEvidence } from "../services/textReaderService";
 import { colors, spacing } from "../theme/tokens";
 
 interface Props {
@@ -46,99 +27,83 @@ interface Props {
   repository: HkeleRepository;
   teaching: TeachingListStore;
   onBack: () => void;
+  onRevealWordCard: (card: View | null) => void;
   backLabel?: string;
   onFeedback: (request: FeedbackRequest) => void;
   textEvidence?: CheckedTextEvidence;
-  textTools?: TextReviewTools;
+  textTools?: TextOccurrenceTools;
   sourceLabel?: string;
 }
 
-interface FormTierProps {
-  title: string;
-  description: string;
-  forms: FormRecord[];
-  family: FamilyDetail["family"];
-  teaching: TeachingListStore;
-  sourceLabel: string;
-}
-
-function display(value: unknown): string {
-  return value === null || value === undefined || value === "" ? "—" : String(value);
-}
-
-function DetailRow({ label, value }: { label: string; value: unknown }) {
-  const kind = evidenceKind(label);
+function DetailField({ label, value }: { label: string; value: string | number | null | undefined }) {
+  if (value == null || value === "" || value === "—") return null;
   return (
-    <View style={styles.row}>
-      <Text style={styles.rowLabel}>{label}</Text>
-      {kind ? (
-        <EvidenceTokens value={value} kind={kind} />
-      ) : (
-        <Text selectable style={styles.rowValue}>
-          {display(value)}
-        </Text>
-      )}
+    <View style={styles.field}>
+      <Text style={styles.fieldLabel}>{label}</Text>
+      <Text selectable style={styles.fieldValue}>{value}</Text>
     </View>
   );
 }
 
-function FormTier({ title, description, forms, family, teaching, sourceLabel }: FormTierProps) {
+function RelatedForms({ forms, family, teaching, sourceLabel, onView }: {
+  forms: FormRecord[];
+  family: FamilyDetail["family"];
+  teaching: TeachingListStore;
+  sourceLabel: string;
+  onView: (form: FormRecord) => void;
+}) {
   const [limit, setLimit] = useState(PROGRESSIVE_BATCH_SIZE);
+  if (!forms.length) return null;
   const shown = visibleForms(forms, limit);
+  const saved = new Set(teaching.items.find((item) => item.basewordKey === family.baseword_key)?.selectedForms);
   return (
-    <ProgressiveDisclosure
-      summary={description}
-      title={`${title} (${forms.length.toLocaleString("en")})`}
-    >
-      {forms.length ? (
-        <>
-          <Text style={styles.caution}>
-            Showing {shown.length.toLocaleString("en")} of {forms.length.toLocaleString("en")}{" "}
-            forms.
-          </Text>
-          <View style={styles.formRows}>
-            {shown.map((form, index) => {
-              const selected = teaching.items.some(
-                (item) =>
-                  item.basewordKey === family.baseword_key &&
-                  item.selectedForms.includes(form.form),
-              );
-              return (
-                <View
-                  key={form.form_key ?? `${form.normalized_form}-${index}`}
-                  style={styles.formRow}
+    <View style={styles.card}>
+      <Text accessibilityRole="header" aria-level={2} style={styles.sectionTitle}>
+        Related word forms ({forms.length.toLocaleString("en")})
+      </Text>
+      <View>
+        {shown.map((form, index) => {
+          const selected = saved.has(form.form);
+          const grade = teacherLevelLabel(form.external_level_reference);
+          return (
+            <View key={form.form_key ?? `${form.normalized_form}-${index}`} style={styles.formRow}>
+              <View style={styles.formInfo}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`View ${form.form}`}
+                  onPress={() => onView(form)}
+                  style={styles.wordLink}
                 >
-                  <View style={styles.formEvidence}>
-                    <SafeMorphologyForm form={form} />
-                    <Text style={styles.formNote}>
-                      First seen in HK textbooks: {display(form.first_seen_hk_textbooks)} · US grade
-                      reference: {display(form.external_level_reference)}
-                    </Text>
-                  </View>
-                  <ActionButton
-                    disabled={selected || !teaching.ready}
-                    kind="secondary"
-                    label={selected ? `${form.form} selected` : `Add ${form.form}`}
-                    onPress={() => teaching.add(family, form.form, sourceLabel)}
-                  />
-                </View>
-              );
-            })}
-          </View>
-          {limit < forms.length ? (
-            <ActionButton
-              kind="secondary"
-              label={`Show ${Math.min(PROGRESSIVE_BATCH_SIZE, forms.length - limit)} more forms`}
-              onPress={() =>
-                setLimit((value) => nextBatchSize(value, forms.length, PROGRESSIVE_BATCH_SIZE))
-              }
-            />
-          ) : null}
-        </>
-      ) : (
-        <Text style={styles.caution}>No forms in this group.</Text>
-      )}
-    </ProgressiveDisclosure>
+                  <Text style={styles.formWord}>{form.form}</Text>
+                </Pressable>
+                {form.first_seen_hk_textbooks ? (
+                  <Text style={styles.formNote}>HK textbooks · <Text style={styles.formRecord}>{form.first_seen_hk_textbooks}</Text></Text>
+                ) : null}
+                {grade ? (
+                  <Text style={styles.formNote}>US reference · <Text style={styles.formRecord}>{grade}</Text></Text>
+                ) : null}
+              </View>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={selected ? `${form.form} selected` : `Add ${form.form}`}
+                accessibilityState={{disabled: selected || !teaching.ready}}
+                disabled={selected || !teaching.ready}
+                onPress={() => teaching.add(family, form.form, sourceLabel)}
+                style={({ pressed }) => [styles.add, selected && styles.added, pressed && styles.pressed]}
+              >
+                <Text style={[styles.addText, selected && styles.formNote]}>{selected ? "Added" : "Add"}</Text>
+              </Pressable>
+            </View>
+          );
+        })}
+      </View>
+      {shown.length < forms.length ? (
+        <ActionButton kind="secondary"
+          label={`Show ${Math.min(PROGRESSIVE_BATCH_SIZE, forms.length - limit)} more forms`}
+          onPress={() => setLimit((count) => nextBatchSize(count, forms.length, PROGRESSIVE_BATCH_SIZE))}
+        />
+      ) : null}
+    </View>
   );
 }
 
@@ -148,6 +113,7 @@ export function WordDetailScreen({
   teaching,
   onBack,
   onFeedback,
+  onRevealWordCard,
   textEvidence,
   textTools,
   selectedForm,
@@ -157,366 +123,181 @@ export function WordDetailScreen({
   onOpenSelectedWords,
 }: Props) {
   const [detail, setDetail] = useState<FamilyDetail | null>(null);
-  const [dataMode, setDataMode] = useState<DataMode>(() => repository.getDataMode());
+  const [dataMode, setDataMode] = useState(() => repository.getDataMode());
   const [error, setError] = useState("");
+  const [viewedForm, setViewedForm] = useState<FormRecord | null>(null);
+  const cardRef = useRef<View>(null);
+
   useEffect(() => {
     let active = true;
     setDetail(null);
     setError("");
-    void repository
-      .getFamily(basewordKey)
-      .then((value) => {
-        if (active) {
-          setDetail(value);
-          setDataMode(repository.getDataMode());
-        }
-      })
-      .catch((reason: unknown) => {
-        if (active) {
-          setDataMode(repository.getDataMode());
-          void reason;
-          setError("We couldn't load this word. Check your connection and open it again.");
-        }
-      });
-    return () => {
-      active = false;
-    };
-  }, [basewordKey, repository]);
+    setViewedForm(null);
+    void repository.getFamily(basewordKey).then((value) => {
+      if (!active) return;
+      setDetail(value);
+      setDataMode(repository.getDataMode());
+    }).catch(() => {
+      if (!active) return;
+      setDataMode(repository.getDataMode());
+      setError("We couldn't load this word. Check your connection and open it again.");
+    });
+    return () => { active = false; };
+  }, [basewordKey, repository, selectedForm]);
 
-  const activeForm = useMemo(
-    () => selectedWordForm(detail?.forms ?? [], selectedForm || detail?.family.display_family),
-    [detail, selectedForm],
+  if (!detail) {
+    return <View style={styles.content}>
+      <View style={styles.back}><ActionButton kind="secondary" label={backLabel} onPress={onBack} /></View>
+      {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text>
+        : <ActivityIndicator accessibilityLabel="Loading word detail" color={colors.primary} size="large" />}
+    </View>;
+  }
+
+  const { family, forms } = detail;
+  const originalWord = selectedForm || family.display_family;
+  const originalForm = selectedWordForm(forms, originalWord);
+  const activeForm = viewedForm ?? originalForm;
+  const chosenWord = viewedForm?.form ?? originalWord;
+  const isOriginal = viewedForm == null;
+  const hasOccurrenceContext = isOriginal && textTools && normalizeCpbSurface(chosenWord) === normalizeCpbSurface(textTools.surface);
+  const inList = teaching.items.some(
+    (item) => item.basewordKey === family.baseword_key && item.selectedForms.includes(chosenWord),
   );
-  const chosenWord = selectedForm || detail?.family.display_family || "";
-  const inList = detail
-    ? teaching.items.some(
-        (item) =>
-          item.basewordKey === detail.family.baseword_key &&
-          item.selectedForms.includes(chosenWord),
-      )
-    : false;
-
-  const reviewingThisUse = textTools && normalizeCpbSurface(chosenWord) === normalizeCpbSurface(textTools.surface);
-  const saveLabel = `Add ${chosenWord} to selected words`;
-  const saveAction = detail ? (
-    <ActionButton
-      disabled={inList || !teaching.ready}
-      label={inList ? "Selected" : reviewingThisUse ? "Add to selected words" : saveLabel}
-      accessibilityLabel={inList ? "Selected" : saveLabel}
-      onPress={() => teaching.add(detail.family, chosenWord, sourceLabel)}
-    />
-  ) : null;
-  const morphology = useMemo(() => selectedFormEvidence(activeForm), [activeForm]);
-
-  const formTiers = useMemo(() => {
-    if (!detail) return [];
-    const textbook = detail.forms.filter((form) => Boolean(form.first_seen_hk_textbooks));
-    const external = detail.forms.filter(
-      (form) => !form.first_seen_hk_textbooks && Boolean(form.external_level_reference),
-    );
-    const remaining = detail.forms.filter(
-      (form) => !form.first_seen_hk_textbooks && !form.external_level_reference,
-    );
-    return [
-      {
-        key: "textbook",
-        title: "HK textbook records",
-        description: "First appearance shown for each spelling.",
-        forms: textbook,
-      },
-      {
-        key: "external",
-        title: "Other forms with US grade references",
-        description: "",
-        forms: external,
-      },
-      {
-        key: "remaining",
-        title: "Other word forms",
-        description: "",
-        forms: remaining,
-      },
-    ];
-  }, [detail]);
+  const evidence = selectedFormEvidence(activeForm);
+  const rankBand = teacherBandLabel(family.current_hk_frequency_band);
+  const hkRank = [family.current_hk_frequency_rank, rankBand].filter((value) => value != null && value !== "").join(" · ");
+  const subjectNames = evidenceTokenValues(evidence.msvl, "subject");
+  const msvl = subjectNames.length ? subjectNames.join(" · ") : vocabularyListLabel(evidence.msvl);
+  const subjectLinks = vocabularyListLabel(evidence.subjects).split(/[;,|·]/)
+    .map((value) => value.trim()).filter((value) => value && value !== "—")
+    .flatMap((value) => {
+      const names = evidenceTokenValues(value, "subject");
+      return names.length ? names : [value];
+    }).filter((value) => !subjectNames.includes(value));
+  const wordParts = [
+    { label: "Greek/Latin root", value: evidence.root },
+    { label: "Root meaning", value: evidence.meaning },
+    { label: "Prefix", value: evidence.prefix },
+    { label: "Suffix", value: evidence.suffix },
+  ];
+  // Keep the textbook and grade priority of the previous list in one visible sequence.
+  const relatedForms = [
+    ...(viewedForm && originalForm ? [originalForm] : []),
+    ...forms.filter((form) => form.first_seen_hk_textbooks),
+    ...forms.filter((form) => !form.first_seen_hk_textbooks && form.external_level_reference),
+    ...forms.filter((form) => !form.first_seen_hk_textbooks && !form.external_level_reference),
+  ];
+  const otherForms = [...new Set(relatedForms)].filter((form) => form !== activeForm);
+  const feedback = (kind: FeedbackRequest["kind"]) => onFeedback({
+    kind,
+    context: {
+      product: "App/PWA",
+      page: "Word detail",
+      family: family.display_family,
+      familyKey: family.baseword_key,
+      word: activeForm?.form ?? chosenWord,
+      registeredForms: forms.map((form) => form.form),
+    },
+  });
 
   return (
     <View style={styles.content}>
-      <View style={styles.back}>
-        <ActionButton kind="secondary" label={backLabel} onPress={onBack} />
-      </View>
-      {error ? (
-        <Text accessibilityRole="alert" style={styles.error}>
-          {error}
-        </Text>
-      ) : null}
-      {!detail && !error ? (
-        <ActivityIndicator
-          accessibilityLabel="Loading word detail"
-          color={colors.primary}
-          size="large"
+      <View style={styles.back}><ActionButton kind="secondary" label={backLabel} onPress={onBack} /></View>
+      <View ref={cardRef} tabIndex={-1} style={styles.card}>
+        <View style={styles.identity}>
+          <Text accessibilityRole="header" aria-level={1} style={styles.heading}>{chosenWord}</Text>
+          <Text style={styles.family}>Word family · {family.display_family}</Text>
+          <FamilyListBadges family={family} />
+        </View>
+        <DataModeNotice mode={dataMode} />
+        <View style={styles.fields}>
+          <DetailField label="Overall family rank" value={family.overall_frequency_order} />
+          <DetailField label="HK family rank / band" value={hkRank} />
+          <DetailField label="First seen in HK textbooks" value={evidence.firstSeen || (sourceLabel === "Check a text" ? "No HK textbook record" : null)} />
+          <DetailField label="US grade reference" value={teacherLevelLabel(activeForm?.external_level_reference)} />
+          <DetailField label="Academic Word List (AWL)" value={evidence.awl ? "Listed" : null} />
+          <DetailField label="Middle School Vocabulary List (MSVL)" value={msvl} />
+          <DetailField label="Subject links" value={subjectLinks.join(" · ")} />
+          {wordParts.map(({label,value}) => <DetailField key={label} label={label} value={value} />)}
+        </View>
+        {isOriginal && textEvidence?.context ? (
+          <View style={styles.contextBox}>
+            <Text style={styles.fieldLabel}>In your text</Text>
+            <Text selectable style={styles.context}>
+              {hasOccurrenceContext && textTools.excerpt ? <MarkedContext excerpt={textTools.excerpt} /> : textEvidence.context}
+            </Text>
+            {hasOccurrenceContext && textTools.highlights?.length ? (
+              <Text style={styles.fieldLabel}>Matches {textTools.highlights.join(" · ")}</Text>
+            ) : null}
+          </View>
+        ) : null}
+        {guide && isOriginal ? (
+          <GuideHint title={sourceLabel === "Find words" ? "Keep a word" : "3 of 3 · Choose and keep a word"} finish onFinish={guide.onFinish}
+            body={inList ? "Saved. Open Selected words to add a note, copy your list or download Excel." : "Use Add to selected words to keep this spelling for your lesson."}>
+            {inList && onOpenSelectedWords ? <ActionButton label="Open Selected words" onPress={onOpenSelectedWords} /> : null}
+          </GuideHint>
+        ) : null}
+        <ActionButton disabled={inList || !teaching.ready} label={inList ? "Selected" : "Add to selected words"}
+          accessibilityLabel={inList ? "Selected" : `Add ${chosenWord} to selected words`}
+          onPress={() => teaching.add(family, chosenWord, sourceLabel)}
         />
+        {hasOccurrenceContext ? (
+          <ActionButton kind="secondary" label="View all occurrences" onPress={textTools.onShowOccurrences} />
+        ) : null}
+      </View>
+      <RelatedForms family={family} forms={otherForms} teaching={teaching} sourceLabel={sourceLabel}
+        onView={(form) => {
+          setViewedForm(form === originalForm ? null : form);
+          onRevealWordCard(cardRef.current);
+        }}
+      />
+      {activeForm ? (
+        <WordOriginsPanel familyKey={basewordKey} word={activeForm.form} normalizedForm={activeForm.normalized_form} repository={repository} />
       ) : null}
-      {detail ? (
-        <>
-          <View style={[styles.hero, reviewingThisUse && styles.passageHero]}>
-            <Text accessibilityRole="header" aria-level={1} style={styles.heading}>
-              {chosenWord}
-            </Text>
-            {selectedForm ? (
-              <Text style={styles.caution}>Word family: {detail.family.display_family}</Text>
-            ) : null}
-            {guide ? <GuideHint title="3 of 3 · Choose and keep a word" finish onFinish={guide.onFinish}
-              body={inList ? "Saved. Open Selected words to add a note or copy it." : "Mark May need explaining if useful. Tap Add to selected words to keep it."}>
-              {inList && onOpenSelectedWords ? <ActionButton label="Open Selected words" onPress={onOpenSelectedWords} /> : null}
-            </GuideHint> : null}
-            {textEvidence?.context ? (
-              <View style={styles.contextBox}>
-                <Text style={styles.caution}>In your text</Text>
-                <Text selectable style={styles.context}>
-                  {reviewingThisUse && textTools.excerpt ? <MarkedContext excerpt={textTools.excerpt} /> : textEvidence.context}
-                </Text>
-              </View>
-            ) : null}
-            {reviewingThisUse ? (
-              <TextReviewActions
-                key={textTools.occurrenceId ?? textTools.surface}
-                tools={textTools}
-                saveAction={saveAction}
-              />
-            ) : null}
-            {activeForm ? <SafeMorphologyForm form={activeForm} /> : null}
-            <View style={styles.badges}>
-              <Text style={styles.badge}>{familySetLabel(detail.family)}</Text>
-              <Text style={styles.rankBadge}>
-                {selectedForm ? "Overall family rank" : "Overall family rank"}{" "}
-                {display(detail.family.overall_frequency_order)}
-              </Text>
-              <Text style={styles.rankBadge}>
-                {selectedForm ? "HK family rank" : "HK family rank"}{" "}
-                {display(detail.family.current_hk_frequency_rank)}
-              </Text>
-            </View>
-            <View style={styles.badges}>
-              <EvidenceBadge
-                label={
-                  activeForm
-                    ? "First seen in HK textbooks"
-                    : "Family · first seen in HK textbooks"
-                }
-                value={
-                  activeForm
-                    ? activeForm.first_seen_hk_textbooks
-                    : detail.family.textbook_first_seen_level
-                }
-                tone="textbook"
-              />
-              <EvidenceBadge
-                label="US grade reference"
-                value={teacherLevelLabel(activeForm?.external_level_reference)}
-                tone="external"
-              />
-            </View>
-            {(activeForm ? activeForm.first_seen_hk_textbooks : detail.family.textbook_first_seen_level) ? (
-              <Text style={styles.caution}>First appearance {activeForm ? "of this spelling" : "for this family"} in the Hong Kong textbooks we checked.</Text>
-            ) : null}
-            {reviewingThisUse ? null : saveAction}
-
-            <View style={styles.feedbackActions}>
-              <ActionButton
-                kind="secondary"
-                label="Rate this word"
-                onPress={() =>
-                  onFeedback({
-                    kind: "rating",
-                    context: {
-                      product: "App/PWA",
-                      page: "Word detail",
-                      family: detail.family.display_family,
-                      familyKey: detail.family.baseword_key,
-                      word:
-                        activeForm?.form ??
-                        textEvidence?.members.find((member) =>
-                          detail.forms.some(
-                            (form) => form.form.toLowerCase() === member.surface.toLowerCase(),
-                          ),
-                        )?.surface ??
-                        detail.forms.find(
-                          (form) =>
-                            form.form.toLowerCase() === detail.family.display_family.toLowerCase(),
-                        )?.form ??
-                        detail.forms[0]?.form ??
-                        "",
-                      registeredForms: detail.forms.map((form) => form.form),
-                    },
-                  })
-                }
-              />
-              <ActionButton
-                kind="secondary"
-                label="Report a problem"
-                onPress={() =>
-                  onFeedback({
-                    kind: "report",
-                    context: {
-                      product: "App/PWA",
-                      page: "Word detail",
-                      family: detail.family.display_family,
-                      familyKey: detail.family.baseword_key,
-                      word: activeForm?.form ?? chosenWord,
-                      registeredForms: detail.forms.map((form) => form.form),
-                    },
-                  })
-                }
-              />
-            </View>
-          </View>
-          <DataModeNotice mode={dataMode} />
-          {textEvidence ? (
-            <AppCard title="In the checked text">
-              <DetailRow
-                label="Forms in your text"
-                value={textEvidence.members
-                  .map((member) => `${member.surface} × ${member.count}`)
-                  .join(" · ")}
-              />
-              <DetailRow label="Total occurrences" value={textEvidence.count} />
-            </AppCard>
-          ) : null}
-          <ProgressiveDisclosure
-            summary="Frequency, textbook stages and subject lists."
-            title="Word information"
-          >
-            <DetailRow label="Word list" value={familySetLabel(detail.family)} />
-            <DetailRow label="Overall family rank" value={detail.family.overall_frequency_order} />
-            <DetailRow label="HK family rank" value={detail.family.current_hk_frequency_rank} />
-            <DetailRow label="HK frequency band" value={teacherBandLabel(detail.family.current_hk_frequency_band)} />
-            <DetailRow label="First seen in HK textbooks" value={morphology.firstSeen} />
-            <DetailRow
-              label="US grade reference"
-              value={teacherLevelLabel(activeForm?.external_level_reference)}
-            />
-            <DetailRow label="Academic Word List (AWL)" value={morphology.awl ? "Yes" : "—"} />
-            <DetailRow
-              label="Middle School Vocabulary List (MSVL)"
-              value={vocabularyListLabel(morphology.msvl)}
-            />
-            <DetailRow label="Subject links" value={morphology?.subjects} />
-          </ProgressiveDisclosure>
-          <ProgressiveDisclosure summary="Explore roots, prefixes and suffixes." title="Word parts">
-            <DetailRow label="Greek/Latin root" value={morphology?.root} />
-            <DetailRow label="Root meaning" value={morphology?.meaning} />
-            <DetailRow label="Prefix" value={morphology?.prefix} />
-            <DetailRow label="Suffix" value={morphology?.suffix} />
-            <MorphologyLegend />
-          </ProgressiveDisclosure>
-          <LexicalUsesPanel word={activeForm?.normalized_form || chosenWord} familyKey={basewordKey} repository={repository} />
-          {activeForm ? <WordOriginsPanel familyKey={basewordKey} word={activeForm.form} normalizedForm={activeForm.normalized_form} repository={repository} /> : null}
-          <View style={styles.formsIntro}>
-            <Text accessibilityRole="header" aria-level={2} style={styles.formsTitle}>
-              Word forms ({detail.forms.length.toLocaleString("en")})
-            </Text>
-            <Text style={styles.caution}>
-              Open a group to see related forms.
-            </Text>
-          </View>
-          {formTiers.filter((tier) => tier.forms.length > 0).map((tier) => (
-            <FormTier
-              description={tier.description}
-              family={detail.family}
-              forms={tier.forms}
-              key={tier.key}
-              teaching={teaching}
-              sourceLabel={sourceLabel}
-              title={tier.title}
-            />
-          ))}
-        </>
-      ) : null}
+      <View style={styles.feedback}>
+        <Pressable accessibilityRole="button" style={styles.feedbackLink} onPress={() => feedback("rating")}>
+          <Text style={styles.feedbackText}>Rate this word</Text>
+        </Pressable>
+        <Pressable accessibilityRole="button" style={styles.feedbackLink} onPress={() => feedback("report")}>
+          <Text style={styles.feedbackText}>Report a problem</Text>
+        </Pressable>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  context: { color: colors.ink, fontSize: 19, lineHeight: 29 },
-  contextBox: {
-    backgroundColor: colors.canvas,
-    padding: spacing.sm,
-    borderRadius: 10,
-    gap: spacing.xs,
-  },
-  feedbackActions: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
+  content: { gap: spacing.sm, padding: spacing.md, minWidth: 0 },
   back: { alignSelf: "flex-start" },
-  badge: {
-    backgroundColor: colors.primarySoft,
-    borderRadius: 999,
-    color: colors.primary,
-    fontSize: 18,
-    fontWeight: "700",
-    overflow: "hidden",
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-  },
-  badges: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-  caution: { color: colors.muted, fontSize: 18, lineHeight: 26 },
-  content: { gap: spacing.md, padding: spacing.lg },
-  error: {
-    backgroundColor: colors.dangerSoft,
-    borderRadius: 10,
-    color: colors.danger,
-    fontSize: 18,
-    padding: spacing.md,
-  },
-  formEvidence: { flex: 1, gap: spacing.xs, minWidth: 220 },
-  formNote: { color: colors.muted, fontSize: 18, lineHeight: 26 },
-  formRow: {
-    alignItems: "center",
-    borderBottomColor: colors.border,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: spacing.sm,
-    justifyContent: "space-between",
-    minHeight: 56,
-    paddingVertical: spacing.sm,
-  },
-  formRows: { gap: spacing.xs },
-  formsIntro: { gap: spacing.xs, paddingTop: spacing.sm },
-  formsTitle: { color: colors.ink, fontSize: 22, fontWeight: "700", lineHeight: 29 },
-  gradeEvidence: { color: colors.ink, fontSize: 18, lineHeight: 27 },
-  heading: { color: colors.ink, fontSize: 34, fontWeight: "700", lineHeight: 41 },
-  hero: {
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderRadius: 16,
-    borderWidth: 1,
-    gap: spacing.md,
-    padding: spacing.lg,
-  },
-  passageHero: { gap: spacing.sm, padding: spacing.md },
-  notice: {
-    backgroundColor: colors.warningSoft,
-    borderRadius: 14,
-    gap: spacing.xs,
-    padding: spacing.md,
-  },
-  noticeText: { color: colors.ink, fontSize: 18, lineHeight: 26 },
-  noticeTitle: { color: colors.ink, fontSize: 19, fontWeight: "700" },
-  rankBadge: {
-    backgroundColor: colors.subdued,
-    borderRadius: 999,
-    color: colors.ink,
-    fontSize: 18,
-    fontWeight: "700",
-    overflow: "hidden",
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-  },
-  row: {
-    borderBottomColor: colors.border,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    gap: spacing.xs,
-    paddingVertical: spacing.sm,
-  },
-  rowLabel: { color: colors.muted, fontSize: 18, fontWeight: "700" },
-  rowValue: { color: colors.ink, fontSize: 18, lineHeight: 26 },
+  card: { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: 14, borderWidth: 1,
+    gap: spacing.sm, padding: spacing.md, minWidth: 0 },
+  identity: { gap: 4, alignItems: "flex-start" },
+  heading: { color: colors.ink, fontSize: 32, lineHeight: 39, fontWeight: "800", maxWidth: "100%" },
+  family: { color: colors.muted, fontSize: 16, lineHeight: 22 },
+  listBadge: { backgroundColor: colors.primarySoft, color: colors.primary, borderRadius: 8, overflow: "hidden",
+    paddingHorizontal: 9, paddingVertical: 4, fontSize: 15, lineHeight: 20, fontWeight: "700", maxWidth: "100%" },
+  fields: { flexDirection: "row", flexWrap: "wrap", columnGap: spacing.sm, rowGap: 0 },
+  field: { flexBasis: "46%", flexGrow: 1, minWidth: 0, paddingVertical: 7, gap: 2,
+    borderTopColor: colors.border, borderTopWidth: StyleSheet.hairlineWidth },
+  fieldLabel: { color: colors.muted, fontSize: 15, lineHeight: 20, fontWeight: "600" },
+  fieldValue: { color: colors.ink, fontSize: 17, lineHeight: 24, fontWeight: "600" },
+  contextBox: { backgroundColor: colors.canvas, borderRadius: 8, padding: spacing.sm, gap: 2 },
+  context: { color: colors.ink, fontSize: 17, lineHeight: 25 },
+  feedback: { flexDirection: "row", flexWrap: "wrap", columnGap: spacing.md },
+  feedbackLink: { justifyContent: "center", minHeight: 44 },
+  feedbackText: { color: colors.primary, fontSize: 15, lineHeight: 22, textDecorationLine: "underline" },
+  sectionTitle: { color: colors.ink, fontSize: 21, lineHeight: 28, fontWeight: "800" },
+  formRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm, paddingVertical: 6,
+    borderTopColor: colors.border, borderTopWidth: StyleSheet.hairlineWidth },
+  formInfo: { flex: 1, minWidth: 0 },
+  wordLink: { justifyContent: "center", minHeight: 44, alignSelf: "stretch" },
+  formWord: { color: colors.primary, fontSize: 19, lineHeight: 24, fontWeight: "800", textDecorationLine: "underline" },
+  formNote: { color: colors.muted, fontSize: 15, lineHeight: 21 },
+  formRecord: { color: colors.ink, fontWeight: "700" },
+  add: { borderWidth: 1, borderColor: colors.primary, borderRadius: 8, alignItems: "center",
+    justifyContent: "center", minHeight: 44, minWidth: 62, paddingHorizontal: 9 },
+  added: { backgroundColor: colors.canvas, borderColor: colors.border },
+  addText: { color: colors.primary, fontSize: 15, fontWeight: "700" },
+  pressed: { backgroundColor: colors.primarySoft },
+  error: { backgroundColor: colors.dangerSoft, borderRadius: 10, color: colors.danger, fontSize: 18, padding: spacing.md },
 });

@@ -36,7 +36,7 @@ test("browse, exact-search and AI result states are mutually exclusive", () => {
   }
   const browse = source("src/screens/BrowseScreen.tsx");
   assert.match(browse, /state\.searchActive[\s\S]*searchFamilies[\s\S]*state\.aiActive/);
-  assert.match(browse, /Clear search/);
+  assert.match(browse, /Back to word list/);
   assert.match(browse, /resultMode === "browse"/);
 });
 
@@ -151,16 +151,20 @@ test("193 forms and 500 occurrences are exposed progressively rather than render
   assert.match(detail, /Show .* more forms/);
   const check = source("src/screens/CheckTextScreen.tsx");
   assert.match(source("src/components/TextOccurrencesModal.tsx"), /occurrences\.slice\(0, limit\)/);
-  assert.match(check, /groupOccurrences\(visible, sort\)/);
+  assert.match(check, /<TextHighlightTools/);
 });
 
-test("photo OCR and advanced text evidence stay behind collapsed disclosures", () => {
+test("photo OCR stays collapsed and passage metrics are visible", () => {
   const check = source("src/screens/CheckTextScreen.tsx");
   assert.match(check, /title="Scan text from a photo"[\s\S]*<OcrInputPanel/);
-  assert.ok(check.indexOf('title="Readability estimates"') > check.indexOf("<PreteachPanel"));
-  assert.ok(check.indexOf("Review words for your class") > check.indexOf("<PreteachPanel"));
-  for (const title of ["Readability estimates", "All word results"])
-    assert.match(check, new RegExp(`title="${title}"`));
+  assert.ok(check.indexOf('title="Readability estimates"') > check.indexOf("<PassageCoverage"));
+  assert.doesNotMatch(check, /<KnowledgeTestPanel|<LessonWordPicker/);
+  assert.match(check, /<AppCard title="Readability estimates">/);
+  assert.match(source("src/components/PassageCoverage.tsx"), /<AppCard title="Core list coverage">/);
+  assert.match(source("src/components/ComplexityPanel.tsx"), /\{score\}<\/Text> · Flesch Reading Ease/);
+  assert.doesNotMatch(source("src/components/ComplexityPanel.tsx"), /<ProgressiveDisclosure/);
+  const browse = source("src/screens/BrowseScreen.tsx");
+  assert.match(browse, /<WordViewSelector onToggle=\{changeBrowseView\}>[\s\S]*accessibilityLabel="Word list"[\s\S]*<\/WordViewSelector>/);
   const disclosure = source("src/components/ProgressiveDisclosure.tsx");
   assert.match(disclosure, /defaultOpen = false/);
   const about = source("src/screens/DataVersionScreen.tsx");

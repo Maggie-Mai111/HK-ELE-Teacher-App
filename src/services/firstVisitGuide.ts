@@ -28,12 +28,12 @@ export function offerFirstVisitGuide(input: {
   seen: boolean;
   returningUser: boolean | null;
   blocked: boolean;
-  home: boolean;
+  findWords: boolean;
   hasSavedWords: boolean;
   work: SessionWork;
 }) {
   return input.ready && !input.seen && input.returningUser === false && !input.blocked &&
-    input.home && !input.hasSavedWords && !Object.values(input.work).some(Boolean);
+    input.findWords && !input.hasSavedWords && !Object.values(input.work).some(Boolean);
 }
 
 export function guideTextPlan(input: {

@@ -9,6 +9,8 @@ export interface SupplementaryExpression {
   componentMappingStatus: "VERIFIED" | "UNOWNED" | "AMBIGUOUS" | "NOT_PROVIDED";
   parts?: readonly { form: string; familyKey: string | null; familyLabel: string | null }[];
   researchItemId?: string;
+  useDisposition?: string;
+  formationCategory?: string;
 }
 export interface ExpressionLayerDescriptor {
   schemaVersion: "1.0.0";

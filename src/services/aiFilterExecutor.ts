@@ -36,7 +36,9 @@ export function describeAiFilterConditions(
   scope?: BrowseScope,
 ): string[] {
   const descriptions = [
-    scope === "core95"
+    scope === "core98"
+      ? "Search in: 98% core list"
+      : scope === "core95"
       ? "Search in: 95% core list"
       : scope === "core"
         ? "Search in: 90% core list"

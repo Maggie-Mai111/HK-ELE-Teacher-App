@@ -2,8 +2,8 @@ import { teacherBandLabel } from "../services/teacherLabels";
 import { useMemo, useState } from "react";
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
-import { familySetLabel, hasFlag, type FamilyRecord } from "../domain/hkele";
-import { vocabularyListLabel } from "../services/externalLevelPresentation";
+import { familyCoverageMemberships, type FamilyRecord } from "../domain/hkele";
+import { vocabularyListLabel, type DisplayedWordRow } from "../services/externalLevelPresentation";
 import { colors, spacing } from "../theme/tokens";
 import { ChoiceChip } from "./ChoiceChip";
 import { ProgressiveDisclosure } from "./ProgressiveDisclosure";
@@ -49,7 +49,7 @@ function display(value: unknown): string {
   return value === null || value === undefined || value === "" ? "—" : String(value);
 }
 
-function cellValue(key: ColumnKey, family: FamilyRecord): string {
+function cellValue(key: ColumnKey, family: DisplayedWordRow): string {
   switch (key) {
     case "family":
       return typeof family.browse_display_word === "string" &&
@@ -57,7 +57,7 @@ function cellValue(key: ColumnKey, family: FamilyRecord): string {
         ? `${family.browse_display_word}\nFamily: ${family.display_family}`
         : family.display_family;
     case "status":
-      return familySetLabel(family);
+      return familyCoverageMemberships(family).map(target => target + "%").join(" · ") || "Full database";
     case "overall":
       return family.overall_frequency_order?.toLocaleString("en") ?? "Unranked";
     case "hk":
@@ -67,21 +67,21 @@ function cellValue(key: ColumnKey, family: FamilyRecord): string {
           .join(" · ") || "—"
       );
     case "first_seen":
-      return display(family.textbook_first_seen_level);
+      return display(family.displayedForm.firstSeen);
     case "external":
-      return display(family.browse_external_level_reference);
+      return display(family.displayedForm.external);
     case "academic":
-      return hasFlag(family.awl) ? "Yes" : "—";
+      return family.displayedForm.awl ? "Yes" : "—";
     case "subjects":
-      return vocabularyListLabel(family.msvl);
+      return vocabularyListLabel(family.displayedForm.msvl);
     case "root":
-      return display(family.browse_root);
+      return display(family.displayedForm.root);
     case "root_meaning":
-      return display(family.browse_root_meaning);
+      return display(family.displayedForm.meaning);
     case "prefix":
-      return display(family.browse_prefix);
+      return display(family.displayedForm.prefix);
     case "suffix":
-      return display(family.browse_suffix);
+      return display(family.displayedForm.suffix);
     case "view":
       return "View";
     case "add":
@@ -90,7 +90,7 @@ function cellValue(key: ColumnKey, family: FamilyRecord): string {
 }
 
 interface Props {
-  families: FamilyRecord[];
+  families: DisplayedWordRow[];
   isAdded: (family: FamilyRecord) => boolean;
   onAdd: (family: FamilyRecord) => void;
   onOpen: (family: FamilyRecord) => void;

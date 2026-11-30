@@ -1,3 +1,4 @@
+import { expressionLabel } from "../services/compoundPresentation";
 import { GuideHint, type GuideActions } from "../components/FirstVisitGuide";
 import { ProgressiveDisclosure } from "../components/ProgressiveDisclosure";
 import { CopySelectedWords } from "../components/CopySelectedWords";
@@ -78,7 +79,7 @@ function ListItem({
       </View>
       <View style={styles.metaRow}>
         <Text style={styles.meta}>
-          {item.recordType === "compound" ? "Compound" : `Family: ${item.displayFamily}`}
+          {item.recordType === "compound" ? expressionLabel(item.expression) : `Family: ${item.displayFamily}`}
         </Text>
       </View>
       {item.dataReviewStatus ? <Text style={styles.meta}>{item.dataReviewStatus}</Text> : null}
@@ -228,7 +229,7 @@ export function TeachingListScreen({ teaching, repository, onOpenFamily, onFindW
   const count=teaching.items.reduce((n,item)=>n+item.selectedForms.length,0);
   return <View style={styles.content}>
     <ScreenHeader title="Selected words" intro="Keep words for your teaching materials. Add a note, then copy or download your list." />
-    {guide ? <GuideHint title="3 of 3 · Use your saved words" body="Add a note if useful, then copy your words into your materials." finish onFinish={guide.onFinish} /> : null}
+    {guide ? <GuideHint title="Use your saved words" body="Add a teaching note, then copy your words or download Excel." finish onFinish={guide.onFinish} /> : null}
     {teaching.saveError ? <View><Text accessibilityRole="alert" style={styles.error}>{teaching.saveError}</Text>{teaching.ready ? <ActionButton kind="secondary" label="Try saving again" onPress={teaching.retrySave} /> : null}</View> : null}
     {!teaching.ready ? <ActivityIndicator accessibilityLabel="Loading selected words" color={colors.primary} size="large" /> : <>
       {teaching.items.length ? <View style={styles.exportBox}>
@@ -250,7 +251,6 @@ export function TeachingListScreen({ teaching, repository, onOpenFamily, onFindW
         <ActionButton kind="secondary" label="Undo last change" onPress={teaching.undo} />
       </View> : null}
       {teaching.items.map((item,index)=><ListItem key={`${teaching.activeLessonId}:${item.basewordKey}`} item={item} index={index} total={teaching.items.length} teaching={teaching} onOpenFamily={onOpenFamily} />)}
-      {teaching.items.length ? <View style={styles.actions}><ActionButton kind="secondary" label="Add from a text" onPress={onCheckText} /><ActionButton kind="secondary" label="Find more words" onPress={onFindWords} /></View> : null}
     </>}
   </View>;
 }

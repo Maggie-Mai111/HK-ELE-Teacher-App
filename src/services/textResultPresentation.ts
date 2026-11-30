@@ -1,3 +1,4 @@
+import { expressionLabel } from "./compoundPresentation";
 import { isWordListForm } from "./textNormalization";
 import type { ResolvedOccurrence } from "../domain/hkele";
 
@@ -80,7 +81,7 @@ export function textResultFilterCategory(item: ResolvedOccurrence) {
 
 export function textResultStatusLabel(item: ResolvedOccurrence): string {
   const kind = textResultKind(item);
-  if (kind === "compound-expression") return "Compound";
+  if (kind === "compound-expression") return expressionLabel(item.expression ?? undefined);
   if (kind === "grammatical-relation") return "Short form";
   if (kind === "compound-family") return "Compound";
   if (kind === "ordinary-family") return "Matched";

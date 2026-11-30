@@ -29,9 +29,6 @@ test("class-level comparison starts only when the teacher chooses a level", () =
     "HK family rank: 500",
   ]);
   assert.equal(generatePreteachSuggestions("example", items, "P6").length, 0);
-  const panel = source("src/components/PreteachPanel.tsx");
-  assert.match(panel, /useState<ClassLevel \| null>\(null\)/);
-  assert.match(panel, /Choose class level/);
 });
 
 test("pre-teaching grade reasons use the chosen form's evidence before family evidence", () => {
@@ -63,7 +60,7 @@ test("editing hides a mounted checked result so cancelling retains current lesso
   assert.match(check, /accessibilityElementsHidden=\{!showResults\}/);
   assert.match(check, /checkedText !== null && results.length > 0 \? \(/);
   assert.doesNotMatch(check, /setResults\(\[\]\)/);
-  assert.match(check, /teaching.activeLessonId/);
+  assert.match(check, /<TextOccurrencesModal/);
 });
 
 test("clicked context accompanies exact word detail without changing feedback fields", () => {
@@ -78,9 +75,12 @@ test("clicked context accompanies exact word detail without changing feedback fi
   assert.doesNotMatch(source("src/services/feedbackService.ts"), /textEvidence|checkedText/);
 });
 
-test("navigation prioritises passage checking and carries the number of selected forms", () => {
+test("navigation prioritises finding words and carries the number of selected forms", () => {
   const nav = source("src/components/NavigationBar.tsx");
-  assert.ok(nav.indexOf('route: "check"') < nav.indexOf('route: "browse"'));
+  assert.ok(nav.indexOf('route: "browse"') < nav.indexOf('route: "check"'));
+  const home = source("src/screens/HomeScreen.tsx");
+  assert.ok(home.indexOf('route: "browse"') < home.indexOf('route: "check"'));
+  assert.match(source("App.tsx"), /useState<AppRoute>\("browse"\)/);
   assert.match(nav, /lessonWordCount/);
   assert.match(source("App.tsx"), /sum \+ item.selectedForms.length/);
 });

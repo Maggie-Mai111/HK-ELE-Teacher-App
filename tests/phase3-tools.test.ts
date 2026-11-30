@@ -35,7 +35,7 @@ test("HK frequency bands and custom ranges are rank-based", () => {
   assert.equal(hkFrequencyDisplay(1).band, "top-1k");
   assert.equal(hkFrequencyDisplay(1000).band, "top-1k");
   assert.equal(hkFrequencyDisplay(1001).band, "next-1k");
-  assert.equal(hkFrequencyDisplay(2001).band, "later");
+  assert.equal(hkFrequencyDisplay(2001).band, "third-1k");
   assert.equal(hkFrequencyDisplay(null).band, "unranked");
   assert.equal(validHkRange(500, 2000), true);
   assert.equal(validHkRange(2000, 500), false);

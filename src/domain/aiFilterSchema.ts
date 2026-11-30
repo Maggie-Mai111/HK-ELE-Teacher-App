@@ -93,7 +93,7 @@ export interface AiFilterResult {
   filters: AiFilterConditions | null;
   clarifyingQuestion: string | null;
   warnings: string[];
-  requestedScope?: "full" | "core" | "core95" | null;
+  requestedScope?: "full" | "core" | "core95" | "core98" | null;
 }
 
 export class AiFilterValidationError extends Error {
@@ -432,7 +432,7 @@ export function validateAiFilterResult(value: unknown): AiFilterResult {
               ? null
               : enumValue(
                   record.requestedScope,
-                  ["full", "core", "core95"] as const,
+                  ["full", "core", "core95", "core98"] as const,
                   "requestedScope",
                 ),
         }

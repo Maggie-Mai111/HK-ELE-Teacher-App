@@ -33,5 +33,5 @@ test("teacher-facing AI descriptions preserve numeric filters while labelling th
 test("secondary word-form Add retains the originating lesson workflow", () => {
   const source = readFileSync("src/screens/WordDetailScreen.tsx", "utf8");
   assert.match(source, /teaching\.add\(family, form\.form, sourceLabel\)/);
-  assert.match(source, /<FormTier[\s\S]*?sourceLabel=\{sourceLabel\}/);
+  assert.match(source, /<RelatedForms[\s\S]*?sourceLabel=\{sourceLabel\}/);
 });

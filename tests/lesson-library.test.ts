@@ -201,14 +201,11 @@ test("library writes use a new key; legacy keys and session-only answers are not
   assert.doesNotMatch(service, /writeDocument\([^)]*(?:sessionSources|checkedText|knowledge)/);
 });
 
-test("long passage links reveal the correct section and class responses reset per lesson", () => {
+test("long passage list comparison returns to the reader without a second teaching list", () => {
   const screen = readFileSync("src/screens/CheckTextScreen.tsx", "utf8");
-  assert.match(screen, /Words to explain ↓/);
-  assert.match(screen, /↑ Back to text/);
-  assert.match(screen, /results.length > 80/);
-  assert.match(screen, /onRevealSection\(suggestionsRef.current\)/);
+  assert.match(screen, /onOutside=[\s\S]*?list:"outside"/);
+  assert.doesNotMatch(screen, /Words to explain|<PreteachPanel/);
   assert.match(screen, /onRevealSection\(readerRef.current\)/);
-  assert.match(screen, /key=\{teaching.activeLessonId\}/);
   const app = readFileSync("App.tsx", "utf8");
   assert.match(app, /scrollIntoView/);
   assert.match(app, /measureLayout/);

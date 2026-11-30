@@ -131,12 +131,13 @@ test("knowledge UI reports only answers to the examples shown, without extrapola
  assert.match(panel,/Mark the remaining words/);
 });
 
-test("knowledge check remains optional after the reader and pre-teach suggestions", () => {
+test("passage highlights and coverage precede the optional readability tool", () => {
   const check = source("src/screens/CheckTextScreen.tsx");
   const summary = check.indexOf('accessibilityLabel="Checked text"');
-  const entry = check.indexOf("Review words for your class", summary);
-  const preteach = check.indexOf("<PreteachPanel", summary);
-  assert.ok(summary >= 0 && preteach > summary && entry > preteach);
+  const entry = check.indexOf("<TextHighlightTools", summary);
+  const coverage = check.indexOf("<PassageCoverage", summary);
+  assert.ok(summary >= 0 && entry > summary && coverage > entry);
+  assert.doesNotMatch(check, /<KnowledgeTestPanel|<PreteachPanel/);
   assert.doesNotMatch(check, /title="Knowledge check"/);
 });
 
@@ -160,6 +161,6 @@ test("teacher marks select explanation uses without AI judgement or invented own
 
 test("explanation panel separates teacher marks from optional factual filters",()=>{
  const panel=source("src/components/PreteachPanel.tsx");
- for(const value of ["Words to explain","Browse words by records","onOpenWord","preteachEvidence","slice(0, limit)"])assert.ok(panel.includes(value));
+ for(const value of ["Words to explain",'filter: "marked"',"onOpenWord","preteachEvidence","slice(0, limit)"])assert.ok(panel.includes(value));
  assert.doesNotMatch(panel,/Suggested when|rank of 1,001/);
 });

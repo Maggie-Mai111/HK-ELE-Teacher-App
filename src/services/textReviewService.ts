@@ -2,6 +2,13 @@ import type { ResolvedOccurrence } from "../domain/hkele";
 import { normalizeCpbSurface } from "./cpbService";
 import type { KnowledgeFamily, KnowledgeResponses } from "./knowledgeTestService";
 
+export interface TextOccurrenceTools {
+  surface: string;
+  highlights?: string[];
+  excerpt: ReturnType<typeof textOccurrenceExcerpt>;
+  onShowOccurrences: () => void;
+}
+
 export type WordJudgements = Record<string, boolean>;
 
 export function updateWordJudgement(current: WordJudgements, occurrenceId: string, value: boolean | undefined): WordJudgements {

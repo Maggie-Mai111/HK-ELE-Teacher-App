@@ -49,7 +49,7 @@ export async function buildOfflineManifest(root) {
     )) {
       const path = directory + "/" + entry.name;
       if (entry.isDirectory()) await addTree(path);
-      else if (entry.isFile()) await add(path);
+      else if (entry.isFile() && !/assets\/downloads\/[^/]+\/HK_ELE_(?:Full_Database|Familiar_Words)_Nov27\.xlsx$/.test(path)) await add(path);
     }
   }
   await addTree("ocr");

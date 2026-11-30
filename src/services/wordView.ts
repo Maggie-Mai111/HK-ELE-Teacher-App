@@ -1,12 +1,13 @@
 import data from "../config/wordViews.json";
+import coverage98 from "../config/coverage98.json";
 export type WordView = "all" | "familiar";
-export const wordViewLabels = { all: "All word forms", familiar: "Familiarity-rated forms" } as const;
+export const wordViewLabels = { all: "All word forms", familiar: "Familiar forms" } as const;
 let current: WordView = "all";
 const listeners = new Set<() => void>();
 export const getWordView = () => current;
 export function setWordView(value: WordView) { if(value!==current){current=value;listeners.forEach(fn=>fn());} }
 export const subscribeWordView = (fn:()=>void) => {listeners.add(fn);return ()=>{listeners.delete(fn);};};
-export const viewCounts = (view:WordView=current) => data.counts[view];
+export const viewCounts = (view:WordView=current) => ({...data.counts[view],"98":coverage98.sources[view].families});
 const records=data.families as Record<string,unknown[]>;
 const words=data.members as Record<string,string[]>;
 export const familiarForm=(key:string,form:string)=>Boolean(words[key]?.includes(form.normalize("NFKC").trim().toLowerCase()));

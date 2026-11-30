@@ -3,11 +3,11 @@ import { File, Paths } from "expo-file-system";
 import * as Sharing from "expo-sharing";
 import fullRelease from "../config/fullDatabaseWorkbook.json";
 import familiarRelease from "../config/familiarDatabaseWorkbook.json";
-import {getWordView} from "./wordView";
+import type { WordView } from "./wordView";
 import { verifyWorkbookDownload } from "./fullDatabaseWorkbookContract";
 
-export async function downloadFullDatabase(currentDataVersion: string): Promise<void> {
-  const release=getWordView()==="familiar"?familiarRelease:fullRelease;
+export async function downloadFullDatabase(currentDataVersion: string, view: WordView): Promise<void> {
+  const release=view==="familiar"?familiarRelease:fullRelease;
   const response = await fetch(
     `https://maggie-mai111.github.io/HK-ELE-Teacher-App/${release.assetPath}`,
   );

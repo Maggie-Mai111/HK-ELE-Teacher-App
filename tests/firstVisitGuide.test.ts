@@ -3,12 +3,12 @@ import test from "node:test";
 import { APP_GUIDE_STORAGE_KEY, createGuidePreference, guideTextPlan, offerFirstVisitGuide } from "../src/services/firstVisitGuide.js";
 
 const empty = { draft: "", checkedText: null, editing: true, photoWork: false, knowledgeWork: false };
-const fresh = { ready: true, seen: false, returningUser: false, blocked: false, home: true, hasSavedWords: false,
+const fresh = { ready: true, seen: false, returningUser: false, blocked: false, findWords: true, hasSavedWords: false,
   work: { text: false, ocr: false, knowledge: false } };
 
 test("first invitation waits for consent, preferences and saved selections to load", () => {
   assert.equal(offerFirstVisitGuide(fresh), true);
-  for (const patch of [{ ready: false }, { returningUser: null }, { blocked: true }, { home: false }])
+  for (const patch of [{ ready: false }, { returningUser: null }, { blocked: true }, { findWords: false }])
     assert.equal(offerFirstVisitGuide({ ...fresh, ...patch }), false);
 });
 test("returning users and saved records never trigger a new invitation", () => {
