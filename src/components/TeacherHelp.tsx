@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import content from "../content/teacherHelp.json";
 import { colors, spacing, touchTarget, typeScale } from "../theme/tokens";
 import { ActionButton } from "./ActionButton";
 import { guideLabel, guideSteps, guideTopics, WorkedExample, type GuideTopic } from "./WorkedExample";
@@ -8,19 +7,14 @@ import { guideLabel, guideSteps, guideTopics, WorkedExample, type GuideTopic } f
 const topics = Object.keys(guideTopics) as GuideTopic[];
 
 export function TeacherHelp({
-  topic, stepIndex, onStepChange, onTopicChange, hasTextWork, onClose, returnFocusLabel,
-  onStartLookup, onStartText, exampleReady,
+  topic, stepIndex, onStepChange, onTopicChange, onClose, returnFocusLabel,
 }: {
   topic: GuideTopic;
   stepIndex: number;
   onStepChange: (index: number) => void;
   onTopicChange?: (topic: GuideTopic, step?: number) => void;
-  hasTextWork: boolean;
   onClose: () => void;
   returnFocusLabel: string;
-  onStartLookup: () => void;
-  onStartText: (exampleText: string) => void;
-  exampleReady: boolean;
 }) {
   const title = onTopicChange ? "Quick guide" : guideLabel(topic);
   const [listReturn,setListReturn] = useState(false);
@@ -30,9 +24,10 @@ export function TeacherHelp({
   const focusSteps = () => {
     if (Platform.OS === "web") setTimeout(() => (stepsRef.current as unknown as HTMLElement | null)?.focus?.(), 0);
   };
-  const chooseStep = (index: number) => {
+  const chooseStep = (index: number, nextTopic: GuideTopic = topic) => {
     setStepsOpen(false);
-    onStepChange(index);
+    if (nextTopic === topic) onStepChange(index);
+    else { setListReturn(false); onTopicChange?.(nextTopic, index); }
     focusSteps();
   };
   useEffect(() => {
@@ -56,13 +51,10 @@ export function TeacherHelp({
       }, 0);
     };
   }, [returnFocusLabel]);
-  const practiceLabel = topic === "browse"
-    ? "Try a word lookup"
-    : (hasTextWork ? "Continue with my text" : "Try this passage");
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onClose}>
       <View style={styles.overlay}>
-        <Pressable accessible={false} onPress={onClose} style={StyleSheet.absoluteFill} />
+        <View accessible={false} style={StyleSheet.absoluteFill} />
         <View role="dialog" accessibilityLabel={title} accessibilityViewIsModal style={styles.sheet}>
           <View style={styles.header}>
             <Text accessibilityRole="header" aria-level={1} style={styles.title}>{title}</Text>
@@ -70,42 +62,37 @@ export function TeacherHelp({
               <Text style={styles.closeLabel}>Close</Text>
             </Pressable>
           </View>
-          {onTopicChange ? (
-            <View role="tablist" accessibilityLabel="Guide topics" style={styles.topics}>
-              {topics.map(item => (
-                <Pressable key={item} accessibilityRole="tab" accessibilityState={{ selected: topic === item }} aria-selected={topic === item}
-                  onPress={() => { setStepsOpen(false); setListReturn(false); onTopicChange(item); }} style={[styles.topic, topic === item && styles.topicActive]}>
-                  <Text style={[styles.topicLabel, topic === item && styles.topicLabelActive]}>{guideTopics[item]}</Text>
-                </Pressable>
-              ))}
-            </View>
-          ) : null}
-          <Pressable ref={stepsRef} accessibilityRole="button" accessibilityLabel={`Steps, ${stepIndex + 1} of ${last + 1}`}
-            aria-expanded={stepsOpen}
-            accessibilityState={{ expanded: stepsOpen }} onPress={() => setStepsOpen(!stepsOpen)} style={styles.stepsToggle}>
-            <Text style={styles.stepsLabel}>Steps · {stepIndex + 1} of {last + 1} {stepsOpen ? "▴" : "▾"}</Text>
-          </Pressable>
+          <View style={styles.navigation}>
+            <Text style={styles.chapter}>{guideTopics[topic]}</Text>
+            <Pressable ref={stepsRef} accessibilityRole="button" accessibilityLabel="Guide contents"
+              aria-expanded={stepsOpen} accessibilityState={{ expanded: stepsOpen }}
+              onPress={() => setStepsOpen(!stepsOpen)} style={styles.contentsToggle}>
+              <Text style={styles.contentsLabel}>Guide contents {stepsOpen ? "▴" : "▾"}</Text>
+            </Pressable>
+          </View>
           <ScrollView testID="guide-scroll" key={topic + "-" + stepIndex + "-" + stepsOpen} style={styles.scroll} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
             {stepsOpen ? <View style={styles.stepList}>
-              <Text style={styles.stepsHint}>Choose a step to view.</Text>
-              {guideSteps[topic].map((step, index) => <Pressable key={step.id}
-                ref={index === stepIndex ? currentStepRef : undefined}
-                accessibilityRole="button" accessibilityLabel={`Step ${index + 1}: ${step.title}`}
-                aria-current={index === stepIndex ? "step" : undefined}
-                accessibilityState={{ selected: index === stepIndex }}
-                onPress={() => chooseStep(index)} style={[styles.stepChoice, index === stepIndex && styles.stepCurrent]}>
-                <Text style={styles.stepNumber}>{index + 1}</Text>
-                <Text style={styles.stepName}>{step.title}{index === stepIndex ? " · Current" : ""}</Text>
-              </Pressable>)}
+              <Text style={styles.stepsHint}>Choose any guide step.</Text>
+              {(onTopicChange ? topics : [topic]).map(section => <View key={section} style={styles.stepList}>
+                <Text accessibilityRole="header" aria-level={2} style={styles.contentsHeading}>{guideTopics[section]}</Text>
+                {guideSteps[section].map((step, index) => {
+                  const current = section === topic && index === stepIndex;
+                  return <Pressable key={step.id} ref={current ? currentStepRef : undefined}
+                    accessibilityRole="button" accessibilityLabel={`${guideTopics[section]}, step ${index + 1}: ${step.title}`}
+                    aria-current={current ? "step" : undefined} accessibilityState={{ selected: current }}
+                    onPress={() => chooseStep(index, section)} style={[styles.stepChoice, current && styles.stepCurrent]}>
+                    <Text style={styles.stepNumber}>{index + 1}</Text>
+                    <Text style={styles.stepName}>{step.title}{current ? " · Current" : ""}</Text>
+                  </Pressable>;
+                })}
+              </View>)}
             </View> : <>
             {listReturn && topic === "browse" ? <ActionButton kind="secondary" label="Back to passage comparison" onPress={() => { setListReturn(false); onTopicChange?.("check",4); }} /> : null}
-            <WorkedExample topic={topic} stepIndex={stepIndex} onListHelp={() => { setListReturn(true); onTopicChange?.("browse",4); }}>
-              {stepIndex === 0 ? <ActionButton kind="secondary" label={practiceLabel} disabled={!exampleReady}
-                onPress={topic === "browse" ? onStartLookup : () => onStartText(content.workedExample.passage)} /> : null}
-            </WorkedExample>
+            <WorkedExample topic={topic} stepIndex={stepIndex} onListHelp={() => { setListReturn(true); onTopicChange?.("browse",4); }} />
             </>}
           </ScrollView>
           <View style={styles.footer}>
+            {stepsOpen ? <ActionButton kind="secondary" label="Back to guide" onPress={() => { setStepsOpen(false); focusSteps(); }} /> : <>
             <ActionButton kind="secondary" label="Previous" accessibilityLabel="Previous step" disabled={stepIndex === 0}
               onPress={() => chooseStep(stepIndex - 1)} />
             <Text accessibilityLiveRegion="polite" style={styles.position}>Step {stepIndex + 1} of {last + 1}</Text>
@@ -118,6 +105,7 @@ export function TeacherHelp({
                   else onClose();
                 }
               }} />
+            </>}
           </View>
         </View>
       </View>
@@ -135,22 +123,18 @@ const styles = StyleSheet.create({
   title: { ...typeScale.section, fontWeight: "700", flex: 1, color: colors.ink },
   close: { minHeight: touchTarget, minWidth: touchTarget, paddingHorizontal: spacing.sm, justifyContent: "center" },
   closeLabel: { ...typeScale.control, fontWeight: "700", color: colors.primary },
-  topics: { flexDirection: "row", gap: spacing.xs, paddingHorizontal: spacing.md, paddingTop: spacing.sm },
-  topic: { flex: 1, minWidth: 0, minHeight: touchTarget, borderWidth: 1, borderColor: colors.border, borderRadius: 8,
-    alignItems: "center", justifyContent: "center", padding: spacing.xs },
-  topicActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  topicLabel: { ...typeScale.control, fontWeight: "700", color: colors.ink, textAlign: "center" },
-  topicLabelActive: { color: colors.surface },
-  stepsToggle: { marginHorizontal: spacing.md, marginTop: spacing.xs, paddingHorizontal: spacing.sm,
-    minHeight: touchTarget, justifyContent: "center", borderWidth: 1, borderColor: colors.primary, borderRadius: 8,
-    backgroundColor: colors.canvas },
-  stepsLabel: { ...typeScale.control, fontWeight: "700", color: colors.primary },
+  navigation: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.xs,
+    paddingHorizontal: spacing.md, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
+  chapter: { ...typeScale.support, color: colors.muted, flexShrink: 1 },
+  contentsToggle: { minHeight: touchTarget, paddingHorizontal: spacing.xs, justifyContent: "center" },
+  contentsLabel: { ...typeScale.support, fontWeight: "600", color: colors.ink, textDecorationLine: "underline" },
+  contentsHeading: { ...typeScale.control, fontWeight: "700", color: colors.muted, marginTop: spacing.sm },
   stepsHint: { ...typeScale.support, color: colors.muted },
   stepList: { gap: spacing.xs },
   stepChoice: { flexDirection: "row", alignItems: "center", gap: spacing.sm, minHeight: touchTarget,
     padding: spacing.sm, borderWidth: 1, borderColor: colors.border, borderRadius: 8 },
-  stepCurrent: { borderColor: colors.primary, backgroundColor: colors.canvas },
-  stepNumber: { ...typeScale.control, fontWeight: "700", color: colors.primary, minWidth: 20 },
+  stepCurrent: { borderColor: colors.muted, backgroundColor: colors.subdued },
+  stepNumber: { ...typeScale.control, fontWeight: "700", color: colors.muted, minWidth: 20 },
   stepName: { ...typeScale.control, color: colors.ink, flex: 1 },
   scroll: { flexGrow: 1, flexShrink: 1, minHeight: 0 },
   body: { padding: spacing.md, gap: spacing.md },

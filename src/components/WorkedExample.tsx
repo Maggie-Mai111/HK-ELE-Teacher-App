@@ -1,4 +1,4 @@
-import { useState, type PropsWithChildren } from "react";
+import { useState } from "react";
 import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View, type DimensionValue } from "react-native";
 import content from "../content/mobileGuide.json";
 import captureData from "../content/visualGuideCaptures.json";
@@ -47,12 +47,11 @@ function Figure({panel}:{panel:Panel}) {
     </Modal>
   </View>;
 }
-export function WorkedExample({topic,stepIndex,children,onListHelp}:PropsWithChildren<{topic:GuideTopic;stepIndex:number;onListHelp:()=>void}>) {
+export function WorkedExample({topic,stepIndex,onListHelp}:{topic:GuideTopic;stepIndex:number;onListHelp:()=>void}) {
   const [expanded,setExpanded]=useState(false);
   const step=guideSteps[topic][stepIndex]!;
   return <View style={styles.content}>
     <Text accessibilityRole="header" aria-level={2} accessibilityLiveRegion="polite" style={styles.title}>{step.title}</Text>
-    {children}
     {step.panels.map(panel=><Figure key={panel.id} panel={panel}/>)}
     {step.explanation ? <Notes items={step.explanation} lettered={false}/>:null}
     {step.optional ? <><ActionButton kind="secondary" label={expanded ? "Hide extra example" : step.optionalTitle!} onPress={()=>setExpanded(!expanded)}/>

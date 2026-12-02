@@ -1,5 +1,5 @@
 {
-  "version": 131,
+  "version": 132,
   "date": "2026-12-02",
   "dataVersion": "2026-11-27-final-integration-v1",
   "status": "LOCAL_ACCEPTED_NOT_DEPLOYED",
@@ -8,7 +8,7 @@
   "masterEntry": "../PRODUCT_ENTRY.json",
   "methodCorrectionVersion": "2026-11-27-method-correction-v1",
   "familiaritySourceCompletion": "2026-11-27-familiarity-source-completion-v1",
-  "metadataRevision": "2026-12-02-app-reader-guide-v1",
+  "metadataRevision": "2026-12-02-app-guide-navigation-v1",
   "metadataChanged": true,
   "interfaceCoverageTargets": [
     "90",

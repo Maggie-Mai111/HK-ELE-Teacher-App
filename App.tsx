@@ -131,12 +131,9 @@ export default function App() {
   const [helpOpen, setHelpOpen] = useState<"menu" | "page" | "word" | null>(null);
   const [helpTopic, setHelpTopic] = useState<GuideTopic>("browse");
   const [helpSteps, setHelpSteps] = useState<Record<GuideTopic, number>>({ browse: 0, check: 0 });
-  const [guideExample, setGuideExample] = useState<string>();
   const guideChoice = useMemo(() => createGuidePreference(AsyncStorage), []);
   const [guideReady, setGuideReady] = useState(false);
   const [guideSeen, setGuideSeen] = useState(false);
-  const [guideMode, setGuideMode] = useState<"browse" | "check" | null>(null);
-  const [guideRequest, setGuideRequest] = useState(0);
   useEffect(() => {
     let active = true;
     void guideChoice.load().then(() => {
@@ -144,22 +141,11 @@ export default function App() {
     });
     return () => { active = false; };
   }, [guideChoice]);
-  const finishGuide = () => {
-    setGuideMode(null); setGuideSeen(true); void guideChoice.remember();
-  };
-  const firstGuide = guideMode && !privacyOpen && !helpOpen && !feedbackRequest
-    ? { request: guideRequest, onFinish: finishGuide, exampleText: guideExample } : undefined;
   const showGuideHint = offerFirstVisitGuide({
     ready: guideReady && privacyReady && teaching.ready,
-    seen: guideSeen, returningUser, blocked: privacyOpen || firstVisit || Boolean(helpOpen) || Boolean(feedbackRequest) || Boolean(guideMode),
+    seen: guideSeen, returningUser, blocked: privacyOpen || firstVisit || Boolean(helpOpen) || Boolean(feedbackRequest),
     findWords: route === "browse" && !detail,
     hasSavedWords: teaching.lessons.some(lesson => lesson.items.length > 0), work: sessionWork,
-  });
-  useEffect(() => {
-    if (Platform.OS !== "web" || !firstGuide) return;
-    const stop = (event: KeyboardEvent) => { if (event.key === "Escape") finishGuide(); };
-    document.addEventListener("keydown", stop);
-    return () => document.removeEventListener("keydown", stop);
   });
   const scrollRef = useRef<ScrollView>(null);
   const pageRef = useRef<View>(null);
@@ -205,7 +191,6 @@ export default function App() {
     });
   };
   const navigate = (next: AppRoute) => {
-    if (next !== guideMode && next !== "list") setGuideMode(null);
     setDetail(null);
     setRoute(next);
   };
@@ -220,20 +205,7 @@ export default function App() {
     }
   };
 
-  const startGuide = (target: "browse" | "check", exampleText?: string) => {
-    setGuideExample(exampleText);
-    if (!teaching.ready || privacyOpen || firstVisit) return;
-    setHelpOpen(null); setGuideSeen(true); void guideChoice.remember();
-    scrollPositions.current[target] = 0;
-    if (target === "browse") scrollRef.current?.scrollTo({ y: 0, animated: false });
-    navigate(target);
-    setGuideMode(target);
-    setGuideRequest(value => value + 1);
-  };
-
   useEffect(() => {
-    // The active guide reveals its real editor or reader after it is ready.
-    if (guideMode === "check" && !detail && route === "check") return;
     const target = detail ? 0 : scrollPositions.current[route];
     const timer = setTimeout(() => scrollRef.current?.scrollTo({ y: target, animated: false }), 0);
     return () => clearTimeout(timer);
@@ -293,7 +265,6 @@ export default function App() {
                 />
                 {detail ? (
                   <WordDetailScreen
-                    guide={detail.previousRoute === guideMode ? firstGuide : undefined}
                     onOpenSelectedWords={() => navigate("list")}
                     onFeedback={setFeedbackRequest}
                     onReadWordCard={() => openGuide("word", detail.previousRoute === "check" ? "check" : "browse")}
@@ -329,7 +300,6 @@ export default function App() {
                 </View>
                 <View {...screenVisibility("browse")}>
                   <BrowseScreen
-                    guide={guideMode === "browse" ? firstGuide : undefined}
                     showGuideHint={showGuideHint}
                     onOpenGuide={() => openGuide("page", "browse")}
                     onOpenSelectedWords={() => navigate("list")}
@@ -341,7 +311,6 @@ export default function App() {
                 </View>
                 <View {...screenVisibility("check")}>
                   <CheckTextScreen
-                    guide={guideMode === "check" ? firstGuide : undefined}
                     onSessionWorkChange={setSessionWork}
                     onOpenGuide={() => openGuide("page", "check")}
                     onRevealSection={revealTextSection}
@@ -352,7 +321,6 @@ export default function App() {
                 </View>
                 <View {...screenVisibility("list")}>
                   <TeachingListScreen
-                    guide={firstGuide}
                     repository={repository}
                     onCheckText={() => navigate("check")}
                     onFindWords={() => navigate("browse")}
@@ -387,12 +355,8 @@ export default function App() {
                 stepIndex={helpSteps[helpTopic]}
                 onStepChange={index => setHelpSteps(steps => ({ ...steps, [helpTopic]: index }))}
                 onTopicChange={(topic, step = 0) => { setHelpTopic(topic); setHelpSteps(steps => ({ ...steps, [topic]: step })); }}
-                returnFocusLabel={helpOpen === "menu" ? "Open menu" : helpOpen === "word" ? "How to read this card" : guideLabel(helpTopic)}
-                hasTextWork={sessionWork.text || sessionWork.ocr}
+                returnFocusLabel={helpOpen === "menu" ? "Open menu" : helpOpen === "word" ? "How to read this card" : guideLabel(route === "check" ? "check" : "browse")}
                 onClose={() => setHelpOpen(null)}
-                onStartLookup={() => startGuide("browse")}
-                onStartText={(exampleText) => startGuide("check", exampleText)}
-                exampleReady={teaching.ready}
               />
             ) : null}
             <FeedbackPanel request={feedbackRequest} onClose={() => setFeedbackRequest(null)} />
