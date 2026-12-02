@@ -4,6 +4,8 @@ import type {
   FamilyRecord,
   FormRecord,
   HkeleRepository,
+  SearchFamilyOwner,
+  SurfaceSearchResult,
   WordFormFrequencies,
 } from "../domain/hkele";
 
@@ -11,6 +13,40 @@ export type WordFormSort = "frequency-desc" | "frequency-asc" | "az" | "za";
 export interface FamilySearchGroup extends FamilyDetail {
   frequencies: WordFormFrequencies;
   frequencyUnavailable: boolean;
+  otherUse: boolean;
+  useReason: string;
+}
+export interface SearchCandidate extends SearchFamilyOwner { searchAlternative: boolean }
+export function searchCandidates(result: SurfaceSearchResult | null): SearchCandidate[] {
+  const candidates = new Map<string, SearchCandidate>();
+  for (const [list, alternative] of [[result?.owners ?? [], false], [result?.alternatives ?? [], true]] as const) {
+    for (const owner of list) {
+      if (owner.blocked || owner.display_blocked || candidates.has(owner.baseword_key)) continue;
+      candidates.set(owner.baseword_key, {...owner, searchAlternative: alternative});
+    }
+  }
+  return [...candidates.values()];
+}
+export function classifySearchGroup(owner: FamilyRecord, detail: FamilyDetail, query: string) {
+  const evidence = (owner as Partial<SearchFamilyOwner>).matched_form_evidence;
+  const matchedForm = detail.forms.find(form => evidence?.form_key && form.form_key === evidence.form_key)
+    || detail.forms.find(form => form.form === evidence?.form)
+    || detail.forms.find(form => normalize(form.form) === normalize(query));
+  const classes = (owner as Partial<SearchFamilyOwner>).match_classes ?? [];
+  const useReason = owner.searchAlternative || classes.includes("SECONDARY_RECORDED_READING")
+    ? "alternative-recorded-use"
+    : matchedForm?.lookup_only === 1 || classes.includes("CONDITIONAL_LOOKUP_ONLY")
+      ? "lookup-only" : "primary";
+  return {matchedForm, otherUse: useReason !== "primary", useReason};
+}
+export function compareSearchGroups(a: FamilySearchGroup, b: FamilySearchGroup) {
+  return Number(a.otherUse) - Number(b.otherUse)
+    || (a.family.overall_frequency_order ?? Infinity) - (b.family.overall_frequency_order ?? Infinity)
+    || a.family.display_family.localeCompare(b.family.display_family, "en");
+}
+export function searchUseSummary(groups: FamilySearchGroup[]) {
+  const main = groups.filter(group => !group.otherUse).length, other = groups.length - main;
+  return `${main} main word ${main === 1 ? "family" : "families"} · ${other} other recorded ${other === 1 ? "use" : "uses"}`;
 }
 const normalize = (value: string) =>
   value
@@ -73,8 +109,9 @@ export function familySearchFormSummary(groups: FamilySearchGroup[], query: stri
 export async function loadFamilySearchGroups(
   repository: HkeleRepository,
   families: FamilyRecord[],
+  query = "",
 ): Promise<FamilySearchGroup[]> {
-  return Promise.all(
+  const groups = await Promise.all(
     families.map(async (family) => {
       const [detail, frequency] = await Promise.all([
         repository.getFamily(family.baseword_key),
@@ -87,9 +124,11 @@ export async function loadFamilySearchGroups(
       ]);
       return {
         ...detail,
+        ...classifySearchGroup(family, detail, query),
         frequencies: frequency.value,
         frequencyUnavailable: frequency.unavailable,
       };
     }),
   );
+  return groups.sort(compareSearchGroups);
 }

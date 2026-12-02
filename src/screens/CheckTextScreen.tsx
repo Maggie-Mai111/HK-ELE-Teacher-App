@@ -1,4 +1,4 @@
-import { GuideHint, type GuideRun } from "../components/FirstVisitGuide";
+import { GuideEntry, GuideHint, type GuideRun } from "../components/FirstVisitGuide";
 import { guideTextPlan } from "../services/firstVisitGuide";
 import teacherHelp from "../content/teacherHelp.json";
 import { resolveTextPrimary } from "../services/textPrimaryOwner";
@@ -13,11 +13,10 @@ import { AutoGrowingTextInput } from "../components/AutoGrowingTextInput";
 import { ComplexityPanel } from "../components/ComplexityPanel";
 import { DataModeNotice } from "../components/DataModeNotice";
 import { TextHighlightTools } from "../components/TextHighlightTools";
-import policy, { type HighlightSettings } from "../services/reader_highlight_policy.js";
+import policy, { type LayerSettings } from "../services/reader_highlight_policy.js";
 import { TextOccurrencesModal } from "../components/TextOccurrencesModal";
 import { textOccurrenceExcerpt, type TextOccurrenceTools } from "../services/textReviewService";
 import { OcrInputPanel } from "../components/OcrInputPanel";
-import { ProgressiveDisclosure } from "../components/ProgressiveDisclosure";
 import { ScreenHeader } from "../components/ScreenHeader";
 import { TextWordSheet } from "../components/TextWordSheet";
 import type { DataMode, HkeleRepository, ResolvedOccurrence } from "../domain/hkele";
@@ -31,6 +30,7 @@ import type { SessionWork } from "../services/reopenSession";
 interface Props {
   guide?: GuideRun | undefined;
   onSessionWorkChange: (work: SessionWork) => void;
+  onOpenGuide: () => void;
   onRevealSection: (section: View | null) => void;
   repository: HkeleRepository;
   teaching: TeachingListStore;
@@ -47,10 +47,11 @@ export function CheckTextScreen({
   onOpenFamily,
   onRevealSection,
   onSessionWorkChange,
+  onOpenGuide,
   guide,
 }: Props) {
   const [text, setText] = useState("");
-  const [coverageTarget, setCoverageTarget] = useState<CoverageTarget>("90");
+  const [coverageTarget, setCoverageTarget] = useState<CoverageTarget>("95");
   const sourceRef = useRef("");
   const [checkedText, setCheckedText] = useState<string | null>(null);
   const [results, setResults] = useState<ResolvedOccurrence[]>([]);
@@ -58,12 +59,11 @@ export function CheckTextScreen({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [dataMode, setDataMode] = useState<DataMode>(() => repository.getDataMode());
-  const [highlights, setHighlights] = useState<HighlightSettings>(policy.defaults);
+  const [highlights, setHighlights] = useState<LayerSettings>(policy.layerDefaults);
   const [readerGeneration, setReaderGeneration] = useState(0);
   const [wordSheet, setWordSheet] = useState<{ item: ResolvedOccurrence; highlights: string[] | undefined } | null>(null);
   const [occurrencesWord, setOccurrencesWord] = useState<string | null>(null);
   const [ocrWork, setOcrWork] = useState(false);
-  const [ocrOpen, setOcrOpen] = useState(false);
   const [ocrReviewing, setOcrReviewing] = useState(false);
   const editorRef = useRef<View>(null);
   const hasText = Boolean(text.trim() || checkedText?.trim());
@@ -72,6 +72,7 @@ export function CheckTextScreen({
     [hasText, ocrWork, onSessionWorkChange],
   );
   const readerRef = useRef<View>(null);
+  const markResultRef = useRef<View>(null);
   const changeText = (value: string) => {
     sourceRef.current = value;
     setText(value);
@@ -79,7 +80,6 @@ export function CheckTextScreen({
   };
   const applyPhotoText = (value: string) => {
     changeText(value);
-    setOcrOpen(false);
     setOcrReviewing(false);
     setTimeout(()=>onRevealSection(editorRef.current),0);
   };
@@ -100,7 +100,7 @@ export function CheckTextScreen({
       setResults(next);
       setCheckedText(source);
       setEditing(false);
-      setHighlights(policy.defaults);
+      setHighlights(policy.layerDefaults);
       setReaderGeneration(value => value + 1);
       setOccurrencesWord(null);
       setDataMode(repository.getDataMode());
@@ -131,10 +131,10 @@ export function CheckTextScreen({
     if (!guide || handledGuideRequest.current === guide.request) return;
     handledGuideRequest.current = guide.request;
     const plan = guideTextPlan({ draft: text, checkedText, editing,
-      photoWork: ocrWork || ocrOpen || loading, knowledgeWork: false });
-    if (plan.useExample) changeText(guide.exampleText ?? teacherHelp.example.sentence);
+      photoWork: ocrWork || loading, knowledgeWork: false });
+    if (plan.useExample) changeText(guide.exampleText ?? teacherHelp.workedExample.passage);
     setTimeout(() => onRevealSection(plan.stage === "explore" ? readerRef.current : editorRef.current), 0);
-  }, [guide, text, checkedText, editing, ocrWork, ocrOpen, loading, onRevealSection]);
+  }, [guide, text, checkedText, editing, ocrWork, loading, onRevealSection]);
   const familyEvidence = (key: string, surface?: string): CheckedTextEvidence => {
     const forms = new Map<string, number>();
     for (const item of results) {
@@ -173,15 +173,14 @@ export function CheckTextScreen({
   return (
     <View style={styles.content}>
       <ScreenHeader title="Check a text" intro="Paste a passage or scan a photo." />
+      <GuideEntry label="Check a text guide" onPress={onOpenGuide} />
       {editing || !current || !results.length ? (
         <>
-          {guide && ocrOpen && ocrReviewing ? <GuideHint title="1 of 3 · Check a text"
+          {guide && ocrReviewing ? <GuideHint title="Check the passage"
             body="Review the photo text, tap Use this text, then tap Check text." onFinish={guide.onFinish} /> : null}
-          <ProgressiveDisclosure title="Scan text from a photo" open={ocrOpen} onOpenChange={setOcrOpen} keepMounted>
             <OcrInputPanel currentText={text} onApplyText={applyPhotoText} onWorkChange={setOcrWork} onReviewChange={setOcrReviewing} />
-          </ProgressiveDisclosure>
-          {!(ocrOpen&&ocrReviewing)?<View ref={editorRef} style={styles.editor}>
-          {guide ? <GuideHint title="1 of 3 · Check a text" body={text.trim() ? "Tap Check text to explore these words." : "Paste a short text, then tap Check text."} onFinish={guide.onFinish} /> : null}
+          {!ocrReviewing?<View ref={editorRef} style={styles.editor}>
+          {guide ? <GuideHint title="Check the passage" body={text.trim() ? "Tap Check text to explore these words." : "Paste a short text, then tap Check text."} onFinish={guide.onFinish} /> : null}
           <Text style={styles.editorLabel}>Text to check</Text>
           <AutoGrowingTextInput
             accessibilityLabel="Text to check"
@@ -247,7 +246,7 @@ export function CheckTextScreen({
                 {uniqueFamilies === 1 ? "family" : "families"}
               </Text>
             </View>
-            {guide ? <GuideHint title="2 of 3 · Explore a word"
+            {guide ? <GuideHint title="Explore a word"
               body={results.some(item => textWordAction(item) === "family")
                 ? (results.some(item => item.surface.toLowerCase() === "stressed" && textWordAction(item) === "family") ? "Tap stressed in the passage to open its word card." : "Tap a word in your passage to see its teaching records.")
                 : "No automatic matches here. Edit the text to try again, or finish the guide."}
@@ -257,12 +256,12 @@ export function CheckTextScreen({
               <ActionButton kind="secondary" label="Edit text" onPress={() => setEditing(true)} />
             </View>
             <TextHighlightTools key={readerGeneration} text={checkedText} results={results} settings={highlights}
-              onChange={setHighlights} coverageTarget={coverageTarget} onWordPress={openWord} />
+              onChange={setHighlights} coverageTarget={coverageTarget} onWordPress={openWord} resultRef={markResultRef} />
           </View>
           <PassageCoverage key={readerGeneration} results={results} target={coverageTarget} onTarget={setCoverageTarget}
             onOutside={() => {
-              setHighlights(current => ({...current, list:"outside", classYear:undefined}));
-              setTimeout(() => onRevealSection(readerRef.current), 0);
+              setHighlights(current => ({...current,list:"outside",outsideTarget:coverageTarget}));
+              requestAnimationFrame(()=>requestAnimationFrame(()=>onRevealSection(markResultRef.current)));
             }} />
           <AppCard title="Readability estimates">
             <ComplexityPanel text={checkedText} results={results} />
@@ -306,7 +305,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: 16,
-    padding: spacing.md,
+    padding: 10,
     gap: spacing.sm,
   },
   readerHeading: {

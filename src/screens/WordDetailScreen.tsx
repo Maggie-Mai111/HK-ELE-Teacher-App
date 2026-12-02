@@ -11,7 +11,8 @@ import type { TextOccurrenceTools } from "../services/textReviewService";
 import { WordOriginsPanel } from "../components/WordOriginsPanel";
 import { type FamilyDetail, type FormRecord, type HkeleRepository } from "../domain/hkele";
 import { normalizeCpbSurface } from "../services/cpbService";
-import { evidenceTokenValues } from "../services/evidenceTokens";
+import { evidenceKind, evidenceTokenValues } from "../services/evidenceTokens";
+import { EvidenceTokens } from "../components/EvidenceTokens";
 import { teacherLevelLabel, vocabularyListLabel } from "../services/externalLevelPresentation";
 import { nextBatchSize, PROGRESSIVE_BATCH_SIZE, visibleForms } from "../services/progressiveResults";
 import { teacherBandLabel } from "../services/teacherLabels";
@@ -38,10 +39,11 @@ interface Props {
 
 function DetailField({ label, value }: { label: string; value: string | number | null | undefined }) {
   if (value == null || value === "" || value === "—") return null;
+  const kind = value === "No HK textbook record" ? null : evidenceKind(label);
   return (
-    <View style={styles.field}>
+    <View testID="word-record" style={styles.field}>
       <Text style={styles.fieldLabel}>{label}</Text>
-      <Text selectable style={styles.fieldValue}>{value}</Text>
+      {kind ? <EvidenceTokens value={value} kind={kind} /> : <Text selectable style={styles.fieldValue}>{value}</Text>}
     </View>
   );
 }
@@ -78,10 +80,10 @@ function RelatedForms({ forms, family, teaching, sourceLabel, onView }: {
                   <Text style={styles.formWord}>{form.form}</Text>
                 </Pressable>
                 {form.first_seen_hk_textbooks ? (
-                  <Text style={styles.formNote}>HK textbooks · <Text style={styles.formRecord}>{form.first_seen_hk_textbooks}</Text></Text>
+                  <View style={styles.formEvidence}><Text style={styles.formNote}>HK textbooks</Text><EvidenceTokens value={form.first_seen_hk_textbooks} kind="textbook" /></View>
                 ) : null}
                 {grade ? (
-                  <Text style={styles.formNote}>US reference · <Text style={styles.formRecord}>{grade}</Text></Text>
+                  <View style={styles.formEvidence}><Text style={styles.formNote}>US reference</Text><EvidenceTokens value={grade} kind="external" /></View>
                 ) : null}
               </View>
               <Pressable
@@ -240,8 +242,8 @@ export function WordDetailScreen({
           </View>
         ) : null}
         {guide && isOriginal ? (
-          <GuideHint title={sourceLabel === "Find words" ? "Keep a word" : "3 of 3 · Choose and keep a word"} finish onFinish={guide.onFinish}
-            body={inList ? "Saved. Open Selected words to add a note, copy your list or download Excel." : "Use Add to selected words to keep this spelling for your lesson."}>
+          <GuideHint title="Choose and keep a word" finish onFinish={guide.onFinish}
+            body={inList ? "Saved. Open Selected words to add a note, copy your list or download Excel." : "Scroll to Related word forms to compare word forms, or tap Add to selected words to keep this one."}>
             {inList && onOpenSelectedWords ? <ActionButton label="Open Selected words" onPress={onOpenSelectedWords} /> : null}
           </GuideHint>
         ) : null}
@@ -300,6 +302,7 @@ const styles = StyleSheet.create({
   formRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm, paddingVertical: 6,
     borderTopColor: colors.border, borderTopWidth: StyleSheet.hairlineWidth },
   formInfo: { flex: 1, minWidth: 0 },
+  formEvidence: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 5, paddingVertical: 2 },
   wordLink: { justifyContent: "center", minHeight: 44, alignSelf: "stretch" },
   formWord: { color: colors.primary, fontSize: 19, lineHeight: 24, fontWeight: "800", textDecorationLine: "underline" },
   formNote: { color: colors.muted, fontSize: 15, lineHeight: 21 },

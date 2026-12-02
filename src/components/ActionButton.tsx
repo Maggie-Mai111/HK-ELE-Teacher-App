@@ -8,6 +8,7 @@ interface Props {
   disabled?: boolean;
   kind?: "primary" | "secondary" | "danger";
   accessibilityLabel?: string;
+  compact?: boolean;
 }
 
 export function ActionButton({
@@ -16,6 +17,7 @@ export function ActionButton({
   disabled = false,
   kind = "primary",
   accessibilityLabel,
+  compact = false,
 }: Props) {
   return (
     <Pressable
@@ -26,6 +28,7 @@ export function ActionButton({
       onPress={onPress}
       style={({ pressed }) => [
         styles.base,
+        compact && styles.compact,
         kind === "primary" && styles.primary,
         kind === "secondary" && styles.secondary,
         kind === "danger" && styles.danger,
@@ -47,6 +50,7 @@ export function ActionButton({
 }
 
 const styles = StyleSheet.create({
+  compact: { paddingHorizontal: 6 },
   base: {
     alignItems: "center",
     borderRadius: 11,

@@ -1,0 +1,542 @@
+{
+  "find-search": {
+    "width": 748,
+    "height": 214,
+    "markers": [
+      {
+        "left": 1.34,
+        "top": 5.61,
+        "width": 71.46,
+        "height": 38.32
+      },
+      {
+        "left": 73.33,
+        "top": 5.61,
+        "width": 21.59,
+        "height": 38.32
+      },
+      {
+        "left": 5.61,
+        "top": 63.55,
+        "width": 64.83,
+        "height": 29.91
+      }
+    ]
+  },
+  "find-results": {
+    "width": 686,
+    "height": 510,
+    "markers": [
+      {
+        "left": 4.956268221574344,
+        "top": 32.94117647058823,
+        "width": 90.0874635568513,
+        "height": 21.96078431372549
+      },
+      {
+        "left": 4.956268221574344,
+        "top": 11.76470588235294,
+        "width": 50.20954810495627,
+        "height": 17.254901960784313,
+        "badge": "above-end"
+      }
+    ]
+  },
+  "card-years": {
+    "width": 748,
+    "height": 260,
+    "markers": [
+      {
+        "left": 5.61,
+        "top": 37.69,
+        "width": 42.11,
+        "height": 56.92
+      },
+      {
+        "left": 48.26,
+        "top": 37.69,
+        "width": 42.11,
+        "height": 41.54
+      }
+    ]
+  },
+  "card-lists": {
+    "width": 748,
+    "height": 258,
+    "markers": [
+      {
+        "left": 5.61,
+        "top": 4.65,
+        "width": 42.11,
+        "height": 50.39
+      },
+      {
+        "left": 48.26,
+        "top": 4.65,
+        "width": 42.11,
+        "height": 89.92
+      }
+    ]
+  },
+  "card-ranks": {
+    "width": 748,
+    "height": 110,
+    "markers": [
+      {
+        "left": 5.61,
+        "top": 10.91,
+        "width": 42.11,
+        "height": 76.36
+      },
+      {
+        "left": 48.26,
+        "top": 10.91,
+        "width": 42.11,
+        "height": 76.36
+      }
+    ]
+  },
+  "card-parts": {
+    "width": 748,
+    "height": 178,
+    "markers": [
+      {
+        "left": 5.61,
+        "top": 6.74,
+        "width": 42.11,
+        "height": 50.56
+      },
+      {
+        "left": 48.26,
+        "top": 6.74,
+        "width": 42.11,
+        "height": 85.39
+      }
+    ]
+  },
+  "word-forms": {
+    "width": 748,
+    "height": 540,
+    "markers": [
+      {
+        "left": 5.61,
+        "top": 57.41,
+        "width": 65.51,
+        "height": 18.52
+      },
+      {
+        "left": 71.66,
+        "top": 68.52,
+        "width": 18.72,
+        "height": 18.52
+      }
+    ]
+  },
+  "find-lists": {
+    "width": 748,
+    "height": 224,
+    "markers": [
+      {
+        "left": 5.61,
+        "top": 5.36,
+        "width": 84.76,
+        "height": 88.39
+      }
+    ]
+  },
+  "find-versions": {
+    "width": 748,
+    "height": 108,
+    "markers": [
+      {
+        "left": 5.61,
+        "top": 11.11,
+        "width": 84.76,
+        "height": 75.93
+      }
+    ]
+  },
+  "find-familiar": {
+    "width": 748,
+    "height": 180,
+    "markers": [
+      {
+        "left": 5.61,
+        "top": 6.67,
+        "width": 84.76,
+        "height": 85.56
+      }
+    ]
+  },
+  "find-sort": {
+    "width": 748,
+    "height": 332,
+    "markers": [
+      {
+        "left": 5.35,
+        "top": 30.72,
+        "width": 65.45,
+        "height": 65.06
+      }
+    ]
+  },
+  "find-ai": {
+    "width": 748,
+    "height": 796,
+    "markers": [
+      {
+        "left": 5.61,
+        "top": 1.51,
+        "width": 84.76,
+        "height": 21.36
+      },
+      {
+        "left": 5.61,
+        "top": 54.52,
+        "width": 83.84,
+        "height": 26.13
+      },
+      {
+        "left": 5.61,
+        "top": 85.68,
+        "width": 35.58,
+        "height": 12.56
+      }
+    ]
+  },
+  "find-ai-review": {
+    "width": 748,
+    "height": 676,
+    "markers": [
+      {
+        "left": 9.89,
+        "top": 1.78,
+        "width": 76.2,
+        "height": 26.92
+      },
+      {
+        "left": 9.89,
+        "top": 83.14,
+        "width": 76.2,
+        "height": 14.79
+      }
+    ]
+  },
+  "check-input": {
+    "width": 748,
+    "height": 520,
+    "markers": [
+      {
+        "left": 1.34,
+        "top": 2.69,
+        "width": 97.33,
+        "height": 71.54
+      },
+      {
+        "left": 1.34,
+        "top": 78.08,
+        "width": 28.68,
+        "height": 19.23
+      }
+    ]
+  },
+  "check-photo": {
+    "width": 748,
+    "height": 248,
+    "markers": [
+      {
+        "left": 4.01,
+        "top": 54.03,
+        "width": 91.98,
+        "height": 40.32
+      }
+    ]
+  },
+  "check-recognize": {
+    "width": 748,
+    "height": 504,
+    "markers": [
+      {
+        "left": 4.01,
+        "top": 77.38,
+        "width": 91.98,
+        "height": 19.84
+      }
+    ]
+  },
+  "check-review": {
+    "width": 748,
+    "height": 912,
+    "markers": [
+      {
+        "left": 4.01,
+        "top": 18.2,
+        "width": 91.98,
+        "height": 53.95
+      },
+      {
+        "left": 4.01,
+        "top": 87.5,
+        "width": 32.51,
+        "height": 10.96
+      }
+    ]
+  },
+  "coverage": {
+    "width": 748,
+    "height": 374,
+    "markers": [
+      {
+        "left": 15.2,
+        "top": 28.07,
+        "width": 69.59,
+        "height": 14.44
+      },
+      {
+        "left": 5.61,
+        "top": 50.8,
+        "width": 88.77,
+        "height": 16.58
+      },
+      {
+        "left": 5.61,
+        "top": 69.52,
+        "width": 88.77,
+        "height": 26.74
+      }
+    ]
+  },
+  "check-highlights": {
+    "width": 688,
+    "height": 388,
+    "markers": [
+      {
+        "left": 4.651162790697675,
+        "top": 53.608247422680414,
+        "width": 16.6015625,
+        "height": 10.309278350515463,
+        "badge": "above-end"
+      },
+      {
+        "left": 36.04651162790697,
+        "top": 53.608247422680414,
+        "width": 13.912609011627907,
+        "height": 10.309278350515463,
+        "badge": "above-end"
+      },
+      {
+        "left": 67.44186046511628,
+        "top": 53.608247422680414,
+        "width": 5.618640988372093,
+        "height": 10.309278350515463,
+        "badge": "above-end"
+      }
+    ]
+  },
+  "check-lists": {
+    "width": 748,
+    "height": 434,
+    "markers": [
+      {
+        "left": 12.032085561497325,
+        "top": 20.737327188940093,
+        "width": 71.92513368983957,
+        "height": 23.04147465437788
+      },
+      {
+        "left": 12.032085561497325,
+        "top": 68.66359447004609,
+        "width": 71.92513368983957,
+        "height": 23.04147465437788
+      }
+    ]
+  },
+  "check-year": {
+    "width": 780,
+    "height": 1226,
+    "markers": [
+      {
+        "left": 3.076923076923077,
+        "top": 18.92332789559543,
+        "width": 93.84615384615384,
+        "height": 7.177814029363784,
+        "badge": "above-end"
+      },
+      {
+        "left": 2.307692307692308,
+        "top": 36.7047308319739,
+        "width": 95.38461538461537,
+        "height": 49.75530179445351,
+        "badge": "above-end"
+      },
+      {
+        "left": 3.076923076923077,
+        "top": 88.90701468189233,
+        "width": 93.84615384615384,
+        "height": 7.177814029363784
+      }
+    ]
+  },
+  "check-context": {
+    "width": 748,
+    "height": 534,
+    "markers": [
+      {
+        "left": 8.29,
+        "top": 2.25,
+        "width": 79.41,
+        "height": 35.21
+      },
+      {
+        "left": 5.61,
+        "top": 78.65,
+        "width": 84.76,
+        "height": 18.73
+      },
+      {
+        "left": 25.96,
+        "top": 62.73,
+        "width": 44.07,
+        "height": 10.11
+      }
+    ]
+  },
+  "readability": {
+    "width": 748,
+    "height": 504,
+    "markers": [
+      {
+        "left": 8.29,
+        "top": 20.24,
+        "width": 79.41,
+        "height": 14.29
+      },
+      {
+        "left": 5.61,
+        "top": 49.21,
+        "width": 84.76,
+        "height": 48.02
+      }
+    ]
+  },
+  "check-mark-result": {
+    "width": 688,
+    "height": 356,
+    "markers": [
+      {
+        "left": 0.2906976744186047,
+        "top": 9.550561797752808,
+        "width": 99.41860465116278,
+        "height": 33.70786516853933,
+        "badge": "above-end"
+      },
+      {
+        "left": 0.2906976744186047,
+        "top": 45.50561797752809,
+        "width": 99.41860465116278,
+        "height": 53.932584269662925,
+        "badge": "above-end"
+      }
+    ]
+  },
+  "check-appearance": {
+    "width": 748,
+    "height": 468,
+    "markers": [
+      {
+        "left": 9.090909090909092,
+        "top": 31.196581196581196,
+        "width": 77.80748663101605,
+        "height": 21.367521367521366
+      },
+      {
+        "left": 9.090909090909092,
+        "top": 53.41880341880342,
+        "width": 77.80748663101605,
+        "height": 21.367521367521366
+      },
+      {
+        "left": 9.090909090909092,
+        "top": 75.64102564102564,
+        "width": 66.65691844919786,
+        "height": 21.367521367521366
+      }
+    ]
+  },
+  "check-year-result": {
+    "width": 688,
+    "height": 438,
+    "markers": [
+      {
+        "left": 42.364643895348834,
+        "top": 73.05936073059361,
+        "width": 19.508539244186046,
+        "height": 12.785388127853881,
+        "badge": "above-end"
+      }
+    ]
+  },
+  "check-us-year": {
+    "width": 780,
+    "height": 1226,
+    "markers": [
+      {
+        "left": 3.076923076923077,
+        "top": 27.07993474714519,
+        "width": 93.84615384615384,
+        "height": 7.177814029363784,
+        "badge": "above-end"
+      },
+      {
+        "left": 2.307692307692308,
+        "top": 36.7047308319739,
+        "width": 95.38461538461537,
+        "height": 49.75530179445351,
+        "badge": "above-end"
+      },
+      {
+        "left": 3.076923076923077,
+        "top": 88.90701468189233,
+        "width": 93.84615384615384,
+        "height": 7.177814029363784
+      }
+    ]
+  },
+  "check-us-result": {
+    "width": 688,
+    "height": 438,
+    "markers": [
+      {
+        "left": 14.012536337209301,
+        "top": 73.05936073059361,
+        "width": 20.37609011627907,
+        "height": 12.785388127853881,
+        "badge": "above-end"
+      }
+    ]
+  },
+  "find-family": {
+    "width": 686,
+    "height": 644,
+    "markers": [
+      {
+        "left": 4.956268221574344,
+        "top": 49.378881987577635,
+        "width": 90.0874635568513,
+        "height": 27.018633540372672
+      },
+      {
+        "left": 4.956268221574344,
+        "top": 79.5031055900621,
+        "width": 90.0874635568513,
+        "height": 18.633540372670808
+      },
+      {
+        "left": 0.5830903790087464,
+        "top": 9.937888198757763,
+        "width": 98.83381924198251,
+        "height": 13.664596273291925
+      }
+    ]
+  }
+}

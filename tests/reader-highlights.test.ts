@@ -91,3 +91,31 @@ test("class-year marking uses the exact spelling and includes each use at the se
   assert.equal(JSON.stringify(results),before);
   assert.deepEqual(passageCoverage(results,"90"),counts);
 }));
+
+test("HK exact-year and US grade checks use each real word form and preserve passage coverage",()=>withFiles(async base=>{
+ const text="We build a building. The buildings stressed students. Students left.";
+ const results=(await base.resolveOccurrences(text,scan(text).occurrences)).map(resolveTextPrimary);
+ const original=JSON.stringify(results),coverage=passageCoverage(results,"95");
+ const form=(word:string)=>results.find(item=>item.surface.toLowerCase()===word)!;
+ assert.equal(form("building").owners[0]?.matched_form_evidence?.first_seen_hk_textbooks,"P2");
+ assert.equal(form("buildings").owners[0]?.matched_form_evidence?.first_seen_hk_textbooks,"P4");
+ const hk={...policy.defaults,classYear:"P4",yearMatch:"only"} as const;
+ assert.equal(readerMarks(form("building"),hk,"95").list,false);
+ assert.equal(readerMarks(form("buildings"),hk,"95").list,true);
+ assert.equal(readerMarks(form("stressed"),hk,"95").list,false);
+ assert.equal(readerMarks(form("stressed"),{...hk,yearMatch:"later"},"95").list,true);
+ const us={...policy.defaults,usGrade:"3"};
+ assert.equal(readerMarks(form("build"),us,"95").list,true);
+ assert.equal(readerMarks(form("building"),us,"95").list,false);
+ assert.equal(readerMarks(form("students"),us,"95").list,true);
+ assert.equal(results.filter(item=>item.surface.toLowerCase()==="students"&&readerMarks(item,us,"95").list).length,2);
+ assert.equal(JSON.stringify(results),original);assert.deepEqual(passageCoverage(results,"95"),coverage);
+}));
+
+test("US grade matching respects source ranges and rejects missing or malformed records",()=>{
+ for(const record of ["Grade 3","Grades 2–3","Grades 3–4"])assert.equal(policy.includesUsGrade(record,"3"),true,record);
+ for(const record of [null,"", "—","P3","Grade 30","Grades 4–2","Grades 4–5"])assert.equal(policy.includesUsGrade(record,"3"),false,String(record));
+ assert.equal(policy.includesUsGrade("Kindergarten–Grade 1","0"),true);
+ assert.equal(policy.includesUsGrade("Kindergarten–Grade 1","1"),true);
+ assert.equal(policy.includesUsGrade("Kindergarten–Grade 1","2"),false);
+});

@@ -1,0 +1,591 @@
+{
+  "browse": [
+    {
+      "id": "find-search",
+      "title": "Look up a word",
+      "panels": [
+        {
+          "id": "find-search",
+          "title": "Start with a word",
+          "callouts": [
+            [
+              "Enter your word",
+              "Type the word you want to look up, for example **stressed**."
+            ],
+            [
+              "Search for the word",
+              "Tap **Search** to find your word and other word forms in the same family, such as **stress** and **stressful**."
+            ],
+            [
+              "Describe what you need",
+              "Choose **Find words with AI** to describe the kinds of words you want in your own words. See the example below."
+            ]
+          ],
+          "note": ""
+        }
+      ],
+      "optionalTitle": "See how AI search works",
+      "optional": [
+        {
+          "id": "find-ai",
+          "title": "Search by root, year or rank",
+          "callouts": [
+            [
+              "Describe your request",
+              "For example: “Find words with the root act.” You can also describe a textbook year or frequency rank. Topic searches are an additional option."
+            ],
+            [
+              "Try a condition",
+              "Tap **Root: act**, **In textbooks by P2** or **Top 1,000 in HK** to fill an example you can change."
+            ],
+            [
+              "Review the request",
+              "Go online, complete verification if asked, then tap **Review search**."
+            ]
+          ],
+          "note": ""
+        },
+        {
+          "id": "find-ai-review",
+          "title": "Check the conditions before searching",
+          "callouts": [
+            [
+              "Read the conditions",
+              "Check that **Review your search** matches what you meant. Use **Edit request** if it does not."
+            ],
+            [
+              "See the words",
+              "Tap **Show matching words**. The results use the database records for those conditions."
+            ]
+          ],
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "find-results",
+      "title": "Read search results",
+      "panels": [
+        {
+          "id": "find-family",
+          "title": "Read the family information",
+          "callouts": [
+            [
+              "Word family and lists",
+              "A **Word family** groups related word forms, such as **stress** and **stressed**. A **95%** badge means this family is on the **95% list**. The **Choose a word list** step explains the three lists."
+            ],
+            [
+              "Read the family ranks",
+              "**Overall family rank** uses British, American and Hong Kong sources; **HK family rank** uses Hong Kong sources. Both describe the whole family. Lower ranks mean more frequent families."
+            ],
+            [
+              "Return to browsing",
+              "Tap **Browse options** for settings, or **Back to word list** to return to browsing."
+            ]
+          ],
+          "note": ""
+        },
+        {
+          "id": "find-results",
+          "title": "See your word and related word forms",
+          "callouts": [
+            [
+              "Open your word",
+              "**Your search** marks the word you entered. Tap **stressed** for its information, or **Add** to save it."
+            ],
+            [
+              "See more word forms",
+              "The preview shows your searched word and **familiar forms**—word forms estimated to be relatively well known in general English. Here you can see **stressed**, **stress** and **stressful**. Tap **Show 37 more forms** for all members."
+            ]
+          ],
+          "note": ""
+        }
+      ],
+      "note": "**Sort words** changes the order of related word forms. The exact word you searched for stays first."
+    },
+    {
+      "id": "word-card",
+      "title": "Read a word card",
+      "panels": [
+        {
+          "id": "card-years",
+          "title": "Read the two year references",
+          "callouts": [
+            [
+              "HK textbook record",
+              "**First seen in HK textbooks** is the earliest record of this word form in the sampled HK textbooks. Here it is **P5**. **P** means Primary; **S** means Secondary."
+            ],
+            [
+              "US grade reference",
+              "**Grade 6** is the expected learning grade in US schools, based on first-language English vocabulary research."
+            ]
+          ],
+          "note": ""
+        },
+        {
+          "id": "card-ranks",
+          "title": "Read the family ranks",
+          "callouts": [
+            [
+              "HK rank and band",
+              "**933 · HK Top 1,000** means the **stress** family ranks 933rd in Hong Kong sources."
+            ],
+            [
+              "Overall rank",
+              "**957** is the same family’s rank across British, American and Hong Kong sources."
+            ]
+          ],
+          "note": ""
+        },
+        {
+          "id": "card-lists",
+          "title": "Understand the list labels",
+          "callouts": [
+            [
+              "Academic Word List (AWL)",
+              "**Academic Word List (AWL)**: 570 word families frequent across academic texts, excluding West’s 2,000-word General Service List. **Listed** means membership."
+            ],
+            [
+              "Middle School Vocabulary List (MSVL)",
+              "**Middle School Vocabulary List (MSVL)**: five subject-specific vocabulary lists based on US Grades 6–8 textbooks. Here the labels identify **Health** and **Social Studies and History**."
+            ]
+          ],
+          "note": ""
+        },
+        {
+          "id": "card-parts",
+          "title": "Read the word parts",
+          "callouts": [
+            [
+              "Read the roots",
+              "**Greek/Latin root** shows the recorded roots for this word form."
+            ],
+            [
+              "Read the root meanings",
+              "**Root meaning** explains the roots, not the meaning of the whole word."
+            ]
+          ],
+          "note": "When recorded, **Prefix** shows a part before the base and **Suffix** a part after it. Only recorded fields are shown."
+        }
+      ]
+    },
+    {
+      "id": "word-forms",
+      "title": "Explore related word forms",
+      "panels": [
+        {
+          "id": "word-forms",
+          "title": "Compare words in the same family",
+          "callouts": [
+            [
+              "Open a related word",
+              "Scroll to **Related word forms**. Tap **stressful** to see its own information. Stressed is first recorded at **P5**, but stressful at **P6**."
+            ],
+            [
+              "Keep this word form",
+              "Tap **Add** beside the word you want. This saves that word form, not every member of the family."
+            ]
+          ],
+          "note": "Tap **Show more forms** to see further members. Use the back button to return."
+        }
+      ],
+      "note": "When available, **Word origins** shows earlier forms. Use **Rate this word** for teaching feedback or **Report a problem** for an issue."
+    },
+    {
+      "id": "find-lists",
+      "title": "Choose a word list",
+      "panels": [
+        {
+          "id": "find-lists",
+          "title": "Choose the vocabulary list",
+          "callouts": [
+            [
+              "Open the list choices",
+              "In **Find words**, open **Word options** and choose **All entries** or one of the three lists. From search results, **Browse options** takes you to **Word options**."
+            ]
+          ],
+          "note": ""
+        }
+      ],
+      "explanation": [
+        [
+          "90% list",
+          "A compact teaching list of common words for lessons and review."
+        ],
+        [
+          "95% list",
+          "A reference for guided reading. Knowing about **95 in 100 words** can support a basic understanding with guidance."
+        ],
+        [
+          "98% list",
+          "A reference for independent reading. Knowing about **98 in 100 words** gives students a better chance of understanding a passage well enough to read on their own."
+        ]
+      ],
+      "note": "These percentages are targets used to build the lists, not measures of your students’ understanding. **Check a text** checks the words in your own passage."
+    },
+    {
+      "id": "find-versions",
+      "title": "Choose which forms to browse",
+      "panels": [
+        {
+          "id": "find-versions",
+          "title": "All forms or Familiar forms",
+          "callouts": [
+            [
+              "Switch versions",
+              "**All forms** includes all word forms in the selected list. To browse the **Familiar forms** version, open **Word options** and tap **Use familiar forms**."
+            ]
+          ],
+          "note": ""
+        },
+        {
+          "id": "find-familiar",
+          "title": "Check your current version",
+          "callouts": [
+            [
+              "Return to All forms",
+              "**Browsing familiar forms** confirms the version. The two versions can include different word families. Tap **Use all forms** to switch back."
+            ]
+          ],
+          "note": ""
+        },
+        {
+          "id": "find-sort",
+          "title": "Change the browsing order",
+          "callouts": [
+            [
+              "Choose an order",
+              "Open **Sort**. Choose **Overall family rank**, **HK family rank** or **A–Z**. This changes the order, not which list you selected."
+            ]
+          ],
+          "note": ""
+        }
+      ],
+      "note": "Open **Excel downloads** in **Word options** to choose a file for your list and its All forms or Familiar forms version."
+    }
+  ],
+  "check": [
+    {
+      "id": "check-input",
+      "title": "Enter your text",
+      "panels": [
+        {
+          "id": "check-input",
+          "title": "Paste or type a passage",
+          "callouts": [
+            [
+              "Enter the passage",
+              "Paste or type up to **500 English words** in **Text to check**."
+            ],
+            [
+              "Check the passage",
+              "Tap **Check text** to see the results."
+            ]
+          ],
+          "note": ""
+        }
+      ],
+      "optionalTitle": "See how to scan a photo",
+      "optional": [
+        {
+          "id": "check-photo",
+          "title": "Read text from a photo",
+          "callouts": [
+            [
+              "Choose the image",
+              "Under **Scan text from a photo**, tap **Take photo** or **Choose image**. Use a clear photo of printed English."
+            ]
+          ],
+          "note": ""
+        },
+        {
+          "id": "check-recognize",
+          "title": "Read the photo",
+          "callouts": [
+            [
+              "Start recognition",
+              "Check that the preview shows the right photo, then tap **Recognize text**."
+            ]
+          ],
+          "note": ""
+        },
+        {
+          "id": "check-review",
+          "title": "Check the extracted text",
+          "callouts": [
+            [
+              "Correct any mistakes",
+              "Under **Review recognized text**, compare the text with your photo and correct any errors."
+            ],
+            [
+              "Use the reviewed text",
+              "Tap **Use this text**. If asked to replace an existing passage, choose **Confirm replacement**, or **Add to existing text** to keep both. Then tap **Check text**."
+            ]
+          ],
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "check-highlights",
+      "title": "Choose and read highlights",
+      "panels": [
+        {
+          "id": "check-highlights",
+          "title": "Try the 95% list",
+          "callouts": [
+            [
+              "Keep the frequency colours",
+              "Keep **HK family ranks** on **All bands** for this example. Tap this control whenever you want a different frequency group."
+            ],
+            [
+              "Choose a word list",
+              "Tap **Word list**, then **95% list**. The menu closes and the passage updates immediately."
+            ],
+            [
+              "Add year boxes next",
+              "**Year reference** is **Off** for now. The next step shows how to add year boxes."
+            ]
+          ],
+          "note": "The controls show your applied choices. Changing one keeps the other two."
+        },
+        {
+          "id": "check-mark-result",
+          "title": "See what changed in the passage",
+          "callouts": [
+            [
+              "Read the dotted underlines",
+              "Words on the **95% list** have dotted underlines. **Invigilator** and **envelope** are outside this list, so they have no underline."
+            ],
+            [
+              "Read the colours",
+              "Match each background colour to the **HK family ranks** key below. Lower ranks mean more frequent word families."
+            ]
+          ],
+          "note": "**Plain text** removes all marks. **Restore defaults** restores all rank colours and CPB100 underlines, with no year boxes."
+        }
+      ],
+      "note": "**Word list** offers **90% list**, **95% list**, **98% list**, **Academic Word List (AWL)**, **Middle School Vocabulary List (MSVL)** and **100 Children’s Picture Book sight words (CPB100)**, the default list of common words from children’s picture books. Choosing another list replaces only the underlines. Choose **No HK rank colour** or **No word-list marks** in its menu to remove that kind of mark."
+    },
+    {
+      "id": "check-year",
+      "title": "Highlight by year",
+      "panels": [
+        {
+          "id": "check-year",
+          "title": "Choose an HK textbook year",
+          "callouts": [
+            [
+              "Choose the reference",
+              "Tap **Year reference**, then **First seen in HK textbooks**. This uses the earliest record of each word form in the sampled textbooks."
+            ],
+            [
+              "Choose the year and range",
+              "Choose **P5**. **P5 only** matches P5 records; **P5 or later** includes later years."
+            ],
+            [
+              "Show the result",
+              "Tap **Show in text** to apply. **Cancel** closes the panel without changing the passage."
+            ]
+          ],
+          "note": ""
+        },
+        {
+          "id": "check-year-result",
+          "title": "P5 only: stressed is boxed",
+          "callouts": [
+            [
+              "Read the box",
+              "**Stressed** is boxed because its earliest HK textbook record is P5. The colours and 95% list underlines stay on."
+            ]
+          ],
+          "note": ""
+        },
+        {
+          "id": "check-us-year",
+          "title": "Or use a US grade reference",
+          "callouts": [
+            [
+              "Change the reference",
+              "Open **Year reference** and choose **US grade reference**, a separate reference for the expected learning grade in US schools."
+            ],
+            [
+              "Choose a grade",
+              "Choose **Grade 3**. This also matches ranges containing Grade 3, such as **Grades 2–3**."
+            ],
+            [
+              "Show the result",
+              "Tap **Show in text**. This replaces only the HK year boxes."
+            ]
+          ],
+          "note": ""
+        },
+        {
+          "id": "check-us-result",
+          "title": "Grade 3: students is boxed",
+          "callouts": [
+            [
+              "Read the box",
+              "**Students** is boxed because its US grade reference includes Grade 3. Tap any word to open its word card."
+            ]
+          ],
+          "note": ""
+        }
+      ],
+      "note": "Words without the selected year or grade record stay unboxed. These records do not show what pupils know. To remove boxes, choose **No year marks**, then **Show in text**. Use **Edit text** to change the passage and **Check text** again."
+    },
+    {
+      "id": "word-card",
+      "title": "Open a word in context",
+      "panels": [
+        {
+          "id": "check-context",
+          "title": "Use the word in this passage",
+          "callouts": [
+            [
+              "Read the sentence",
+              "**In your text** shows the word in its original sentence."
+            ],
+            [
+              "Find every occurrence",
+              "Tap **View all occurrences** to see each place the word appears in this passage."
+            ],
+            [
+              "Keep the word",
+              "**Add to selected words** saves the current word form. In **Selected words**, you can add a note, copy or download saved words."
+            ]
+          ],
+          "note": "Use **← Back to text** at the top to return to the passage."
+        },
+        {
+          "id": "word-forms",
+          "title": "Compare words in the same family",
+          "callouts": [
+            [
+              "Open a related word",
+              "Scroll to **Related word forms**. Tap **stressful** to see its own information. Stressed is first recorded at **P5**, but stressful at **P6**."
+            ],
+            [
+              "Keep this word form",
+              "Tap **Add** beside the word you want. This saves that word form, not every member of the family."
+            ]
+          ],
+          "note": "Tap **Show more forms** to see further members. Use the back button to return."
+        }
+      ],
+      "optionalTitle": "Review the word-card fields",
+      "optional": [
+        {
+          "id": "card-years",
+          "title": "Read the two year references",
+          "callouts": [
+            [
+              "HK textbook record",
+              "**First seen in HK textbooks** is the earliest record of this word form in the sampled HK textbooks. Here it is **P5**. **P** means Primary; **S** means Secondary."
+            ],
+            [
+              "US grade reference",
+              "**Grade 6** is the expected learning grade in US schools, based on first-language English vocabulary research."
+            ]
+          ],
+          "note": ""
+        },
+        {
+          "id": "card-ranks",
+          "title": "Read the family ranks",
+          "callouts": [
+            [
+              "HK rank and band",
+              "**933 · HK Top 1,000** means the **stress** family ranks 933rd in Hong Kong sources."
+            ],
+            [
+              "Overall rank",
+              "**957** is the same family’s rank across British, American and Hong Kong sources."
+            ]
+          ],
+          "note": ""
+        },
+        {
+          "id": "card-lists",
+          "title": "Understand the list labels",
+          "callouts": [
+            [
+              "Academic Word List (AWL)",
+              "**Academic Word List (AWL)**: 570 word families frequent across academic texts, excluding West’s 2,000-word General Service List. **Listed** means membership."
+            ],
+            [
+              "Middle School Vocabulary List (MSVL)",
+              "**Middle School Vocabulary List (MSVL)**: five subject-specific vocabulary lists based on US Grades 6–8 textbooks. Here the labels identify **Health** and **Social Studies and History**."
+            ]
+          ],
+          "note": ""
+        },
+        {
+          "id": "card-parts",
+          "title": "Read the word parts",
+          "callouts": [
+            [
+              "Read the roots",
+              "**Greek/Latin root** shows the recorded roots for this word form."
+            ],
+            [
+              "Read the root meanings",
+              "**Root meaning** explains the roots, not the meaning of the whole word."
+            ]
+          ],
+          "note": "When recorded, **Prefix** shows a part before the base and **Suffix** a part after it. Only recorded fields are shown."
+        }
+      ],
+      "note": "When available, **Word origins** shows earlier forms. Use **Rate this word** for teaching feedback or **Report a problem** for an issue."
+    },
+    {
+      "id": "coverage",
+      "title": "Compare with a word list",
+      "panels": [
+        {
+          "id": "coverage",
+          "title": "Read the match for this passage",
+          "callouts": [
+            [
+              "Choose a list",
+              "Under **Compare with a word list**, choose **90%**, **95%** or **98%**. The starting choice is **95%**."
+            ],
+            [
+              "Read the two percentages",
+              "**95%** is the list’s coverage target in the Hong Kong collections used to build it. **11 of 13 words · 84.6%** is the match in this passage. Repeated words count each time. This is **not how much your students understand**."
+            ],
+            [
+              "Review words outside the list",
+              "Tap **Highlight 2 words outside the list** to underline **invigilator** and **envelope**; other colours and boxes stay on. Check whether pupils know these words and need them to understand the passage. Explain them if needed."
+            ]
+          ],
+          "note": ""
+        }
+      ],
+      "note": "For the full explanation of the three lists, use **Find words → Choose a word list**.",
+      "listLink": true
+    },
+    {
+      "id": "readability",
+      "title": "Read the readability estimate",
+      "panels": [
+        {
+          "id": "readability",
+          "title": "A separate reference for reading difficulty",
+          "callouts": [
+            [
+              "Read the score",
+              "This screenshot uses a **different, longer example**. **Flesch Reading Ease** estimates reading ease from sentence length and estimated syllables. Higher scores generally indicate easier reading."
+            ],
+            [
+              "Use it alongside the passage",
+              "It is not a percentage of understood words or a recommended class year. Also check the key vocabulary, topic and reading task for your pupils."
+            ]
+          ],
+          "note": ""
+        }
+      ],
+      "note": "An estimate needs at least **30 English words**. The earlier 13-word example is too short; a missing score is expected. Short passages give less stable estimates."
+    }
+  ]
+}

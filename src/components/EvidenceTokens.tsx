@@ -9,7 +9,7 @@ export function EvidenceTokens({ value, kind }: { value: unknown; kind: Evidence
   const values = evidenceTokenValues(value, kind);
   if (!values.length) return <Text style={styles.missing}>—</Text>;
   return (
-    <View style={styles.tags}>
+    <View testID={`evidence-${kind}`} style={styles.tags}>
       {values.map((text, index) => {
         const tone =
           kind === "subject"
@@ -29,16 +29,20 @@ const styles = StyleSheet.create({
   token: {
     maxWidth: "100%",
     flexShrink: 1,
-    fontSize: 18,
-    lineHeight: 26,
-    fontWeight: "500",
-    paddingVertical: 4,
-    paddingHorizontal: 7,
+    fontSize: 14,
+    lineHeight: 20,
+    fontWeight: "600",
+    paddingVertical: 2,
+    paddingHorizontal: 6,
     borderWidth: 1,
     borderRadius: 6,
     overflow: "hidden",
   },
-  missing: { fontSize: 18, color: "#466353" },
+  missing: { fontSize: 14, color: "#466353" },
+  textbook: { backgroundColor: "#D8F1F0", color: "#006D77", borderColor: "#BADFDC" },
+  external: { backgroundColor: "#EEE5FA", color: "#58457C", borderColor: "#D3C9EB" },
+  academic: { backgroundColor: "#FFF3D9", color: "#725417", borderColor: "#E9D5A2" },
+  affix: { backgroundColor: "#EEF2EF", color: "#365647", borderColor: "#CBDAD2" },
   english: { backgroundColor: "#E9F1FF", color: "#274B80", borderColor: "#C8DAF1" },
   health: { backgroundColor: "#FAEAF0", color: "#813B59", borderColor: "#EAC7D5" },
   math: { backgroundColor: "#FFF3D9", color: "#725417", borderColor: "#E9D5A2" },

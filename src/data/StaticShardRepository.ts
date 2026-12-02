@@ -314,12 +314,13 @@ export class StaticShardRepository implements HkeleRepository {
         "CONTEXT_REQUIRED_DO_VERB_OR_DOE_PLURAL",
       );
     }
-    const pronoun=manifest.pronoun_surfaces?.[submittedQuery.normalize("NFKC").trim()];
+    const pronounKey=submittedQuery.normalize("NFKC").trim();
+    const pronoun=Object.hasOwn(manifest.pronoun_surfaces ?? {},pronounKey) ? manifest.pronoun_surfaces?.[pronounKey] : undefined;
     if(pronoun){
       const owner=this.expandOwners(manifest,[[pronoun.family,["REGISTERED_PRONOUN_USE"],[submittedQuery],pronoun.form]])[0]!;
       return {status:"RESOLVED",...empty,bestPriority:0,bestOwnerCount:1,owners:[owner]};
     }
-    const special = manifest.special_surfaces[normalizedQuery];
+    const special = Object.hasOwn(manifest.special_surfaces,normalizedQuery) ? manifest.special_surfaces[normalizedQuery] : undefined;
     if (special) {
       const owner = inflateRecord<FamilyRecord>(
         manifest.family_fields,
@@ -333,7 +334,7 @@ export class StaticShardRepository implements HkeleRepository {
     const bucket = await this.load<Record<string, SearchRow>>(
       `search/${this.searchBucket(normalizedQuery)}.json.gz`,
     );
-    const record = bucket[normalizedQuery];
+    const record = Object.hasOwn(bucket,normalizedQuery) ? bucket[normalizedQuery] : undefined;
     if (!record) {
       const exception = manifest.identity_exceptions[normalizedQuery];
       return {

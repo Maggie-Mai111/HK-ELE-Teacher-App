@@ -88,11 +88,12 @@ test("the worked guide example agrees with the current word records and passage 
 
     const resolved = (await repo.resolveOccurrences(passage, scanTeacherText(passage).occurrences))
       .map(resolveTextPrimary);
-    assert.equal(coverage.list, "95");
-    const summary = passageCoverage(resolved, "95");
-    assert.deepEqual([summary.included, summary.total], [coverage.matched, coverage.total]);
-    assert.deepEqual(resolved.filter(item => !occurrenceInCoverage(item, "95")).map(item => item.surface),
-      [coverage.outside]);
+    for (const target of ["90", "95", "98"] as const) {
+      const summary = passageCoverage(resolved, target);
+      assert.deepEqual([summary.included, summary.total], [coverage[target].matched, coverage.total]);
+      assert.deepEqual(resolved.filter(item => !occurrenceInCoverage(item, target)).map(item => item.surface),
+        coverage[target].outside);
+    }
   } finally {
     globalThis.fetch = original;
   }

@@ -9,8 +9,8 @@ export function WordViewSelector({ children, onToggle }: PropsWithChildren<{ onT
   const familiar = useSyncExternalStore(subscribeWordView, getWordView, getWordView) === "familiar";
   return (
     <ProgressiveDisclosure title="Word options" {...(familiar ? { summary: "Browsing familiar forms" } : {})}>
-      <ActionButton kind="secondary" label={familiar ? "Back to full database" : "Browse familiar forms"} onPress={onToggle} />
-      <Text style={{ fontSize: 18, lineHeight: 26 }}>{content.vocabularySetHint}</Text>
+      <ActionButton kind="secondary" label={familiar ? "Use all forms" : "Use familiar forms"} onPress={onToggle} />
+      <Text style={{ fontSize: 16, lineHeight: 23 }}>{content.vocabularySetHint}</Text>
       {children}
     </ProgressiveDisclosure>
   );

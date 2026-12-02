@@ -154,13 +154,14 @@ test("193 forms and 500 occurrences are exposed progressively rather than render
   assert.match(check, /<TextHighlightTools/);
 });
 
-test("photo OCR stays collapsed and passage metrics are visible", () => {
+test("photo entry and passage metrics are visible", () => {
   const check = source("src/screens/CheckTextScreen.tsx");
-  assert.match(check, /title="Scan text from a photo"[\s\S]*<OcrInputPanel/);
+  assert.match(check, /<OcrInputPanel/);
+  assert.doesNotMatch(check, /<ProgressiveDisclosure title="Scan text from a photo"/);
   assert.ok(check.indexOf('title="Readability estimates"') > check.indexOf("<PassageCoverage"));
   assert.doesNotMatch(check, /<KnowledgeTestPanel|<LessonWordPicker/);
   assert.match(check, /<AppCard title="Readability estimates">/);
-  assert.match(source("src/components/PassageCoverage.tsx"), /<AppCard title="Core list coverage">/);
+  assert.match(source("src/components/PassageCoverage.tsx"), /<AppCard title="Compare with a word list">/);
   assert.match(source("src/components/ComplexityPanel.tsx"), /\{score\}<\/Text> · Flesch Reading Ease/);
   assert.doesNotMatch(source("src/components/ComplexityPanel.tsx"), /<ProgressiveDisclosure/);
   const browse = source("src/screens/BrowseScreen.tsx");

@@ -219,7 +219,7 @@ export function AiFilterAssistant({
           <Text style={styles.description}>
             {scope === "full"
               ? "Search all entries in this vocabulary set."
-              : `Search the ${scope === "core98" ? "98% core list" : scope === "core95" ? "95% core list" : "90% core list"} in this vocabulary set.`}
+              : `Search the ${scope === "core98" ? "98% list" : scope === "core95" ? "95% list" : "90% list"} in this vocabulary set.`}
           </Text>
           <TextInput
             accessibilityLabel="Describe the words to find"
@@ -231,7 +231,7 @@ export function AiFilterAssistant({
               setInterpretation(null);
               setError("");
             }}
-            placeholder="Example: Find words related to music."
+            placeholder="Example: Find words with the root act."
             ref={inputRef}
             style={styles.input}
             value={query}
@@ -239,7 +239,6 @@ export function AiFilterAssistant({
           <Text style={styles.description}>Your request goes to the AI service. Leave out classroom text and student names.</Text>
           <Text style={styles.quickTitle}>Try an example</Text>
           <View style={styles.actions}>
-            <ActionButton kind="secondary" disabled={busy} label="Music words" onPress={() => { setQuery("Find words related to music."); setInterpretation(null); setError(""); }} />
             {VERIFIED_AI_QUICK_EXAMPLES.map((example) => (
               <ActionButton
                 disabled={busy}

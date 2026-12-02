@@ -1,175 +1,55 @@
 {
-  "steps": [
-    {
-      "title": "Look up a word",
-      "body": "Search for a word. Tap a spelling to open its word card, or tap Add to keep it.",
-      "mode": "lookup",
-      "action": "Try a word lookup"
-    },
-    {
-      "title": "Check a lesson text",
-      "body": "Paste a passage and tap Check text. Tap a word in the passage to see its record in context.",
-      "mode": "text",
-      "action": "Try checking a text"
-    },
-    {
-      "title": "Keep words for a lesson",
-      "body": "Open Selected words to add a note, copy your list with or without notes, or download Excel."
-    }
-  ],
-  "example": {
-    "sentence": "Some students felt stressed before the test.",
-    "body": "Paste this in Check a text, then tap stressed in the results."
-  },
-  "columns": [
-    [
-      "Word / word form",
-      "One spelling, such as stressed. Textbook and grade information applies to that spelling."
-    ],
-    [
-      "Word family",
-      "Related forms, such as stress, stressed and stressful. Their meanings can differ."
-    ],
-    [
-      "Browse familiar forms",
-      "Find words searches the full database. In Word options, Browse familiar forms opens a smaller set for browsing. Your class may know different words."
-    ],
-    [
-      "90% / 95% / 98% core lists",
-      "90% is a short list to help plan vocabulary teaching. In 100 words, knowing 95 leaves about 5 unfamiliar. Knowing 98 leaves about 2. Research uses 95% as a starting point for reading with some help and 98% for more independent reading. The list names come from the Hong Kong texts in the study."
-    ],
-    [
-      "Overall family rank",
-      "Compares how common word families are in British, American and Hong Kong English. Rank 1 is highest."
-    ],
-    [
-      "HK family rank / band",
-      "Compares word families using Hong Kong school materials, speech and writing (ICE-HK), web texts (GloWbE-HK) and news (NOW-HK). A band is a range of ranks, such as 1–1,000."
-    ],
-    [
-      "First seen in HK textbooks",
-      "The earliest level where this spelling appears in the textbooks we checked. P means Primary and S means Secondary. Students may learn it at a different level."
-    ],
-    [
-      "US grade reference",
-      "A grade reference for this spelling in US materials. Use the HK textbook field for the local record."
-    ],
-    [
-      "Academic Word List (AWL)",
-      "Whether this spelling has an Academic Word List record. Open Worked example to see how to use it during lesson planning."
-    ],
-    [
-      "Middle School Vocabulary List (MSVL)",
-      "Subject-list records for this spelling, such as Science or Health."
-    ],
-    [
-      "Greek/Latin root / Root meaning",
-      "A Greek or Latin part of a word and what that part means."
-    ],
-    [
-      "Prefix / Suffix",
-      "Recorded parts at the start or end of the word."
-    ],
-    [
-      "Sort related words",
-      "Sorts by how often each spelling appears in Hong Kong speech, writing and web texts (ICE-HK and GloWbE-HK). The word you searched for stays first."
-    ],
-    [
-      "Open a word / Add",
-      "Tap a spelling to open its word card. Add saves that spelling in Selected words."
-    ],
-    [
-      "— / 0",
-      "A dash means no information is shown for that field. A zero means none were counted."
-    ]
-  ],
-  "features": [
-    [
-      "See more word forms",
-      "The spelling you searched for stays first. Related forms rated familiar appear first with it. Tap Show more forms to see the rest."
-    ],
-    [
-      "Browse or download word lists",
-      "Open Word options in Find words. Choose a core list or tap Browse familiar forms. In Excel downloads, choose All forms or Familiar forms."
-    ],
-    [
-      "Find words with AI",
-      "Try Music words, then tap Review search and Show matching words. AI suggests words for your topic and HK-ELE checks its records. Needs internet."
-    ],
-    [
-      "Highlight words",
-      "HK rank colours and CPB100 dotted underlines are on by default. Open Highlight words to change the rank band or mark a core list, AWL or MSVL."
-    ],
-    [
-      "Review for my class",
-      "Choose a Class year, then tap Highlight words first seen in that year or later. A box marks these words in your text."
-    ],
-    [
-      "Core list coverage",
-      "Choose 90%, 95% or 98% to see how many words in your text match. Tap the button below the score to highlight words outside that list."
-    ],
-    [
-      "See a word in context",
-      "Tap a word in the text and choose View all occurrences to see its other uses."
-    ],
-    [
-      "Scan text from a photo",
-      "Take a photo or choose an image, then tap Recognize text. Edit the recognised text and tap Use this text, then Check text."
-    ],
-    [
-      "Readability estimates",
-      "Read the Flesch Reading Ease score and its explanation below the passage. A higher score usually suggests easier reading."
-    ],
-    [
-      "Offline use",
-      "Open Menu → Offline use. Download while online, wait for it to finish, then reopen HK-ELE."
-    ],
-    [
-      "Give feedback",
-      "Tap Rate this word or Report a problem, then submit the form."
-    ]
-  ],
-  "vocabularySetHint": "These forms are rated as familiar in general English. Your class may know different words.",
+  "vocabularySetHint": "Familiar forms are word forms estimated to be relatively well known in general English. This does not tell you which words your pupils know.",
   "lookupWord": "stressed",
   "workedExample": {
-    "title": "How to read a word card",
-    "question": "What would you explain before pupils read this passage?",
-    "passage": "Some students felt stressed before the test. The invigilator gave a reminder.",
+    "passage": "Some students felt stressed in the corridor. The invigilator gave me an envelope.",
     "word": "stressed",
     "family": "stress",
     "records": [
       {
         "label": "First seen in HK textbooks",
-        "value": "P5",
-        "body": "This spelling first appeared in Primary 5 in the Hong Kong textbooks we checked. Use it to think about when your pupils may have met it."
+        "value": "P5"
       },
       {
         "label": "US grade reference",
-        "value": "Grade 6",
-        "body": "A separate US reference for this spelling. Use the HK textbook record for local context."
+        "value": "Grade 6"
       },
       {
         "label": "Academic Word List (AWL)",
-        "value": "Listed",
-        "body": "The record connects this spelling to vocabulary used in academic texts. Here, ask whether pupils understand stressed as feeling worried before a test."
+        "value": "Listed"
       },
       {
         "label": "Middle School Vocabulary List (MSVL)",
-        "value": "Health · Social Studies and History",
-        "body": "These subject records can suggest other lessons in which pupils might meet the word."
+        "value": "Health · Social Studies and History"
       },
       {
         "label": "HK family rank",
-        "value": "933",
-        "body": "This compares how common the whole stress family is in the Hong Kong sources. A lower number means a more common family."
+        "value": "933"
       }
     ],
     "coverage": {
-      "list": "95",
-      "matched": 11,
-      "total": 12,
-      "outside": "invigilator"
-    },
-    "decision": "If pupils already know stressed in this sentence, spend the time explaining invigilator. You can keep it in Selected words with a note such as “person who supervises an exam”."
+      "90": {
+        "matched": 10,
+        "outside": [
+          "corridor",
+          "invigilator",
+          "envelope"
+        ]
+      },
+      "95": {
+        "matched": 11,
+        "outside": [
+          "invigilator",
+          "envelope"
+        ]
+      },
+      "98": {
+        "matched": 12,
+        "outside": [
+          "invigilator"
+        ]
+      },
+      "total": 13
+    }
   }
 }

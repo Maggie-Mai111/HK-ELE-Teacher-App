@@ -53,9 +53,9 @@ export function WordOriginsPanel({
   );
 }
 const styles = StyleSheet.create({
-  intro: { color: colors.ink, fontSize: 19, lineHeight: 28 },
+  intro: { color: colors.ink, fontSize: 16, lineHeight: 23 },
   item: { backgroundColor: colors.canvas, borderRadius: 10, padding: spacing.md, gap: spacing.xs },
-  language: { color: colors.primary, fontSize: 18, fontWeight: "700" },
-  form: { color: colors.ink, fontSize: 21, lineHeight: 29, fontWeight: "700" },
-  meaning: { color: colors.ink, fontSize: 19, lineHeight: 28 },
+  language: { color: colors.primary, fontSize: 14, lineHeight: 20, fontWeight: "700" },
+  form: { color: colors.ink, fontSize: 18, lineHeight: 24, fontWeight: "700" },
+  meaning: { color: colors.ink, fontSize: 16, lineHeight: 23 },
 });

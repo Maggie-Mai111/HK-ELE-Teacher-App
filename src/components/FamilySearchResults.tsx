@@ -16,6 +16,7 @@ import type { TeachingListStore } from "../services/teachingListService";
 import {
   loadFamilySearchGroups,
   familySearchFormSummary,
+  searchUseSummary,
   sortWordForms,
   previewWordForms,
   type FamilySearchGroup,
@@ -49,16 +50,18 @@ export function FamilySearchResults({
   const [retry, setRetry] = useState(0),
     [sort, setSort] = useState<WordFormSort>("frequency-desc");
   const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set());
+  const [expandedUses, setExpandedUses] = useState<Set<string>>(new Set());
   useEffect(() => {
     setSort("frequency-desc");
     setExpandedGroups(new Set());
+    setExpandedUses(new Set());
   }, [query]);
   useEffect(() => {
     let active = true;
     setLoading(true);
     setError("");
     setGroups([]);
-    void loadFamilySearchGroups(repository, families)
+    void loadFamilySearchGroups(repository, families, query)
       .then((value) => {
         if (active) setGroups(value);
       })
@@ -83,7 +86,12 @@ export function FamilySearchResults({
     );
   return (
     <View style={styles.stack}>
-      {groups.length !== 1 ? <Text style={styles.note}>{familySearchFormSummary(groups, query)}</Text> : null}
+      {groups.some(group => group.otherUse)
+        ? <Text style={styles.note}>{searchUseSummary(groups)}</Text>
+        : groups.length !== 1 ? <Text style={styles.note}>{familySearchFormSummary(groups, query)}</Text> : null}
+      {groups.length > 0 && groups.every(group => group.otherUse) ? <Text style={styles.note}>
+        No main word family is recorded for this spelling. Open Other recorded use to check the available matches.
+      </Text> : null}
       <ProgressiveDisclosure title="Sort words">
         <View style={styles.chips}>
           {(
@@ -122,8 +130,9 @@ export function FamilySearchResults({
         const rows = expanded ? allRows : preview;
         const remaining = allRows.length - preview.length;
         const toggleLabel = expanded ? "Show fewer forms" : `Show ${remaining} more ${remaining === 1 ? "form" : "forms"}`;
-        return (
-          <View key={group.family.baseword_key} style={styles.group}>
+        const content = (
+          <View key={group.family.baseword_key} style={[styles.group, group.otherUse && styles.otherGroup]}>
+            {group.otherUse ? <Text style={styles.note}>This spelling has a separate recorded use in this family. Check its meaning before using it in your lesson.</Text> : null}
             <View style={styles.familyHeader}>
               <Text style={styles.familyLabel}>Word family</Text>
               <Text accessibilityRole="header" style={styles.heading}>{group.family.display_family}</Text>
@@ -185,12 +194,23 @@ export function FamilySearchResults({
             </View>
           </View>
         );
+        return group.otherUse ? <ProgressiveDisclosure
+          key={group.family.baseword_key}
+          title={`Other recorded use · Family: ${group.family.display_family}`}
+          open={expandedUses.has(group.family.baseword_key)}
+          onOpenChange={open => setExpandedUses(previous => {
+            const next = new Set(previous);
+            if (open) next.add(group.family.baseword_key); else next.delete(group.family.baseword_key);
+            return next;
+          })}
+        >{content}</ProgressiveDisclosure> : content;
       })}
     </View>
   );
 }
 const styles = StyleSheet.create({
   stack: { gap: spacing.sm },
+  otherGroup: { borderWidth: 0, padding: 0 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   group: {
     gap: spacing.sm,

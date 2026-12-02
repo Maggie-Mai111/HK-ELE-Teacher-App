@@ -54,7 +54,7 @@ export function OcrInputPanel({ currentText, onApplyText, onWorkChange, onReview
           : await ImagePicker.requestMediaLibraryPermissionsAsync();
         if (!permission.granted) {
           setMessage(
-            "Permission was not granted. You can still paste text or choose another source.",
+            camera ? "Camera access was not allowed. Take a photo separately, then tap Choose image." : "Photo access was not allowed. You can paste text instead.",
           );
           return;
         }
@@ -71,7 +71,7 @@ export function OcrInputPanel({ currentText, onApplyText, onWorkChange, onReview
             quality: 1,
           });
       if (result.canceled) {
-        setMessage("Selection cancelled.");
+        setMessage("");
         return;
       }
       const asset = result.assets[0];
@@ -83,7 +83,7 @@ export function OcrInputPanel({ currentText, onApplyText, onWorkChange, onReview
       setRecognizedText("");
       setOriginalText(null);
       setReplaceConfirmed(false);
-      setMessage("Photo ready. Recognition works best with clear printed English.");
+      setMessage("");
     } catch (reason) {
       setMessage(
         reason instanceof Error &&
@@ -92,7 +92,7 @@ export function OcrInputPanel({ currentText, onApplyText, onWorkChange, onReview
             "Choose a photo smaller than 12 MB, or crop it first.",
           ].includes(reason.message)
           ? reason.message
-          : "Photo selection failed. Choose an existing image or paste text.",
+          : camera ? "The camera could not open. Take a photo separately, then tap Choose image." : "Photo selection failed. Choose another image or paste text.",
       );
     }
   };
@@ -116,7 +116,7 @@ export function OcrInputPanel({ currentText, onApplyText, onWorkChange, onReview
         setFlowedText(joinOcrWrappedLines(result.text));
         setRecognizedText(joinOcrWrappedLines(result.text));
         setReplaceConfirmed(false);
-        setMessage("Check the wording against your photo.");
+        setMessage("");
       }
     } catch {
       if (mounted.current)
@@ -151,29 +151,27 @@ export function OcrInputPanel({ currentText, onApplyText, onWorkChange, onReview
     apply(recognizedText);
   };
   return (
-    <View style={styles.box}>
+    <View testID="scan-photo" style={styles.box}>
+      <Text accessibilityRole="header" style={styles.title}>Scan text from a photo</Text>
       <Text style={styles.note}>
-        Scan a clear photo of printed English. Your photo is not uploaded.
+        Printed English · Your photo stays on your device.
       </Text>
-      <View style={styles.actions}>
-        <ActionButton
+      <View testID="photo-actions" style={styles.actions}>
+        <View style={styles.pickAction}><ActionButton
+            compact
           disabled={!supported || busy}
           kind="secondary"
           label="Take photo"
           onPress={() => void choose(true)}
-        />
-        <ActionButton
+        /></View>
+        <View style={styles.pickAction}><ActionButton
+            compact
           disabled={!supported || busy}
           kind="secondary"
           label="Choose image"
           onPress={() => void choose(false)}
-        />
+        /></View>
       </View>
-      {Platform.OS === "web" ? (
-        <Text style={styles.note}>
-          If the camera won’t open, take a photo first, then tap Choose image.
-        </Text>
-      ) : null}
       {!supported ? (
         <Text style={styles.note}>
           Photo recognition is unavailable in this browser. Paste text instead.
@@ -217,7 +215,7 @@ export function OcrInputPanel({ currentText, onApplyText, onWorkChange, onReview
       {originalText!==null ? (
         <View style={styles.review}>
           <Text style={styles.title}>Review recognized text</Text>
-          <Text style={styles.note}>Check the wording, then tap Use this text.</Text>
+          <Text style={styles.note}>Check against your photo, then tap Use this text.</Text>
           <AutoGrowingTextInput
             accessibilityLabel="Text from your photo"
             minimumHeight={240}
@@ -269,20 +267,21 @@ export function OcrInputPanel({ currentText, onApplyText, onWorkChange, onReview
 }
 const styles = StyleSheet.create({
   actions: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, alignItems: "center" },
-  box: { gap: spacing.md },
+  box: { gap: 8, padding: 10, borderWidth: 1, borderColor: "#8EBAAA", borderRadius: 10, backgroundColor: "#F1F7F3" },
+  pickAction: { flex: 1, minWidth: 0 },
   image: { width: "100%", height: 180, backgroundColor: colors.canvas, borderRadius: 10 },
-  message: { color: colors.ink, fontSize: 18, lineHeight: 27 },
-  note: { color: colors.muted, fontSize: 18, lineHeight: 26 },
+  message: { color: colors.ink, fontSize: 14, lineHeight: 20 },
+  note: { color: colors.muted, fontSize: 14, lineHeight: 20 },
   review: { gap: spacing.md },
-  title: { color: colors.ink, fontSize: 19, fontWeight: "700" },
+  title: { color: colors.ink, fontSize: 18, fontWeight: "700" },
   textarea: {
     backgroundColor: colors.canvas,
     borderColor: colors.border,
     borderWidth: 1,
     borderRadius: 10,
     color: colors.ink,
-    fontSize: 20,
-    lineHeight: 27,
+    fontSize: 16,
+    lineHeight: 24,
     minHeight: 160,
     padding: spacing.sm,
   },

@@ -4,6 +4,7 @@ import {getWordView,subscribeWordView} from "./src/services/wordView";
 import type { TextOccurrenceTools } from "./src/services/textReviewService";
 import { useAppDimensions } from "./src/components/useAppDimensions";
 import { TeacherHelp } from "./src/components/TeacherHelp";
+import { guideLabel, guideSteps, type GuideTopic } from "./src/components/WorkedExample";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
@@ -89,8 +90,10 @@ export default function App() {
         PRIVACY_STORAGE_KEY,
         JSON.stringify(consentChoice(true, new Date().toISOString())),
       );
+      const newVisitor = firstVisit;
       setFirstVisit(false);
       setPrivacyOpen(false);
+      if (newVisitor) { setRoute("home"); setHelpTopic("browse"); setHelpSteps({browse:0,check:0}); setHelpOpen("menu"); setGuideSeen(true); void guideChoice.remember(); }
     } catch {
       setPrivacyError("Your choice could not be saved. Please allow device storage and try again.");
     } finally {
@@ -125,7 +128,9 @@ export default function App() {
   const appRepository = useMemo(() => wordView === "familiar" ? new WordViewRepository(repository,wordView) : repository, [wordView]);
   const detailRepository = useMemo(() => wordView === "familiar" ? new WordViewRepository(repository,wordView,detail?.selectedForm) : repository, [wordView,detail?.selectedForm]);
   const teaching = useTeachingList(repository);
-  const [helpOpen, setHelpOpen] = useState<"guide" | "example" | null>(null);
+  const [helpOpen, setHelpOpen] = useState<"menu" | "page" | "word" | null>(null);
+  const [helpTopic, setHelpTopic] = useState<GuideTopic>("browse");
+  const [helpSteps, setHelpSteps] = useState<Record<GuideTopic, number>>({ browse: 0, check: 0 });
   const [guideExample, setGuideExample] = useState<string>();
   const guideChoice = useMemo(() => createGuidePreference(AsyncStorage), []);
   const [guideReady, setGuideReady] = useState(false);
@@ -144,7 +149,7 @@ export default function App() {
   };
   const firstGuide = guideMode && !privacyOpen && !helpOpen && !feedbackRequest
     ? { request: guideRequest, onFinish: finishGuide, exampleText: guideExample } : undefined;
-  const showGuideInvitation = offerFirstVisitGuide({
+  const showGuideHint = offerFirstVisitGuide({
     ready: guideReady && privacyReady && teaching.ready,
     seen: guideSeen, returningUser, blocked: privacyOpen || firstVisit || Boolean(helpOpen) || Boolean(feedbackRequest) || Boolean(guideMode),
     findWords: route === "browse" && !detail,
@@ -205,6 +210,16 @@ export default function App() {
     setRoute(next);
   };
 
+  const openGuide = (source: "menu" | "page" | "word", topic: GuideTopic) => {
+    setHelpOpen(source);
+    setHelpTopic(topic);
+    setGuideSeen(true);
+    void guideChoice.remember();
+    if (source === "word") {
+      setHelpSteps(steps => ({ ...steps, [topic]: guideSteps[topic].findIndex(step => step.id === "word-card") }));
+    }
+  };
+
   const startGuide = (target: "browse" | "check", exampleText?: string) => {
     setGuideExample(exampleText);
     if (!teaching.ready || privacyOpen || firstVisit) return;
@@ -249,7 +264,7 @@ export default function App() {
             >
               <View ref={pageRef} style={styles.page}>
                 <AppMenu
-                  onHelp={() => setHelpOpen("guide")}
+                  onHelp={() => openGuide("menu", (detail?.previousRoute ?? route) === "check" ? "check" : "browse")}
                   onSavedWords={() => navigate("list")}
                   onOffline={() => navigate("offline")}
                   onOpenAbout={() => navigate("data")}
@@ -281,7 +296,7 @@ export default function App() {
                     guide={detail.previousRoute === guideMode ? firstGuide : undefined}
                     onOpenSelectedWords={() => navigate("list")}
                     onFeedback={setFeedbackRequest}
-                    onReadWordCard={() => setHelpOpen("example")}
+                    onReadWordCard={() => openGuide("word", detail.previousRoute === "check" ? "check" : "browse")}
                     onRevealWordCard={revealTextSection}
                     basewordKey={detail.basewordKey}
                     backLabel={
@@ -315,7 +330,8 @@ export default function App() {
                 <View {...screenVisibility("browse")}>
                   <BrowseScreen
                     guide={guideMode === "browse" ? firstGuide : undefined}
-                    guideInvitation={showGuideInvitation ? { onStart: () => startGuide("browse"), onDismiss: finishGuide } : undefined}
+                    showGuideHint={showGuideHint}
+                    onOpenGuide={() => openGuide("page", "browse")}
                     onOpenSelectedWords={() => navigate("list")}
                     onOpenFamily={(key, form, fullLookup) => openFamily(key, undefined, form, undefined, fullLookup)}
                     repository={appRepository}
@@ -327,6 +343,7 @@ export default function App() {
                   <CheckTextScreen
                     guide={guideMode === "check" ? firstGuide : undefined}
                     onSessionWorkChange={setSessionWork}
+                    onOpenGuide={() => openGuide("page", "check")}
                     onRevealSection={revealTextSection}
                     onOpenFamily={openFamily}
                     repository={repository}
@@ -366,8 +383,12 @@ export default function App() {
             />
             {helpOpen ? (
               <TeacherHelp
-                mode={helpOpen}
-                returnFocusLabel={helpOpen === "example" ? "How to read this card" : "Open menu"}
+                topic={helpTopic}
+                stepIndex={helpSteps[helpTopic]}
+                onStepChange={index => setHelpSteps(steps => ({ ...steps, [helpTopic]: index }))}
+                onTopicChange={(topic, step = 0) => { setHelpTopic(topic); setHelpSteps(steps => ({ ...steps, [topic]: step })); }}
+                returnFocusLabel={helpOpen === "menu" ? "Open menu" : helpOpen === "word" ? "How to read this card" : guideLabel(helpTopic)}
+                hasTextWork={sessionWork.text || sessionWork.ocr}
                 onClose={() => setHelpOpen(null)}
                 onStartLookup={() => startGuide("browse")}
                 onStartText={(exampleText) => startGuide("check", exampleText)}

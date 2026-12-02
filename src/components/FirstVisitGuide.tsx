@@ -20,15 +20,17 @@ export function GuideHint({ title, body, onFinish, finish = false, children }: G
   </View>;
 }
 
-export function GuideInvitation({ onStart, onDismiss }: { onStart: () => void; onDismiss: () => void }) {
-  return <View style={styles.actions}>
-    <Pressable accessibilityRole="button" onPress={onStart} style={styles.exit}>
-      <Text style={[styles.exitText, styles.invite]}>Try a word lookup</Text>
+export function GuideEntry({ label, onPress, firstVisit = false }: { label: string; onPress: () => void; firstVisit?: boolean }) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} aria-haspopup="dialog" onPress={onPress}
+      style={({ pressed }) => [styles.entry, pressed && styles.entryPressed]}>
+      <View style={styles.entryCopy}>
+        <Text style={styles.exitText}>{label}</Text>
+        {firstVisit ? <Text style={styles.entryHint}>Start with a short example</Text> : null}
+      </View>
+      <Text aria-hidden style={styles.entryArrow}>›</Text>
     </Pressable>
-    <Pressable accessibilityRole="button" onPress={onDismiss} style={styles.exit}>
-      <Text style={styles.dismiss}>Not now</Text>
-    </Pressable>
-  </View>;
+  );
 }
 
 const styles = StyleSheet.create({
@@ -39,7 +41,11 @@ const styles = StyleSheet.create({
   body: { color: colors.ink, ...typeScale.body },
   exit: { minHeight: 44, justifyContent: "center", paddingHorizontal: spacing.xs },
   exitText: { color: colors.primary, ...typeScale.control, fontWeight: "700" },
-  actions: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-  invite: { fontWeight: "700", textDecorationLine: "underline" },
-  dismiss: { color: colors.muted, ...typeScale.support },
+  entry: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: spacing.sm,
+    paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, borderWidth: 1, borderColor: colors.primary,
+    borderRadius: 11, backgroundColor: colors.primarySoft },
+  entryPressed: { backgroundColor: colors.subdued },
+  entryCopy: { flex: 1 },
+  entryHint: { ...typeScale.support, color: colors.muted },
+  entryArrow: { fontSize: 23, lineHeight: 25, color: colors.primary },
 });

@@ -161,5 +161,8 @@ test("rotation, safe-area, keyboard and accessibility release guards are configu
   assert.match(shell, /SafeAreaView/);
   assert.match(shell, /keyboardShouldPersistTaps="handled"/);
   assert.match(checkText, /accessibilityLabel="Text to check"/);
-  assert.match(await readFile(resolve(process.cwd(), "src/components/TextHighlightTools.tsx"), "utf8"), /title="HK family ranks"[\s\S]*?options=\{policy.rankOptions\}/);
+  const tools = await readFile(resolve(process.cwd(), "src/components/TextHighlightTools.tsx"), "utf8");
+  assert.match(tools, /policy\.rankOptions/);
+  assert.match(tools, /accessibilityRole="radio"/);
+  assert.match(tools, /accessibilityLabel=\{label\}/);
 });

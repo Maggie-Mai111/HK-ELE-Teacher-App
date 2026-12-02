@@ -4,13 +4,55 @@ export type HighlightList = "none" | CoverageTarget | "outside" | "awl" | "msvl"
 export type RankBandKey = "rank1" | "rank2" | "rank3" | "rank4" | "rank5" | "rank6";
 export type HighlightRank = "all" | "off" | RankBandKey;
 export type ClassYear = `${"P" | "S"}${1 | 2 | 3 | 4 | 5 | 6}`;
-export interface HighlightSettings { list: HighlightList; rank: HighlightRank; cpb: boolean; classYear?: ClassYear | undefined }
-export interface HighlightBand {
-  value: RankBandKey; start: number; end: number; label: string; background: string; foreground: string;
+export interface HighlightSettings {
+  list: HighlightList;
+  rank: HighlightRank;
+  cpb: boolean;
+  classYear?: ClassYear | undefined;
+  yearMatch?: "only" | "later" | undefined;
+  usGrade?: string | undefined;
 }
-interface Option<T> { value: T; label: string }
+export interface LayerSettings {
+  rank: HighlightRank;
+  list: HighlightList | "cpb";
+  yearSource: "none" | "hk" | "us";
+  hkYear: ClassYear | "";
+  yearMatch: "only" | "later";
+  usGrade: string;
+  outsideTarget?: CoverageTarget;
+}
+export interface LayerFacts {
+  rank: number | null;
+  inList: boolean;
+  cpb: boolean;
+  awl: unknown;
+  msvl: unknown;
+  firstSeen?: string | null | undefined;
+  usGrade?: string | null | undefined;
+}
+export interface HighlightBand {
+  value: RankBandKey;
+  start: number;
+  end: number;
+  label: string;
+  background: string;
+  foreground: string;
+}
+interface Option<T> {
+  value: T;
+  label: string;
+}
 
 declare const policy: {
+  layerDefaults: Readonly<LayerSettings>;
+  layerPlain: Readonly<LayerSettings>;
+  layerListOptions: readonly Option<LayerSettings["list"]>[];
+  layerMarks(
+    settings: LayerSettings,
+    facts: LayerFacts,
+  ): { rank: HighlightBand | null; list: boolean; year: boolean };
+  layerYearLabel(settings: LayerSettings): string;
+  layerListLabel(settings: LayerSettings): string;
   defaults: Readonly<HighlightSettings>;
   plain: Readonly<HighlightSettings>;
   rankBands: readonly HighlightBand[];
@@ -22,9 +64,19 @@ declare const policy: {
   listForCoverage(list: HighlightList, selected: CoverageTarget): CoverageTarget;
   listLabel(list: HighlightList, target: CoverageTarget): string | undefined;
   markLabel(settings: HighlightSettings, target: CoverageTarget): string | undefined;
-  marks(settings: HighlightSettings, facts: {
-    rank: number | null; inList: boolean; cpb: boolean; awl: unknown; msvl: unknown; firstSeen?: string | null | undefined;
-  }): { rank: HighlightBand | null; list: boolean; cpb: boolean };
+  marks(
+    settings: HighlightSettings,
+    facts: {
+      rank: number | null;
+      inList: boolean;
+      cpb: boolean;
+      awl: unknown;
+      msvl: unknown;
+      firstSeen?: string | null | undefined;
+      usGrade?: string | null | undefined;
+    },
+  ): { rank: HighlightBand | null; list: boolean; cpb: boolean };
   comparison(included: number, total: number): { value: string; outsideLabel: string };
+  includesUsGrade(record: unknown, selected: string): boolean;
 };
 export default policy;

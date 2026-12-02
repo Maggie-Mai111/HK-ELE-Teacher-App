@@ -4,9 +4,9 @@ import type { FamilyRecord, ResolvedOccurrence, SearchFamilyOwner } from "../dom
 export type CoverageTarget = "90" | "95" | "98";
 const members98=accepted98.members as Record<WordView,Record<string,string[]>>;
 export const COVERAGE_LISTS = {
- get "90"(){return {label:"90% core list",families:viewCounts()["90"]};},
- get "95"(){return {label:"95% core list",families:viewCounts()["95"]};},
- get "98"(){return {label:"98% core list",families:viewCounts()["98"]};},
+ get "90"(){return {label:"90% list",families:viewCounts()["90"]};},
+ get "95"(){return {label:"95% list",families:viewCounts()["95"]};},
+ get "98"(){return {label:"98% list",families:viewCounts()["98"]};},
 } as const;
 export function inCoverageFamily(family:(Pick<FamilyRecord,"overall_frequency_order"|"candidate_member"> & {baseword_key?:string})|undefined|null,target:CoverageTarget,view:WordView=getWordView()):boolean {
  if(!family)return false;

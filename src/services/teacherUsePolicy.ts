@@ -4,7 +4,7 @@ const POLICY=policy as Record<string,{secondary:string[]}>;
 export interface MatchContext {text:string;start:number;end:number}
 export function teacherUseKeys(surface:string,keys:readonly string[],ctx?:MatchContext):string[]{
   const key=surface.normalize("NFKC").toLowerCase();
-  const rule=POLICY[key];
+  const rule=Object.hasOwn(POLICY,key) ? POLICY[key] : undefined;
   if(!rule || keys.length<2)return [...keys];
   if(ctx){
     const before=ctx.text.slice(0,ctx.start),after=ctx.text.slice(ctx.end);

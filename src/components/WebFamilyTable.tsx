@@ -8,6 +8,7 @@ import { colors, spacing } from "../theme/tokens";
 import { ChoiceChip } from "./ChoiceChip";
 import { ProgressiveDisclosure } from "./ProgressiveDisclosure";
 import { EvidenceTokens } from "./EvidenceTokens";
+import { evidenceKind } from "../services/evidenceTokens";
 
 const STORAGE_KEY = "hkele-phase1v-columns-v1";
 const columns = [
@@ -71,7 +72,7 @@ function cellValue(key: ColumnKey, family: DisplayedWordRow): string {
     case "external":
       return display(family.displayedForm.external);
     case "academic":
-      return family.displayedForm.awl ? "Yes" : "—";
+      return family.displayedForm.awl ? "Listed" : "—";
     case "subjects":
       return vocabularyListLabel(family.displayedForm.msvl);
     case "root":
@@ -156,12 +157,13 @@ export function WebFamilyTable({ families, isAdded, onAdd, onOpen, canAdd = true
                     </Pressable>
                   );
                 }
-                if (key === "subjects" || key === "root" || key === "root_meaning") {
+                const kind = evidenceKind(_label);
+                if (kind) {
                   return (
                     <View key={key} style={[styles.cell, { width }]}>
                       <EvidenceTokens
                         value={cellValue(key, family)}
-                        kind={key === "subjects" ? "subject" : key === "root" ? "root" : "meaning"}
+                        kind={kind}
                       />
                     </View>
                   );

@@ -1,4 +1,4 @@
-export type EvidenceTokenKind = "subject" | "root" | "meaning";
+export type EvidenceTokenKind = "subject" | "root" | "meaning" | "affix" | "textbook" | "external" | "academic";
 export const subjectTokens = [
   ["English Grammar and Writing", "english"],
   ["Health", "health"],
@@ -7,6 +7,11 @@ export const subjectTokens = [
   ["Social Studies and History", "social"],
 ] as const;
 export function evidenceKind(label: string): EvidenceTokenKind | null {
+  if (label === "First seen in HK textbooks") return "textbook";
+  if (label === "US grade reference") return "external";
+  if (label === "Academic Word List (AWL)") return "academic";
+  if (label === "Prefix" || label === "Suffix") return "affix";
+  if (label === "Subject links") return "subject";
   return label === "Greek/Latin root"
     ? "root"
     : label === "Root meaning"
@@ -50,11 +55,12 @@ export function evidenceTokenValues(value: unknown, kind: EvidenceTokenKind): st
       .map((item) => item.trim())
       .filter(Boolean);
   const parts: string[] = [];
+  const separators = ["textbook", "external", "academic"].includes(kind) ? "|;" : kind === "affix" ? ",;|·/" : ",;|·";
   let start = 0,
     depth = 0,
     quote = "";
   for (let i = 0; i < text.length; i++) {
-    const char = text[i];
+    const char = text[i]!;
     if (char === '"' && text[i - 1] !== "\\") {
       quote = quote ? "" : '"';
       continue;
@@ -62,7 +68,7 @@ export function evidenceTokenValues(value: unknown, kind: EvidenceTokenKind): st
     if (quote) continue;
     if (char === "(" || char === "[") depth++;
     else if (char === ")" || char === "]") depth--;
-    else if (depth === 0 && (char === "," || char === ";" || char === "|" || char === "·")) {
+    else if (depth === 0 && separators.includes(char)) {
       parts.push(text.slice(start, i).trim());
       start = i + 1;
     }

@@ -30,6 +30,7 @@ export function FamilyCard({ family, onOpen, onAdd, added, canAdd = true, select
           <Text style={styles.word}>{word}</Text>
           <FamilyListBadges family={family} showOutside={false} />
         </View>
+        {word !== family.display_family ? <Text style={styles.stage}>Family: {family.display_family}</Text> : null}
         {stage && stage !== "—" ? <Text style={styles.stage}>HK textbooks · {stage}</Text> : null}
       </Pressable>
       <ActionButton

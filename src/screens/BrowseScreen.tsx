@@ -17,12 +17,13 @@ import {
 } from "react-native";
 
 import { ActionButton } from "../components/ActionButton";
-import { GuideHint, GuideInvitation, type GuideRun } from "../components/FirstVisitGuide";
+import { GuideEntry, GuideHint, type GuideRun } from "../components/FirstVisitGuide";
 import help from "../content/teacherHelp.json";
 import { AiFilterAssistant } from "../components/AiFilterAssistant";
 import { ChoiceChip } from "../components/ChoiceChip";
 import { DataModeNotice } from "../components/DataModeNotice";
 import { FamilySearchResults } from "../components/FamilySearchResults";
+import { searchCandidates } from "../services/wordFamilySearch";
 import { FamilyCard } from "../components/FamilyCard";
 import { CompoundCard } from "../components/CompoundCard";
 import { ScreenHeader } from "../components/ScreenHeader";
@@ -50,14 +51,15 @@ interface Props {
   onOpenFamily: (basewordKey: string, selectedForm?: string, fullLookup?: boolean) => void;
   onOpenSelectedWords?: () => void;
   guide?: GuideRun | undefined;
-  guideInvitation?: { onStart: () => void; onDismiss: () => void } | undefined;
+  showGuideHint: boolean;
+  onOpenGuide: () => void;
 }
 
 const scopes: Array<[BrowseScope, string]> = [
   ["full", "All entries"],
-  ["core", "90% core list"],
-  ["core95", "95% core list"],
-  ["core98", "98% core list"],
+  ["core", "90% list"],
+  ["core95", "95% list"],
+  ["core98", "98% list"],
 ];
 const sorts: Array<[BrowseSort, string]> = [
   ["overall", "Overall family rank"],
@@ -85,7 +87,7 @@ function focusAndReveal(target: { readonly current: View | null }) {
   }, 0);
 }
 
-export function BrowseScreen({ repository, lookupRepository, teaching, onOpenFamily, onOpenSelectedWords, guide, guideInvitation }: Props) {
+export function BrowseScreen({ repository, lookupRepository, teaching, onOpenFamily, onOpenSelectedWords, guide, showGuideHint, onOpenGuide }: Props) {
   const viewport = useAppDimensions();
   const [dataMode, setDataMode] = useState<DataMode>(() => repository.getDataMode());
   const [scope, setScope] = useState<BrowseScope>("full");
@@ -253,7 +255,7 @@ export function BrowseScreen({ repository, lookupRepository, teaching, onOpenFam
   const openFamily = (family: FamilyRecord) =>
     onOpenFamily(family.baseword_key, selectedFormFor(family));
   const useTable = Platform.OS === "web" && viewport.width >= 760;
-  const searchFamilies = useMemo(() => (search?.owners ?? []).filter(family => !family.blocked), [search]);
+  const searchFamilies = useMemo(() => searchCandidates(search), [search]);
   const openLookupFamily = (key: string, form?: string) => onOpenFamily(key, form, true);
   const guideResults = Boolean(guide && state.searchActive && searchFamilies.length);
   const lookupSelected = guideResults && searchFamilies.some(isAdded);
@@ -312,6 +314,7 @@ export function BrowseScreen({ repository, lookupRepository, teaching, onOpenFam
   return (
     <View style={styles.content}>
       <ScreenHeader intro="Find a word and its related forms." title="Find words" />
+      <GuideEntry label="Find words guide" onPress={onOpenGuide} firstVisit={showGuideHint && !query.length} />
       <View style={styles.searchBox}>
         <TextInput
           accessibilityLabel="Search a word or form"
@@ -338,7 +341,6 @@ export function BrowseScreen({ repository, lookupRepository, teaching, onOpenFam
           onPress={() => void searchNow()}
         />
       </View>
-      {guideInvitation && !query.length ? <GuideInvitation {...guideInvitation} /> : null}
       {guide && !guideResults ? <GuideHint title="Look up a word" body="Tap Search. Your spelling appears first, with related forms below." onFinish={guide.onFinish} /> : null}
       {state.searchActive && search ? (
         <>
@@ -346,13 +348,13 @@ export function BrowseScreen({ repository, lookupRepository, teaching, onOpenFam
             <Text accessibilityRole="header" aria-level={2} style={styles.sectionTitle}>
               Results for “{search.submittedQuery}”
             </Text>
-            {search.status !== "RESOLVED" ? (
+            {search.status !== "RESOLVED" && !searchFamilies.length ? (
               <Text style={styles.resultStatus}>{searchStatus(search)}</Text>
             ) : null}
             {search.identityException ? (
               <Text style={styles.warning}>{search.identityException.teacherDisplay}</Text>
             ) : null}
-            {search.owners.length === 0 && !search.expression ? (
+            {searchFamilies.length === 0 && !search.expression ? (
               <Text style={styles.muted}>
                 {search.status === "FULL_DATABASE_CHECK_UNAVAILABLE"
                   ? "This word isn't in the saved wordlist. Connect to the internet and search again."
@@ -419,7 +421,7 @@ export function BrowseScreen({ repository, lookupRepository, teaching, onOpenFam
           <ProgressiveDisclosure title="Excel downloads">
             {listTarget ? (
               <>
-                <Text style={styles.label}>Download the {listTarget}% core list</Text>
+                <Text style={styles.label}>Download the {listTarget}% list</Text>
                 {(["all", "familiar"] as const).map(view => {
                   const file = listDownloads.exports[`${view}-${listTarget}`];
                   const label = view === "all" ? "All forms (.xlsx)" : "Familiar forms (.xlsx)";
@@ -439,9 +441,9 @@ export function BrowseScreen({ repository, lookupRepository, teaching, onOpenFam
             ) : <FullDatabaseDownload repository={lookupRepository} />}
           </ProgressiveDisclosure>
           <ProgressiveDisclosure title="Which list should I use?">
-            <Text style={styles.muted}>90% gives you a shorter list to plan vocabulary teaching. 95% is a reading target with some support. 98% is a higher target for more independent reading.</Text>
+            <Text style={styles.muted}>90% gives you a shorter list to plan vocabulary teaching. 95% and 98% are reading research reference points for supported and more independent reading.</Text>
             <Text style={styles.muted}>Knowing 95 of every 100 words leaves about 5 unfamiliar. Knowing 98 leaves about 2.</Text>
-            <Text style={styles.muted}>The list names come from the Hong Kong texts in our study. Your class may know a different set of words.</Text>
+            <Text style={styles.muted}>The list percentages are coverage targets in the Hong Kong text collections used to build the lists. Your class may know a different set of words.</Text>
           </ProgressiveDisclosure>
         </WordViewSelector>
       </View>
