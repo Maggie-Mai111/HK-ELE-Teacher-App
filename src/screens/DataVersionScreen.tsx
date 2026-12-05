@@ -59,6 +59,12 @@ export function DataVersionScreen({ repository }: { repository: HkeleRepository 
           </View>
         ))}
       </ProgressiveDisclosure>
+      <ProgressiveDisclosure title="Academic Word List background">
+        <Text style={styles.note}>
+          The Academic Word List (AWL) contains 570 word families frequent across academic texts,
+          excluding West’s 2,000-word General Service List. It supports preparation for university study.
+        </Text>
+      </ProgressiveDisclosure>
       <DataUpdatePanel />
       <ProgressiveDisclosure title="How to read the word information">
         <Text style={styles.note}>
@@ -66,7 +72,7 @@ export function DataVersionScreen({ repository }: { repository: HkeleRepository 
         </Text>
         <Text style={styles.note}>
           US grade references apply to the selected word form. HK ranks compare whole families.
-          Textbook examples provide source references from the collected materials, not recommended learning years.
+          Textbook examples show verified sentences where available, with source references from the collected materials.
         </Text>
         <Text style={styles.note}>
           Check the words in your passage and explore compound words too. Your original text stays

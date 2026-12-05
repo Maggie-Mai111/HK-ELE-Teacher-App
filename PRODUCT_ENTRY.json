@@ -1,6 +1,6 @@
 {
-  "version": 139,
-  "date": "2026-12-04",
+  "version": 141,
+  "date": "2026-12-06",
   "dataVersion": "2026-11-27-final-integration-v1",
   "status": "LOCAL_ACCEPTED_NOT_DEPLOYED",
   "publicDeploymentPerformed": false,
@@ -8,12 +8,14 @@
   "masterEntry": "../PRODUCT_ENTRY.json",
   "methodCorrectionVersion": "2026-11-27-method-correction-v1",
   "familiaritySourceCompletion": "2026-11-27-familiarity-source-completion-v1",
-  "metadataRevision": "2026-12-04-app-requirements-audit-v1",
+  "metadataRevision": "2026-12-06-app-guide-clarity-v1",
   "metadataChanged": true,
   "interfaceCoverageTargets": [
     "90",
     "95",
     "98"
   ],
-  "revision": "2026-12-04-app-requirements-audit-v1"
+  "revision": "2026-12-06-app-guide-clarity-v1",
+  "derivedTextbookContextChanged": false,
+  "appGuideSyncPending": false
 }

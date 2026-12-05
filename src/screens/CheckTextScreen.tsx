@@ -13,7 +13,7 @@ import { AutoGrowingTextInput } from "../components/AutoGrowingTextInput";
 import { ComplexityPanel } from "../components/ComplexityPanel";
 import { DataModeNotice } from "../components/DataModeNotice";
 import { TextHighlightTools } from "../components/TextHighlightTools";
-import policy, { type LayerSettings } from "../services/reader_highlight_policy.js";
+import policy, { type MultiSettings } from "../services/reader_highlight_policy.js";
 import { TextOccurrencesModal } from "../components/TextOccurrencesModal";
 import { textOccurrenceExcerpt, type TextOccurrenceTools } from "../services/textReviewService";
 import { OcrInputPanel } from "../components/OcrInputPanel";
@@ -59,7 +59,7 @@ export function CheckTextScreen({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [dataMode, setDataMode] = useState<DataMode>(() => repository.getDataMode());
-  const [highlights, setHighlights] = useState<LayerSettings>(policy.layerDefaults);
+  const [highlights, setHighlights] = useState<MultiSettings>(policy.multiDefaults);
   const [readerGeneration, setReaderGeneration] = useState(0);
   const [wordSheet, setWordSheet] = useState<{ item: ResolvedOccurrence; highlights: string[] | undefined } | null>(null);
   const [occurrencesWord, setOccurrencesWord] = useState<string | null>(null);
@@ -100,7 +100,7 @@ export function CheckTextScreen({
       setResults(next);
       setCheckedText(source);
       setEditing(false);
-      setHighlights(policy.layerDefaults);
+      setHighlights(policy.multiDefaults);
       setReaderGeneration(value => value + 1);
       setOccurrencesWord(null);
       setDataMode(repository.getDataMode());
@@ -260,7 +260,7 @@ export function CheckTextScreen({
           </View>
           <PassageCoverage key={readerGeneration} results={results} target={coverageTarget} onTarget={setCoverageTarget}
             onOutside={() => {
-              setHighlights(current => ({...current,list:"outside",outsideTarget:coverageTarget}));
+              setHighlights(current => ({...current,lists:[...current.lists.filter(value => !value.startsWith("outside:")), `outside:${coverageTarget}`]}));
               requestAnimationFrame(()=>requestAnimationFrame(()=>onRevealSection(markResultRef.current)));
             }} />
           <AppCard title="Readability estimates">

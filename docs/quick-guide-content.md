@@ -6,10 +6,9 @@ Quick guide stays inside the guide until Close or Done. Do not add Try a word lo
 
 ## Applied-control guide
 
-Rank and list selections apply immediately and preserve reading position. Year reference lists US grades only. A year selection immediately changes only the box layer. US grades offer only/or later after a year is selected; no source selection or confirmation is required. US only includes records whose range contains the selected grade; or later also includes higher ranges. Missing records remain unboxed. Do not reintroduce a global apply button or a large Currently shown block.
+All three compact highlight controls allow checkbox multiselection. Changes apply immediately, but the sheet stays open. Done/backdrop/system-back only closes it and restores focus without scrolling. Use Word lists and US grade reference as the actual titles. US grades match any selected grade contained by the original record range; all matches use one brown box. No only/or later or global Apply button.
 
-The guide uses one continuous 95% example for the three compact controls and the marked passage. US Grade 3 shows the actual selection sheet followed by a close view of the resulting boxed word. Keep six steps per chapter; no extra disclosure. All source definitions, full list names, Familiar forms, photo entry and the concise-copy rules remain in force. Screenshots must match the applied values, not silently switch CPB100 to 95% between frames.
-
+The guide keeps six steps per chapter. Show the three controls, a real CPB100 + HK-ELE 95% choice sheet, and the resulting solid segmented underlines. The grade example selects 3 and 6, then shows the boxed passage. Do not switch settings silently between the choice and result pictures. Keep the shared definitions, first-use Familiar forms and compact photo entry.
 
 The App133 guide follows the approved Web157 wording (3 December 2026). The website is the wording reference for shared concepts, rather than a source of mobile screenshots or button paths.
 
@@ -18,7 +17,7 @@ The App133 guide follows the approved Web157 wording (3 December 2026). The webs
 - Use **word** for searching or tapping, **word form** for form-specific records, and **word family** for shared ranks. Reserve **variant spelling** for spelling variants.
 - A list's source coverage target differs from the percentage of a new passage on that list. Neither measures pupils' comprehension or proves that they know a word.
 - Familiar forms are word forms estimated to be relatively well known in general English. This is not a classroom vocabulary assessment. Versions may contain different families.
-- Textbook examples provides exact-word source references, with verified title/unit/page only. Do not expose HK textbook years as learning levels, table fields, filters or highlight choices. US grade references are expected learning grades in the US context, based on first-language vocabulary research.
+- Textbook examples shows verified original sentences for the exact selected form and family, with source title/unit/PDF page. When unavailable, say so and offer available source references. Do not expose HK textbook years as learning levels, table fields, filters or highlight choices. US grade references are expected learning grades in the US context, based on first-language vocabulary research.
 - Expand AWL, MSVL and CPB100 on first introduction. Bold actual controls, options and field names using the ** markers supported by WorkedExample.
 - Explain 90%, 95% and 98% fully once, in Find words / Filter by word list. Passage comparison links there and provides a return button.
 - Photograph recognition and readability are App-specific. Use actual App controls. The 13-word walkthrough passage is too short for the 30-word readability minimum; the readability picture therefore explicitly uses a different passage.
@@ -47,11 +46,12 @@ Local browser walkthroughs and checks are not evidence of a real teacher usabili
 
 ## Visible highlighting tools
 
-- Keep three compact choices visible: HK family ranks / colours, Word list / dotted underlines, Year reference / boxes. Use one choice sheet at a time. Rank and list choices apply immediately; year choices also apply immediately, while closing without choosing preserves the passage.
-- CPB100 is one choice in Word list. The three layers coexist; Only US grade references are public year choices; HK textbook years are source references in Textbook examples. Missing records do not match.
-- Default to all rank colours and CPB100 underlines, with no year boxes. Plain text clears all layers; Restore defaults resets drafts and applied layers. Each layer also has a no-marks option.
-- Compare with a word list starts at 95%. Selecting a comparison list changes statistics only. The outside-list action snapshots the target and changes only underlines, preserving rank and year settings.
-- Keep wording concise and controls bold. Do not restore the two removed long definition disclosures. Search results must visibly include related forms, not only the exact search hit.
+- Keep three compact choices visible: HK family ranks / background colours, Word lists / solid coloured underlines, US grade reference / boxes. One sheet at a time; checkbox rows remain open while teachers make multiple selections. Changes apply immediately and Done closes. Do not add Apply or Cancel.
+- OR within a category. Each layer stays independent. Multi-list membership uses fixed-colour segments in one underline, plus named legends and word-card matches. Union counts count each text occurrence once.
+- Defaults: all six frequency bands, CPB100, no grades. Plain text clears all layers; Clear selection only clears the open category. Restore defaults resets all three.
+- Comparison starts at HK-ELE 95%. Switching it changes statistics only. The outside-list action adds a fixed-target outside mark, preserving selected membership lists, frequency colours and boxes. A later outside action replaces the previous outside target.
+- Related forms show two always-visible filter entries, US grade reference and AWL / MSVL. Filter all forms before batching, OR within a field and AND across fields. No record is not a menu choice; All includes missing records. Prefix every MSVL subject, place AWL and MSVL — Any subject first. Do not add a frequency filter to a single family.
+- Keep wording concise and actual controls bold. Do not restore long definition disclosures or a redundant family-summary block.
 
 ## Operation wording review
 
@@ -75,12 +75,22 @@ Decline HK textbook-year AI filters with a short explanation that textbook years
 
 - Find words has one compact Word list filter above browsing results; Word options only controls the optional forms version. Download list is independent. Removing the word-list filter preserves sort. Exact word lookup remains available regardless of the browsing filter.
 
-- US only/or later is shown only when a US grade is already active. Every visible year or range selection applies immediately; no pending year-range state. Web labels must remain associated with the actual direct-year select.
+- The shared website matching policy is used for multi-list and numeric US-grade highlights. The related-form filter uses the source’s original grade-range labels, as on the website.
 
 ## Web162 / App138 textbook evidence
 
-Textbook examples belongs in full word details and the related-forms guide. Resolve the exact selected form and family, never borrow another form’s sources. Missing evidence says No example available in this collection. Failed loading offers retry. Do not manufacture sample sentences or suggest that the sampled textbook record is the recommended learning year. Original research data and eight downloadable workbooks remain unchanged.
+Textbook examples belongs in full word details and the related-forms guide. Resolve the exact selected form and family, never borrow another form’s sources. Missing sentences say No verified sentence available for this word form. Failed loading offers retry. Do not manufacture sample sentences or suggest that the sampled textbook record is the recommended learning year. Original research data and eight downloadable workbooks remain unchanged.
 
 ## Web165 alignment (APP139)
 
 Use HK-ELE 90% list / HK-ELE 95% list / HK-ELE 98% list in choices, downloads, AI conditions and guide copy. Family badges keep their compact percentages under HK-ELE lists. Passage comparison keeps three compact percentage buttons under Compare with an HK-ELE list, with full accessible names. Introduce the Hong Kong collections and coverage targets in the first results step; explain teaching/reading uses together in Filter by word list. Preserve familiar forms at first use, six steps per chapter and neutral contents navigation. Shared word-card panels must remain identical. Never describe an unavailable control as an instruction.
+
+
+## APP141 novice reading order (2026-12-06)
+- Keep six steps per chapter. First lookup teaches the action, not list theory.
+- At first percentage badge, use the HK-ELE 95% list / 95 in 100 example, specify each of four Hong Kong collections and repeated words. Detailed 90/95/98 purposes stay in Filter by word list.
+- Check a text can be entered independently: explain the same example at its first list selection; do not assume Find words has been read.
+- Start Open a word in context with the passage-to-card action before screenshots. Show related word forms before their filters, in both chapters. Explain OR within / AND across the two filters only beside those filters.
+- Outside-family badges read Outside HK-ELE lists. Do not rename Full database where it actually means the full data scope.
+- Highlight choice counts name their units (bands/lists/grades), with singular/plural words. Screenshot counts must match the current UI.
+- Use smaller rank numbers instead of lower ranks. Keep AWL membership explanation concise; construction detail lives in About HK-ELE → Academic Word List background.

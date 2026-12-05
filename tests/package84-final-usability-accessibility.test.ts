@@ -147,7 +147,7 @@ test("193 forms and 500 occurrences are exposed progressively rather than render
   );
   assert.equal(OCCURRENCE_BATCH_SIZE, 25);
   const detail = source("src/screens/WordDetailScreen.tsx");
-  assert.match(detail, /visibleForms\(forms, limit\)/);
+  assert.match(detail, /visibleForms\(filtered, limit\)/);
   assert.match(detail, /Show .* more forms/);
   const check = source("src/screens/CheckTextScreen.tsx");
   assert.match(source("src/components/TextOccurrencesModal.tsx"), /occurrences\.slice\(0, limit\)/);

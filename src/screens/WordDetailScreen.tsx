@@ -1,3 +1,7 @@
+import { MultiChoiceSheet } from "../components/MultiChoiceSheet";
+import { choiceReturnPosition } from "../components/choiceReturnPosition";
+import { ProgressiveDisclosure } from "../components/ProgressiveDisclosure";
+import { academicChoices, filterRelatedForms, formGradeChoices, type FormFilters } from "../services/relatedFormFilters";
 import { TextbookExamples } from "../components/TextbookExamples";
 import { DictionaryLink } from "../components/DictionaryLink";
 import { FamilyListBadges } from "../components/FamilyListBadges";
@@ -58,14 +62,40 @@ function RelatedForms({ forms, family, teaching, sourceLabel, onView }: {
   onView: (form: FormRecord) => void;
 }) {
   const [limit, setLimit] = useState(PROGRESSIVE_BATCH_SIZE);
+  const [filters, setFilters] = useState<FormFilters>({grades: [], lists: []});
+  const [picker, setPicker] = useState<"grades" | "lists" | null>(null);
+  const triggers = useRef<Partial<Record<"grades" | "lists", View | null>>>({});
+  const returnPosition = useRef<() => void>(() => {});
+  useEffect(() => {setFilters({grades: [], lists: []}); setLimit(PROGRESSIVE_BATCH_SIZE);}, [family.baseword_key]);
+  const filtered = filterRelatedForms(forms, filters);
+  const close = () => {
+    setPicker(null);
+  };
+  const clear = () => {setFilters({grades: [], lists: []}); setLimit(PROGRESSIVE_BATCH_SIZE);};
   if (!forms.length) return null;
-  const shown = visibleForms(forms, limit);
+  const shown = visibleForms(filtered, limit);
   const saved = new Set(teaching.items.find((item) => item.basewordKey === family.baseword_key)?.selectedForms);
   return (
-    <View style={styles.card}>
+    <View testID="related-forms" style={styles.card}>
       <Text accessibilityRole="header" aria-level={2} style={styles.sectionTitle}>
         Related word forms ({forms.length.toLocaleString("en")})
       </Text>
+      <View testID="form-filters" style={styles.filterRow}>
+        {(["grades", "lists"] as const).map(key => <Pressable key={key} ref={node => {triggers.current[key] = node;}}
+          testID={`form-filter-${key}`} accessibilityRole="button" aria-haspopup="dialog"
+          accessibilityLabel={`${key === "grades" ? "US grade reference" : "AWL / MSVL"} filter, ${filters[key].length ? filters[key].length + " selected" : "All"}`}
+          onPress={() => {returnPosition.current = choiceReturnPosition(triggers.current[key]); setPicker(key);}} style={styles.filterButton}>
+          <Text style={styles.fieldLabel}>{key === "grades" ? "US grade reference" : "AWL / MSVL"} ▾</Text>
+          <Text style={styles.formWord}>{filters[key].length ? `${filters[key].length} selected` : "All"}</Text>
+        </Pressable>)}
+      </View>
+      <Text accessibilityLiveRegion="polite" style={styles.formNote}>{filtered.length} of {forms.length} forms match{shown.length < filtered.length ? ` · Showing ${shown.length}` : ""}</Text>
+      {filters.grades.length || filters.lists.length ? <ActionButton compact kind="secondary" label="Clear filters" onPress={clear} /> : null}
+      {!filtered.length ? <Text style={styles.formNote}>No word forms match these filters.</Text> : null}
+      <MultiChoiceSheet visible={picker !== null} title={picker === "grades" ? "US grade reference" : "AWL / MSVL"}
+        options={picker === "grades" ? formGradeChoices(forms) : academicChoices} selected={picker ? filters[picker] : []}
+        onChange={values => {if (picker) {setFilters({...filters, [picker]: values}); setLimit(PROGRESSIVE_BATCH_SIZE);}}}
+        onClose={close} onAfterClose={() => returnPosition.current()} status={`${filtered.length} of ${forms.length} forms match`} />
       <View>
         {shown.map((form, index) => {
           const selected = saved.has(form.form);
@@ -99,10 +129,10 @@ function RelatedForms({ forms, family, teaching, sourceLabel, onView }: {
           );
         })}
       </View>
-      {shown.length < forms.length ? (
+      {shown.length < filtered.length ? (
         <ActionButton kind="secondary"
-          label={`Show ${Math.min(PROGRESSIVE_BATCH_SIZE, forms.length - limit)} more forms`}
-          onPress={() => setLimit((count) => nextBatchSize(count, forms.length, PROGRESSIVE_BATCH_SIZE))}
+          label={`Show ${Math.min(PROGRESSIVE_BATCH_SIZE, filtered.length - limit)} more forms`}
+          onPress={() => setLimit((count) => nextBatchSize(count, filtered.length, PROGRESSIVE_BATCH_SIZE))}
         />
       ) : null}
     </View>
@@ -228,6 +258,9 @@ export function WordDetailScreen({
           <DetailField label="Overall family rank" value={family.overall_frequency_order} />
           {wordParts.map(({label,value}) => <DetailField key={label} label={label} value={value} />)}
         </View>
+        {typeof family.overall_frequency_value === "number" && Number.isFinite(family.overall_frequency_value) ? (
+          <ProgressiveDisclosure title="Frequency details"><Text selectable style={styles.formNote}>Combined frequency score: {family.overall_frequency_value.toFixed(3)}. This score determines the overall family rank.</Text></ProgressiveDisclosure>
+        ) : null}
         {isOriginal && textEvidence?.context ? (
           <View style={styles.contextBox}>
             <Text style={styles.fieldLabel}>In your text</Text>
@@ -276,6 +309,9 @@ export function WordDetailScreen({
 }
 
 const styles = StyleSheet.create({
+  filterRow: {flexDirection: "row", flexWrap: "wrap", gap: 8},
+  filterButton: {flex: 1, minWidth: 120, minHeight: 70, borderWidth: 1, borderColor: colors.border,
+    borderRadius: 8, padding: 8, gap: 4, justifyContent: "space-between"},
   content: { gap: spacing.sm, padding: spacing.md, minWidth: 0 },
   back: { alignSelf: "flex-start" },
   card: { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: 14, borderWidth: 1,

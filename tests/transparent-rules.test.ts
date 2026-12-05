@@ -214,7 +214,7 @@ test("grouped text results honour first occurrence and family alphabetic order; 
   assert.equal(hkFrequencyDisplay(2001).band, "third-1k");
   assert.match(
     readFileSync("src/components/TextHighlightTools.tsx", "utf8"),
-    /policy\.layerListOptions/,
+    /policy\.multiLists/,
   );
 });
 

@@ -72,11 +72,11 @@
           "callouts": [
             [
               "Word family and HK-ELE lists",
-              "A **Word family** groups related word forms, such as **stress** and **stressed**.\nThe **HK-ELE lists** were built from four Hong Kong text collections. **90%, 95% and 98%** are their coverage targets. A badge shows which list includes this family. **Full database** means the family is outside the three lists."
+              "A **Word family** groups related word forms, such as **stress** and **stressed**.\n\nA **95% badge** means this family is on the **HK-ELE 95% list**. This list was built to cover at least **95 out of every 100 words** in each of four Hong Kong text collections, counting repeated words."
             ],
             [
               "Read the family ranks",
-              "**Overall family rank** uses British, American and Hong Kong sources; **HK family rank** uses Hong Kong sources. Both describe the whole family. Lower ranks mean more frequent families."
+              "**Overall family rank** uses British, American and Hong Kong sources; **HK family rank** uses Hong Kong sources. Both describe the whole family. Smaller rank numbers mean more frequent word families."
             ],
             [
               "Return to browsing",
@@ -150,7 +150,7 @@
           "callouts": [
             [
               "Academic Word List (AWL)",
-              "**Academic Word List (AWL)**: 570 word families frequent across academic texts, excluding West’s 2,000-word General Service List. **Listed** means membership."
+              "The **Academic Word List (AWL)** groups word families common across academic texts. **Listed** means this word form is recorded as belonging to the AWL."
             ],
             [
               "Middle School Vocabulary List (MSVL)",
@@ -186,25 +186,36 @@
           "callouts": [
             [
               "Open a related word",
-              "Scroll to **Related word forms**. Tap **stressful** to see its own information."
+              "Tap **stressful** under **Related word forms** to read its own information."
             ],
             [
               "Keep this word form",
               "Tap **Add** beside the word you want. This saves that word form, not every member of the family."
             ]
           ],
-          "note": "Tap **Show more forms** to see further members. Use the back button to return."
+          "note": ""
+        },
+        {
+          "id": "form-filters",
+          "title": "Narrow the related forms",
+          "callouts": [
+            [
+              "Filter word forms",
+              "Tap **US grade reference** or **AWL / MSVL**, tick options, then tap **Done**. **MSVL — Any subject** includes all MSVL subjects. **Clear filters** shows all forms, including those without records."
+            ]
+          ],
+          "note": "Within one filter, a word can match any selected option. With both filters, it must match a selected grade and a selected list."
         },
         {
           "id": "textbook-examples",
-          "title": "Find a textbook source",
+          "title": "Read a textbook example",
           "callouts": [
             [
-              "Textbook examples",
-              "Open **Textbook examples** for the selected word’s available textbook sources. These are examples from the collected materials, not recommended learning years."
+              "Read the sentence",
+              "**Textbook examples** shows a verified sentence with the selected word in bold and its source below. Tap **Show more examples** when available."
             ]
           ],
-          "note": ""
+          "note": "If no verified sentence is available, the app says so; available source references remain accessible."
         }
       ],
       "note": "When available, **Word origins** shows earlier forms. Use **Rate this word** for teaching feedback or **Report a problem** for an issue."
@@ -350,40 +361,51 @@
       "panels": [
         {
           "id": "check-highlights",
-          "title": "Try the HK-ELE 95% list",
+          "title": "Choose the marks you need",
           "callouts": [
             [
-              "Keep the frequency colours",
-              "Keep **HK family ranks** on **All bands** for this example. Tap this control whenever you want a different frequency group."
+              "Frequency colours",
+              "Open **HK family ranks** to choose one or more frequency bands."
             ],
             [
-              "Choose a word list",
-              "Tap **Word list**, then **HK-ELE 95% list**. The menu closes and the passage updates immediately."
+              "Word-list underlines",
+              "Open **Word lists** to choose one or more lists."
             ],
             [
-              "Add year boxes next",
-              "**Year reference** is **Off** for now. The next step shows how to add US grade boxes."
+              "Grade boxes",
+              "Open **US grade reference** to choose grades. The next step shows an example."
             ]
           ],
-          "note": "The controls show your applied choices. Changing one keeps the other two."
+          "note": ""
+        },
+        {
+          "id": "check-list-choices",
+          "title": "Choose more than one list",
+          "callouts": [
+            [
+              "Choose your lists",
+              "Keep **100 Children’s Picture Book sight words (CPB100)** selected and tick **HK-ELE 95% list**. Changes apply immediately; tap **Done** to return to the passage."
+            ]
+          ],
+          "note": "The **HK-ELE 95% list** was built to cover at least **95 out of every 100 words** in each of four Hong Kong text collections, counting repeated words."
         },
         {
           "id": "check-mark-result",
-          "title": "See what changed in the passage",
+          "title": "Read the marks in your passage",
           "callouts": [
             [
-              "Read the dotted underlines",
-              "Words on the **HK-ELE 95% list** have dotted underlines. **Invigilator** and **envelope** are outside this list, so they have no underline."
+              "Read the coloured underlines",
+              "**Some** has a two-colour underline because it belongs to both selected lists. Match the colours to the key, or tap the word for its list names."
             ],
             [
-              "Read the colours",
-              "Match each background colour to the **HK family ranks** key below. Lower ranks mean more frequent word families."
+              "Read the background colours",
+              "The **HK family ranks** key shows frequency bands. Smaller rank numbers mean more frequent word families."
             ]
           ],
           "note": ""
         }
       ],
-      "note": "**Word list** offers **HK-ELE 90% list**, **HK-ELE 95% list**, **HK-ELE 98% list**, **Academic Word List (AWL)**, **Middle School Vocabulary List (MSVL)** and **100 Children’s Picture Book sight words (CPB100)**, the default list of common words from children’s picture books. Choosing another list replaces only the underlines. Choose **No HK rank colour** or **No word-list marks** in its menu to remove that kind of mark.\n**Plain text** removes all marks. **Restore defaults** restores all rank colours and CPB100 underlines, with no year boxes."
+      "note": "**Word lists** also offers **HK-ELE 90% list**, **HK-ELE 98% list**, **Academic Word List (AWL)** and **Middle School Vocabulary List (MSVL)**. CPB100 contains common words from children’s picture books.\n**Clear selection** removes just that type of mark. **Plain text** removes all marks; **Restore defaults** restores all frequency colours and CPB100 underlines, with no grade boxes."
     },
     {
       "id": "check-year",
@@ -391,32 +413,28 @@
       "panels": [
         {
           "id": "check-us-year",
-          "title": "Choose a US grade reference",
+          "title": "Choose the grades you want",
           "callouts": [
             [
-              "Choose a US grade",
-              "Open **Year reference** and tap **Grade 3** under **US grade reference**, the expected learning grade in US schools. The passage updates immediately."
-            ],
-            [
-              "Choose the range",
-              "**Grade 3 only** includes records for Grade 3 and ranges containing it, such as **Grades 2–3**. Reopen **Year reference** and choose **Grade 3 or later** to include higher grades too."
+              "Select grades",
+              "In **US grade reference**, tick **Grade 3** and **Grade 6**, then tap **Done**. These are US learning-grade references, not your pupils’ class years."
             ]
           ],
           "note": ""
         },
         {
           "id": "check-us-result",
-          "title": "Grade 3 only: students is boxed",
+          "title": "Read the grade boxes",
           "callouts": [
             [
-              "Read the box",
-              "**Students** is boxed because its US grade reference includes Grade 3. Tap any word to open its word card."
+              "Check a matching word",
+              "**Students** is boxed because its **Grades 2–3** record includes Grade 3. A record matches if it includes any selected grade. Tap a boxed word to read its original record."
             ]
           ],
           "note": ""
         }
       ],
-      "note": "Words without a matching grade record stay unboxed. These records do not show what pupils know. Choose **No year marks** to remove boxes. Use **Edit text** to change the passage and **Check text** again."
+      "note": "All grade matches use the same box colour. Words without a matching record stay unboxed. These records do not show what pupils know. Use **Clear selection** in the grade menu to remove boxes."
     },
     {
       "id": "word-card",
@@ -458,14 +476,25 @@
           "callouts": [
             [
               "Open a related word",
-              "Scroll to **Related word forms**. Tap **stressful** to see its own information."
+              "Tap **stressful** under **Related word forms** to read its own information."
             ],
             [
               "Keep this word form",
               "Tap **Add** beside the word you want. This saves that word form, not every member of the family."
             ]
           ],
-          "note": "Tap **Show more forms** to see further members. Use the back button to return."
+          "note": ""
+        },
+        {
+          "id": "form-filters",
+          "title": "Narrow the related forms",
+          "callouts": [
+            [
+              "Filter word forms",
+              "Tap **US grade reference** or **AWL / MSVL**, tick options, then tap **Done**. **MSVL — Any subject** includes all MSVL subjects. **Clear filters** shows all forms, including those without records."
+            ]
+          ],
+          "note": "Within one filter, a word can match any selected option. With both filters, it must match a selected grade and a selected list."
         }
       ],
       "optionalTitle": "Review the word-card fields",
@@ -502,7 +531,7 @@
           "callouts": [
             [
               "Academic Word List (AWL)",
-              "**Academic Word List (AWL)**: 570 word families frequent across academic texts, excluding West’s 2,000-word General Service List. **Listed** means membership."
+              "The **Academic Word List (AWL)** groups word families common across academic texts. **Listed** means this word form is recorded as belonging to the AWL."
             ],
             [
               "Middle School Vocabulary List (MSVL)",
@@ -527,7 +556,8 @@
           "note": "When recorded, **Prefix** shows a part before the base and **Suffix** a part after it. Only recorded fields are shown."
         }
       ],
-      "note": "Open **Textbook examples** in the word’s details for available textbook sources."
+      "note": "Scroll to **Textbook examples** for available textbook sentences.",
+      "intro": "Tap a word in the passage to open its word card."
     },
     {
       "id": "coverage",
@@ -547,7 +577,7 @@
             ],
             [
               "Review words outside the list",
-              "Tap **Highlight 2 words outside the list** to underline **invigilator** and **envelope**; other colours and boxes stay on. Check whether pupils know these words and need them to understand the passage. Explain them if needed."
+              "Tap **Highlight 2 words outside the list** to add grey underlines to **invigilator** and **envelope**, keeping your other marks. Check whether pupils know these words and need them to understand the passage. Explain them if needed."
             ]
           ],
           "note": ""

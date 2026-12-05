@@ -43,7 +43,16 @@ interface Option<T> {
   label: string;
 }
 
+export interface MultiSettings { ranks: readonly string[]; lists: readonly string[]; grades: readonly string[] }
+export interface ListMark { value: string; label: string; short: string; colour: string }
 declare const policy: {
+  multiDefaults: MultiSettings;
+  multiPlain: MultiSettings;
+  multiLists: readonly ListMark[];
+  gradeLabel(grade: string): string;
+  underlineStyle(lists: readonly ListMark[]): string;
+  multiMarks(settings: MultiSettings, facts: Omit<LayerFacts, "inList"> & {membership: Record<CoverageTarget, boolean>}):
+    {rank: HighlightBand | null; lists: ListMark[]; year: boolean};
   layerDefaults: Readonly<LayerSettings>;
   layerPlain: Readonly<LayerSettings>;
   layerListOptions: readonly Option<LayerSettings["list"]>[];

@@ -9,7 +9,7 @@ export function FamilyListBadges({ family, showOutside = true }: { family: Famil
     <View style={styles.group}>
       {lists.length ? <Text style={styles.plain}>HK-ELE lists</Text> : null}
       {lists.length ? lists.map(list => <Text key={list} accessibilityLabel={"HK-ELE "+list+"% list"} style={styles.badge}>{list}%</Text>)
-        : <Text style={styles.plain}>Full database</Text>}
+        : <Text style={styles.plain}>Outside HK-ELE lists</Text>}
     </View>
   );
 }

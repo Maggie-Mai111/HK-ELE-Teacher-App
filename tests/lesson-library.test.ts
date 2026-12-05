@@ -203,7 +203,7 @@ test("library writes use a new key; legacy keys and session-only answers are not
 
 test("long passage list comparison returns to the reader without a second teaching list", () => {
   const screen = readFileSync("src/screens/CheckTextScreen.tsx", "utf8");
-  assert.match(screen, /onOutside=[\s\S]*?list:"outside"/);
+  assert.match(screen, /onOutside=[\s\S]*?`outside:\$\{coverageTarget\}`/);
   assert.doesNotMatch(screen, /Words to explain|<PreteachPanel/);
   assert.match(screen, /onRevealSection\(readerRef.current\)/);
   const app = readFileSync("App.tsx", "utf8");

@@ -11,7 +11,7 @@ export type GuideTopic = keyof typeof guideTopics;
 export const guideLabel = (topic: GuideTopic) => guideTopics[topic] + " guide";
 type Callout = string[];
 interface Panel { id: string; title: string; callouts: Callout[]; note: string }
-interface Step { id: string; title: string; panels: Panel[]; optional?: Panel[]; optionalTitle?: string; explanation?: Callout[]; note?: string; listLink?: boolean }
+interface Step { id: string; title: string; intro?: string; panels: Panel[]; optional?: Panel[]; optionalTitle?: string; explanation?: Callout[]; note?: string; listLink?: boolean }
 export const guideSteps: Record<GuideTopic, Step[]> = content;
 const captures = captureData as Record<string, {width:number;height:number;markers:{left:number;top:number;width:number;height:number;badge?:"above-end"}[]}>;
 const percent = (n:number) => `${n}%` as DimensionValue;
@@ -52,6 +52,7 @@ export function WorkedExample({topic,stepIndex,onListHelp}:{topic:GuideTopic;ste
   const step=guideSteps[topic][stepIndex]!;
   return <View style={styles.content}>
     <Text accessibilityRole="header" aria-level={2} accessibilityLiveRegion="polite" style={styles.title}>{step.title}</Text>
+    {step.intro ? <Text style={styles.note}><Copy text={step.intro}/></Text>:null}
     {step.panels.map(panel=><Figure key={panel.id} panel={panel}/>)}
     {step.explanation ? <Notes items={step.explanation} lettered={false}/>:null}
     {step.optional ? <><ActionButton kind="secondary" label={expanded ? "Hide extra example" : step.optionalTitle!} onPress={()=>setExpanded(!expanded)}/>

@@ -1,354 +1,95 @@
-import { useEffect, useRef, useState, type RefObject } from "react";
-import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useRef, useState, type RefObject } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { choiceReturnPosition } from "./choiceReturnPosition";
 import type { ResolvedOccurrence } from "../domain/hkele";
 import type { CoverageTarget } from "../services/coverageLists";
-import { readerLayerMarks } from "../services/readerHighlights";
-import policy, { type LayerSettings } from "../services/reader_highlight_policy.js";
+import { readerMultiMarks } from "../services/readerHighlights";
+import policy, { type MultiSettings } from "../services/reader_highlight_policy.js";
 import { colors } from "../theme/tokens";
-import { ActionButton } from "./ActionButton";
+import { MultiChoiceSheet } from "./MultiChoiceSheet";
 import { HighlightedText } from "./HighlightedText";
 
 interface Props {
-  text: string;
-  results: ResolvedOccurrence[];
-  settings: LayerSettings;
-  onChange: (s: LayerSettings) => void;
-  coverageTarget: CoverageTarget;
-  onWordPress: (item: ResolvedOccurrence, labels: string[]) => void;
+  text: string; results: ResolvedOccurrence[]; settings: MultiSettings; onChange: (s: MultiSettings) => void;
+  coverageTarget: CoverageTarget; onWordPress: (item: ResolvedOccurrence, labels: string[]) => void;
   resultRef: RefObject<View | null>;
 }
-type Picker = "rank" | "list" | "yearSource";
-const titles = { rank: "HK family ranks", list: "Word list", yearSource: "Year reference" };
-const grades = Array.from({ length: 13 }, (_, i) => ({
-  value: String(i),
-  label: i ? `Grade ${i}` : "Kindergarten",
-}));
-
-export function TextHighlightTools({
-  text,
-  results,
-  settings,
-  onChange,
-  coverageTarget,
-  onWordPress,
-  resultRef,
-}: Props) {
+type Picker = "ranks" | "lists" | "grades";
+const titles = {ranks: "HK family ranks", lists: "Word lists", grades: "US grade reference"};
+const selectionUnits = {ranks: "band", lists: "list", grades: "grade"};
+const ids = {ranks: "rank", lists: "list", grades: "yearSource"};
+const options = {
+  ranks: policy.rankBands.map(b => ({value: b.value, label: `HK ranks ${b.label}`, colour: b.background})),
+  lists: policy.multiLists,
+  grades: Array.from({length: 13}, (_, i) => ({value: String(i), label: policy.gradeLabel(String(i))})),
+};
+export function TextHighlightTools({text, results, settings, onChange, coverageTarget, onWordPress, resultRef}: Props) {
   const [picker, setPicker] = useState<Picker | null>(null);
-  const triggerRefs = useRef<Partial<Record<Picker, View | null>>>({});
-  useEffect(() => {
-    setPicker(null);
-  }, [settings]);
-  const counts = results.reduce(
-    (n, item) => {
-      const m = readerLayerMarks(item, settings);
-      return {
-        rank: n.rank + Number(Boolean(m.rank)),
-        list: n.list + Number(m.list),
-        yearSource: n.yearSource + Number(m.year),
-      };
-    },
-    { rank: 0, list: 0, yearSource: 0 },
-  );
+  const triggers = useRef<Partial<Record<Picker, View | null>>>({});
+  const returnPosition = useRef<() => void>(() => {});
+  const counts = results.reduce((n, item) => {
+    const m = readerMultiMarks(item, settings);
+    return {ranks: n.ranks + Number(Boolean(m.rank)), lists: n.lists + Number(m.lists.length > 0), grades: n.grades + Number(m.year)};
+  }, {ranks: 0, lists: 0, grades: 0});
   const close = () => {
-    const trigger = picker ? triggerRefs.current[picker] : null;
     setPicker(null);
-    setTimeout(() => {
-      if (Platform.OS === "web")
-        (trigger as unknown as { focus?: (o: { preventScroll: boolean }) => void })?.focus?.({
-          preventScroll: true,
-        });
-      else trigger?.focus();
-    }, 0);
   };
-  const apply = (value: LayerSettings) => {
-    onChange(value);
-    close();
+  const full = (key: Picker) => options[key].filter(o => settings[key].includes(o.value)).map(o => o.label).join(", ") || "Off";
+  const summary = (key: Picker) => {
+    const values = settings[key];
+    if (!values.length) return "Off";
+    if (key === "ranks") return values.length === 6 ? "All bands" : values.length > 1 ? `${values.length} bands` : policy.rankBands.find(b => b.value === values[0])!.label;
+    if (key === "grades") return values.length > 1 ? `${values.length} grades` : policy.gradeLabel(values[0]!);
+    const names = policy.multiLists.filter(o => values.includes(o.value)).map(o => o.short);
+    return names.join(" + ").length <= 17 ? names.join(" + ") : `${values.length} lists`;
   };
-  const open = (key: Picker) => {
-    setPicker(key);
-  };
-  const fullLabel = (key: Picker) =>
-    key === "rank"
-      ? policy.rankOptions.find((x) => x.value === settings.rank)!.label
-      : key === "list"
-        ? policy.layerListLabel(settings)
-        : policy.layerYearLabel(settings);
-  const shortLabel = (key: Picker) =>
-    key === "rank"
-      ? settings.rank === "all"
-        ? "All bands"
-        : settings.rank === "off"
-          ? "Off"
-          : policy.rankBands.find((x) => x.value === settings.rank)!.label
-      : key === "list"
-        ? settings.list === "none"
-          ? "Off"
-          : settings.list === "cpb"
-            ? "CPB100"
-            : settings.list === "outside"
-              ? `Outside HK-ELE ${settings.outsideTarget}%`
-              : ["awl", "msvl"].includes(settings.list)
-                ? settings.list.toUpperCase()
-                : `HK-ELE ${settings.list}% list`
-        : settings.yearSource === "none"
-          ? "Off"
-          : settings.yearSource === "hk"
-            ? `HK · ${settings.hkYear}${settings.yearMatch === "later" ? " or later" : " only"}`
-            : settings.usGrade === "0"
-              ? `US · K ${settings.yearMatch === "later" ? "or later" : "only"}`
-              : `US · Grade ${settings.usGrade} ${settings.yearMatch === "later" ? "or later" : "only"}`;
-  const active = (key: Picker) =>
-    key === "rank"
-      ? settings.rank !== "off"
-      : key === "list"
-        ? settings.list !== "none"
-        : settings.yearSource !== "none";
-  const choice = (label: string, selected: boolean, onPress: () => void, compact = false) => (
-    <Pressable
-      key={label}
-      accessibilityRole="radio"
-      accessibilityLabel={label}
-      aria-checked={selected}
-      accessibilityState={{ selected, checked: selected }}
-      onPress={onPress}
-      style={[styles.option, compact && styles.gridOption, selected && styles.selected]}
-    >
-      <Text style={styles.optionText}>
-        {selected ? "✓ " : ""}
-        {label}
-      </Text>
-    </Pressable>
-  );
-  return (
-    <View style={styles.container}>
-      <View testID="highlight-tools" style={styles.tools}>
-        <Text accessibilityRole="header" aria-level={3} style={styles.title}>
-          ✎ Highlight words
-        </Text>
-        <View style={styles.controls} accessibilityLiveRegion="polite">
-          {(["rank", "list", "yearSource"] as const).map((key) => (
-            <Pressable
-              key={key}
-              testID={`highlight-choice-${key}`}
-              ref={(node) => {
-                triggerRefs.current[key] = node;
-              }}
-              accessibilityRole="button"
-              aria-haspopup="dialog"
-              accessibilityLabel={`${titles[key]}, ${fullLabel(key)}, ${counts[key]} words marked`}
-              onPress={() => open(key)}
-              style={[styles.control, active(key) && styles.active]}
-            >
-              <Text style={styles.label}>{titles[key]} ▾</Text>
-              <Text
-                style={[
-                  styles.value,
-                  active(key) &&
-                    (key === "rank"
-                      ? styles.colour
-                      : key === "list"
-                        ? styles.underline
-                        : styles.outline),
-                ]}
-              >
-                {shortLabel(key)}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
-        <View style={styles.actions}>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => apply(policy.layerPlain)}
-            style={styles.textButton}
-          >
-            <Text style={styles.link}>Plain text</Text>
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => apply(policy.layerDefaults)}
-            style={styles.textButton}
-          >
-            <Text style={styles.link}>Restore defaults</Text>
-          </Pressable>
-        </View>
+  const activeOptions = picker === "lists" ? options.lists.filter(o => !o.value.startsWith("outside:") || o.value === `outside:${coverageTarget}` || settings.lists.includes(o.value)) : picker ? options[picker] : [];
+  return <View style={styles.container}>
+    <View testID="highlight-tools" style={styles.tools}>
+      <Text accessibilityRole="header" aria-level={3} style={styles.title}>✎ Highlight words</Text>
+      <View style={styles.controls}>
+        {(["ranks", "lists", "grades"] as const).map(key => <Pressable key={key}
+          testID={`highlight-choice-${ids[key]}`} ref={node => {triggers.current[key] = node;}}
+          accessibilityRole="button" aria-haspopup="dialog"
+          accessibilityLabel={`${titles[key]}, ${full(key)}, ${counts[key]} words marked`}
+          onPress={() => {returnPosition.current = choiceReturnPosition(triggers.current[key]); setPicker(key);}} style={[styles.control, settings[key].length > 0 && styles.active]}>
+          <Text style={styles.label}>{titles[key]} ▾</Text>
+          <Text style={[styles.value, settings[key].length > 0 && (key === "ranks" ? styles.colour : key === "lists" ? styles.underline : styles.outline)]}>{summary(key)}</Text>
+        </Pressable>)}
       </View>
-      <View ref={resultRef} testID="mark-result">
-        <View testID="marked-passage">
-          <HighlightedText
-            text={text}
-            results={results}
-            settings={settings}
-            coverageTarget={coverageTarget}
-            onWordPress={onWordPress}
-          />
-        </View>
+      <View style={styles.actions}>
+        <Pressable accessibilityRole="button" onPress={() => onChange(policy.multiPlain)} style={styles.textButton}><Text style={styles.link}>Plain text</Text></Pressable>
+        <Pressable accessibilityRole="button" onPress={() => onChange(policy.multiDefaults)} style={styles.textButton}><Text style={styles.link}>Restore defaults</Text></Pressable>
       </View>
-      <Modal visible={picker !== null} transparent animationType="fade" onRequestClose={close}>
-        <View style={styles.backdrop}>
-          <Pressable accessible={false} onPress={close} style={StyleSheet.absoluteFill} />
-          <View
-            role="dialog"
-            accessibilityViewIsModal
-            accessibilityLabel={picker ? titles[picker] : "Highlight choice"}
-            style={styles.sheet}
-          >
-            <View style={styles.heading}>
-              <Text accessibilityRole="header" style={styles.title}>
-                {picker ? titles[picker] : ""}
-              </Text>
-              <ActionButton compact kind="secondary" label="Close choices" onPress={close} />
-            </View>
-            <ScrollView style={styles.scroll} contentContainerStyle={styles.options}>
-              {picker === "rank" ? (
-                <View accessibilityRole="radiogroup" accessibilityLabel="Frequency colours">
-                  {policy.rankOptions.map((o) =>
-                    choice(o.label, settings.rank === o.value, () =>
-                      apply({ ...settings, rank: o.value }),
-                    ),
-                  )}
-                </View>
-              ) : null}
-              {picker === "list" ? (
-                <View accessibilityRole="radiogroup" accessibilityLabel="Word-list underlines">
-                  {policy.layerListOptions.map((o) =>
-                    choice(
-                      o.value === "outside" ? `Outside the HK-ELE ${coverageTarget}% list` : o.label,
-                      settings.list === o.value &&
-                        (o.value !== "outside" || settings.outsideTarget === coverageTarget),
-                      () =>
-                        apply({
-                          ...settings,
-                          list: o.value,
-                          ...(o.value === "outside" ? { outsideTarget: coverageTarget } : {}),
-                        }),
-                    ),
-                  )}
-                </View>
-              ) : null}
-              {picker === "yearSource" ? (
-                <>
-                  {choice("No year marks", settings.yearSource === "none", () =>
-                    apply({ ...settings, yearSource: "none", hkYear: "", usGrade: "" }),
-                  )}
-                  <View testID="year-us-choices" style={styles.conditions}>
-                    <Text accessibilityRole="header" style={styles.label}>
-                      US grade reference
-                    </Text>
-                    <View
-                      style={styles.grid}
-                      accessibilityRole="radiogroup"
-                      accessibilityLabel="US grade"
-                    >
-                      {grades.map((o) =>
-                        choice(
-                          o.label,
-                          settings.yearSource === "us" && settings.usGrade === o.value,
-                          () =>
-                            apply({
-                              ...settings,
-                              yearSource: "us",
-                              usGrade: o.value,
-                              hkYear: "",
-                              yearMatch: settings.yearSource === "us" ? settings.yearMatch : "only",
-                            }),
-                          true,
-                        ),
-                      )}
-                    </View>
-                    {settings.yearSource === "us" ? (
-                      <View testID="us-year-match-options" style={styles.actions}
-                        accessibilityRole="radiogroup" accessibilityLabel="US grade range">
-                        {(["only", "later"] as const).map((value) => choice(
-                          `${settings.usGrade === "0" ? "Kindergarten" : "Grade " + settings.usGrade}${value === "only" ? " only" : " or later"}`,
-                          settings.yearMatch === value,
-                          () => apply({ ...settings, yearMatch: value }), true,
-                        ))}
-                      </View>
-                    ) : null}
-                  </View>
-                </>
-              ) : null}
-            </ScrollView>
-            <Text style={styles.hint}>Choose an option to update the passage.</Text>
-          </View>
-        </View>
-      </Modal>
     </View>
-  );
+    <View ref={resultRef} testID="mark-result"><View testID="marked-passage">
+      <HighlightedText text={text} results={results} settings={settings} coverageTarget={coverageTarget} onWordPress={onWordPress} />
+    </View></View>
+    <MultiChoiceSheet visible={picker !== null} title={picker ? titles[picker] : "Highlight words"}
+      options={activeOptions} selected={picker ? settings[picker] : []}
+      onChange={values => {
+        if (!picker) return;
+        const addedOutside = picker === "lists" ? values.find(value => value.startsWith("outside:") && !settings.lists.includes(value)) : undefined;
+        const selected = addedOutside ? values.filter(value => !value.startsWith("outside:") || value === addedOutside)
+          : picker === "grades" ? [...values].sort((a, b) => Number(a) - Number(b)) : values;
+        onChange({...settings, [picker]: selected});
+      }} onClose={close} onAfterClose={() => returnPosition.current()}
+      selectAll={picker === "ranks"}
+      status={picker ? `${settings[picker].length} ${selectionUnits[picker]}${settings[picker].length === 1 ? "" : "s"} · ${counts[picker]} ${counts[picker] === 1 ? "word" : "words"} marked` : ""} />
+  </View>;
 }
 const styles = StyleSheet.create({
-  container: { gap: 10, minWidth: 0 },
-  tools: {
-    gap: 6,
-    padding: 8,
-    borderWidth: 1,
-    borderColor: "#8EBAAA",
-    borderRadius: 12,
-    backgroundColor: "#F1F7F3",
-  },
-  title: { fontSize: 18, lineHeight: 24, fontWeight: "700", color: colors.primary },
-  controls: { flexDirection: "row", gap: 6 },
-  control: {
-    flex: 1,
-    minWidth: 0,
-    minHeight: 88,
-    paddingHorizontal: 2,
-    paddingVertical: 6,
-    gap: 6,
-    justifyContent: "space-between",
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 7,
-  },
-  active: { borderColor: "#8EBAAA" },
-  label: { fontSize: 14, lineHeight: 19, fontWeight: "700", color: colors.ink },
-  value: { fontSize: 14, lineHeight: 20, color: colors.primary, alignSelf: "flex-start" },
-  colour: { backgroundColor: "#e1f0e7" },
-  underline: {
-    textDecorationLine: "underline",
-    textDecorationStyle: "dotted",
-    textDecorationColor: "#5d3890",
-  },
-  outline: { borderWidth: 1, borderColor: "#795018", borderRadius: 3, paddingHorizontal: 2 },
-  actions: { flexDirection: "row", gap: 6, flexWrap: "wrap" },
-  textButton: { minHeight: 44, paddingHorizontal: 6, justifyContent: "center" },
-  link: { fontSize: 14, lineHeight: 20, color: colors.primary, fontWeight: "600" },
-  backdrop: {
-    flex: 1,
-    justifyContent: "flex-end",
-    alignItems: "center",
-    backgroundColor: "rgba(0,0,0,0.4)",
-  },
-  sheet: {
-    width: "100%",
-    maxWidth: 500,
-    maxHeight: "85%",
-    padding: 12,
-    paddingBottom: 24,
-    gap: 10,
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
-    backgroundColor: colors.surface,
-  },
-  heading: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8 },
-  scroll: { flexShrink: 1 },
-  options: { gap: 12, paddingBottom: 8 },
-  option: {
-    minHeight: 44,
-    padding: 10,
-    marginBottom: 6,
-    justifyContent: "center",
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 7,
-    backgroundColor: colors.surface,
-  },
-  optionText: { fontSize: 16, lineHeight: 22, color: colors.ink },
-  selected: { backgroundColor: colors.primarySoft, borderColor: colors.primary },
-  grid: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
-  gridOption: { flexGrow: 1, flexBasis: "29%", minWidth: 68 },
-  conditions: { gap: 6 },
-  hint: { fontSize: 14, lineHeight: 20, color: colors.muted },
+  container: {gap: 10, minWidth: 0},
+  tools: {gap: 6, padding: 8, borderWidth: 1, borderColor: "#8EBAAA", borderRadius: 12, backgroundColor: "#F1F7F3"},
+  title: {fontSize: 18, lineHeight: 24, fontWeight: "700", color: colors.primary},
+  controls: {flexDirection: "row", gap: 6, flexWrap: "wrap"},
+  control: {flex: 1, minWidth: 75, minHeight: 88, paddingHorizontal: 3, paddingVertical: 6, gap: 6,
+    justifyContent: "space-between", backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 7},
+  active: {borderColor: "#8EBAAA"}, label: {fontSize: 14, lineHeight: 19, fontWeight: "700", color: colors.ink},
+  value: {fontSize: 14, lineHeight: 20, color: colors.primary, alignSelf: "flex-start"},
+  colour: {backgroundColor: "#e1f0e7"}, underline: {borderBottomWidth: 3, borderBottomColor: "#6d3294"},
+  outline: {borderWidth: 1, borderColor: "#795018", borderRadius: 3, paddingHorizontal: 2},
+  actions: {flexDirection: "row", gap: 6, flexWrap: "wrap"},
+  textButton: {minHeight: 44, paddingHorizontal: 6, justifyContent: "center"},
+  link: {fontSize: 14, lineHeight: 20, color: colors.primary, fontWeight: "600"},
 });

@@ -1,3 +1,5 @@
+import listChoices from "../../assets/guide/check-list-choices.png";
+import formFilters from "../../assets/guide/form-filters.png";
 import textbookExamples from "../../assets/guide/textbook-examples.png";
 import meaningImage from "../../assets/guide/word-meaning.png";
 import type { ImageSourcePropType } from "react-native";
@@ -34,6 +36,8 @@ export const guideImages: Record<string, ImageSourcePropType> = {
   "find-family": image3,
   "find-results": image4,
   "card-years": image5,
+  "check-list-choices": listChoices,
+  "form-filters": formFilters,
   "textbook-examples": textbookExamples,
   "card-ranks": image6,
   "card-lists": image7,

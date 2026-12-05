@@ -1,7 +1,19 @@
 import type { ResolvedOccurrence } from "../domain/hkele";
 import { occurrenceInCoverage, type CoverageTarget } from "./coverageLists";
 import { matchCpb100 } from "./cpbService";
-import policy, { type HighlightSettings, type LayerSettings } from "./reader_highlight_policy.js";
+import policy, { type HighlightSettings, type LayerSettings, type MultiSettings } from "./reader_highlight_policy.js";
+
+export function readerMultiMarks(item: ResolvedOccurrence, settings: MultiSettings) {
+  const candidate = item.status === "RESOLVED" && item.owners.length === 1 ? item.owners[0] : null;
+  const owner = candidate && !candidate.blocked && !candidate.display_blocked ? candidate : null;
+  const form = owner?.matched_form_evidence;
+  return policy.multiMarks(settings, {
+    rank: owner?.current_hk_frequency_rank ?? null,
+    membership: {"90": occurrenceInCoverage(item, "90"), "95": occurrenceInCoverage(item, "95"), "98": occurrenceInCoverage(item, "98")},
+    cpb: Boolean(matchCpb100(item.surface)), awl: form?.awl, msvl: form?.msvl,
+    usGrade: form?.external_level_reference,
+  });
+}
 
 export function readerMarks(
   item: ResolvedOccurrence,
