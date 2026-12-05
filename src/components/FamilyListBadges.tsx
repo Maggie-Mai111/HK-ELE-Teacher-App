@@ -7,7 +7,8 @@ export function FamilyListBadges({ family, showOutside = true }: { family: Famil
   if (!lists.length && !showOutside) return null;
   return (
     <View style={styles.group}>
-      {lists.length ? lists.map(list => <Text key={list} accessibilityLabel={list+"% core list"} style={styles.badge}>{list}%</Text>)
+      {lists.length ? <Text style={styles.plain}>HK-ELE lists</Text> : null}
+      {lists.length ? lists.map(list => <Text key={list} accessibilityLabel={"HK-ELE "+list+"% list"} style={styles.badge}>{list}%</Text>)
         : <Text style={styles.plain}>Full database</Text>}
     </View>
   );

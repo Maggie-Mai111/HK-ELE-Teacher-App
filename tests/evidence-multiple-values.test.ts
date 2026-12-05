@@ -5,7 +5,7 @@ import { evidenceKind, evidenceTokenValues } from "../src/services/evidenceToken
 test("word-card and table fields use the same evidence categories", () => {
   assert.equal(evidenceKind("Prefix"), "affix");
   assert.equal(evidenceKind("Suffix"), "affix");
-  assert.equal(evidenceKind("First seen in HK textbooks"), "textbook");
+  assert.equal(evidenceKind("First seen in HK English textbooks"), "textbook");
   assert.equal(evidenceKind("US grade reference"), "external");
   assert.equal(evidenceKind("Overall family rank"), null);
 });

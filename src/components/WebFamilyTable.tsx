@@ -13,10 +13,9 @@ import { evidenceKind } from "../services/evidenceTokens";
 const STORAGE_KEY = "hkele-phase1v-columns-v1";
 const columns = [
   ["family", "Word family", 170],
-  ["status", "Word list", 150],
+  ["status", "HK-ELE lists", 150],
   ["overall", "Overall family rank", 125],
   ["hk", "HK family rank / band", 155],
-  ["first_seen", "First seen in HK textbooks", 155],
   ["external", "US grade reference", 185],
   ["academic", "Academic Word List (AWL)", 125],
   ["subjects", "Middle School Vocabulary List (MSVL)", 210],
@@ -67,8 +66,6 @@ function cellValue(key: ColumnKey, family: DisplayedWordRow): string {
           .filter(Boolean)
           .join(" · ") || "—"
       );
-    case "first_seen":
-      return display(family.displayedForm.firstSeen);
     case "external":
       return display(family.displayedForm.external);
     case "academic":
@@ -176,7 +173,6 @@ export function WebFamilyTable({ families, isAdded, onAdd, onOpen, canAdd = true
                       { width },
                       key === "family" && styles.wordCell,
                       (key === "overall" || key === "hk") && styles.rankCell,
-                      key === "first_seen" && styles.textbookCell,
                       key === "external" && styles.externalCell,
                     ]}
                   >

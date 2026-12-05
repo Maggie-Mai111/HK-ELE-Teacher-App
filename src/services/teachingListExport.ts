@@ -22,7 +22,6 @@ const columns = [
   "Overall family rank",
   "HK family rank",
   "HK family frequency band",
-  "First seen in HK textbooks",
   "US grade reference",
   "Data version",
   "Earlier teaching depth",
@@ -54,7 +53,6 @@ function row(
     item.derived.overall_frequency_order ?? "",
     item.derived.current_hk_frequency_rank ?? "",
     item.derived.current_hk_frequency_band ?? "",
-    item.derived.textbook_first_seen_level ?? (item.recordType === "compound" ? "" : "—"),
     teacherLevelLabel(item.derived.external_level_reference_display) ?? (item.recordType === "compound" ? "" : "—"),
     item.dataVersion,
     item.status,
@@ -173,7 +171,7 @@ function sheetXml(items: TeachingListItem[], lessonTitle = "", teacherFacing = f
     const teacherColumns = new Set([
       "Order", "Selected words", "Teaching notes", "Word family", "Word list",
       "Overall family rank", "HK family rank", "HK family frequency band",
-      "First seen in HK textbooks", "US grade reference",
+      "US grade reference",
     ]);
     if (items.some(item => item.connections.trim())) teacherColumns.add("Related words or example");
     const keep = values[0]!.map((label, index) => teacherColumns.has(String(label)) ? index : -1).filter(index => index >= 0);

@@ -38,13 +38,13 @@ test("legacy lesson export reads the selected form's grade without rewriting the
   assert.deepEqual(item!.selectedForms,old.selectedForms);
   assert.equal(item!.notes,old.notes);assert.equal(item!.customOrder,2);
   const csv=teachingListToCsv([item!],"Teacher QA");
-  assert.match(csv,/US grade reference/);assert.match(csv,/P5,Grade 6/);
+  assert.match(csv,/US grade reference/);assert.match(csv,/,Grade 6,/);assert.doesNotMatch(csv,/First seen in HK|,P5,/);
   assert.doesNotMatch(csv,/�|6–7|8–9/);
   assert.match(csv,/Check a text/);
   assert.equal(teachingListToMarkdown([item!]),teachingListToMarkdown([old]));
   const sheet=strFromU8(unzipSync(teachingListToXlsx([item!]))["xl/worksheets/sheet1.xml"]!);
   assert.match(sheet,/Grade 6/);assert.doesNotMatch(sheet,/�|Grades 6/);
-  assert.match(sheet,/autoFilter ref="A1:R2"/);
+  assert.match(sheet,/autoFilter ref="A1:Q2"/);
 }));
 
 test("multiple selected forms keep individual grades, textbook levels, spelling and order",async()=>withData(async repository=>{

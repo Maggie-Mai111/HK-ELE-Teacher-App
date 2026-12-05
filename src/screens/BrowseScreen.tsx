@@ -1,7 +1,8 @@
+import { WordListPicker } from "../components/WordListPicker";
 import { expressionLabel } from "../services/compoundPresentation";
 import {downloadListWorkbook} from "../services/listWorkbook";
 import {WordViewSelector} from "../components/WordViewSelector";
-import {getWordView, setWordView, viewCounts, type WordView} from "../services/wordView";
+import {getWordView, setWordView, type WordView} from "../services/wordView";
 import { FullDatabaseDownload } from "../components/FullDatabaseDownload";
 import { ProgressiveDisclosure } from "../components/ProgressiveDisclosure";
 import { useAppDimensions } from "../components/useAppDimensions";
@@ -57,9 +58,9 @@ interface Props {
 
 const scopes: Array<[BrowseScope, string]> = [
   ["full", "All entries"],
-  ["core", "90% list"],
-  ["core95", "95% list"],
-  ["core98", "98% list"],
+  ["core", "HK-ELE 90% list"],
+  ["core95", "HK-ELE 95% list"],
+  ["core98", "HK-ELE 98% list"],
 ];
 const sorts: Array<[BrowseSort, string]> = [
   ["overall", "Overall family rank"],
@@ -70,7 +71,7 @@ const sorts: Array<[BrowseSort, string]> = [
 function searchStatus(result: SurfaceSearchResult): string {
   if (result.status === "REGISTERED_EXPRESSION") return `${expressionLabel(result.expression ?? undefined)} found`;
   if (result.status === "FULL_DATABASE_CHECK_UNAVAILABLE") return "Connect to check more words";
-  if (result.status === "UNMATCHED") return "No automatic match for this spelling.";
+  if (result.status === "UNMATCHED") return "No automatic match for this word form.";
   if (result.status === "AMBIGUOUS") return "Choose a word family";
   if (result.status === "REGISTERED_GRAMMATICAL_RELATION") return "Grammar word";
   return "Check the sentence";
@@ -120,13 +121,14 @@ export function BrowseScreen({ repository, lookupRepository, teaching, onOpenFam
   const [moreFiltersOpen, setMoreFiltersOpen] = useState(false);
   const [editRequestNonce, setEditRequestNonce] = useState(0);
   const [batchMessage, setBatchMessage] = useState("");
-  const listTarget=scope==="core98"?"98":scope==="core95"?"95":scope==="core"?"90":null;
+  const [downloadScope, setDownloadScope] = useState<BrowseScope>("full");
+  const listTarget=downloadScope==="core98"?"98":downloadScope==="core95"?"95":downloadScope==="core"?"90":null;
   const [listDownloading,setListDownloading]=useState<WordView | null>(null);
   const [listDownloadMessage,setListDownloadMessage]=useState("");
-  const scopeRef=useRef(scope);scopeRef.current=scope;
+  const scopeRef=useRef(downloadScope);scopeRef.current=downloadScope;
   const downloadList = async (view: WordView) => {
     if (!listTarget) return;
-    const selected = scope;
+    const selected = downloadScope;
     setListDownloading(view);
     setListDownloadMessage("");
     try {
@@ -341,7 +343,7 @@ export function BrowseScreen({ repository, lookupRepository, teaching, onOpenFam
           onPress={() => void searchNow()}
         />
       </View>
-      {guide && !guideResults ? <GuideHint title="Look up a word" body="Tap Search. Your spelling appears first, with related forms below." onFinish={guide.onFinish} /> : null}
+      {guide && !guideResults ? <GuideHint title="Look up a word" body="Tap Search. Your word appears first, with related forms below." onFinish={guide.onFinish} /> : null}
       {state.searchActive && search ? (
         <>
           <View accessibilityLiveRegion="polite" ref={resultSummaryRef} style={styles.resultSummary} tabIndex={-1}>
@@ -379,7 +381,7 @@ export function BrowseScreen({ repository, lookupRepository, teaching, onOpenFam
             <Text style={styles.label}>Connect to the internet or update your offline download to check compounds.</Text>
           ) : null}
           {guide && guideResults ? (
-            <GuideHint title={lookupSelected ? "Keep a word" : "Open the word card"} body={lookupSelected ? "Open Selected words to use this spelling in your lesson." : "Tap the spelling to open its word card. Tap Add to keep it in Selected words."}
+            <GuideHint title={lookupSelected ? "Keep a word" : "Open the word card"} body={lookupSelected ? "Open Selected words to use this word in your lesson." : "Tap the word to open its word card. Tap Add to keep it in Selected words."}
               finish={lookupSelected} onFinish={guide.onFinish}>
               {lookupSelected && onOpenSelectedWords ? <ActionButton label="Open Selected words" onPress={onOpenSelectedWords} /> : null}
             </GuideHint>
@@ -405,23 +407,13 @@ export function BrowseScreen({ repository, lookupRepository, teaching, onOpenFam
         repository={repository}
       />
       <View ref={searchOptionsRef} style={styles.filterBody} tabIndex={-1}>
-        <WordViewSelector onToggle={changeBrowseView}>
-          <Text style={styles.label}>Word list</Text>
-          <View accessibilityLabel="Word list" style={styles.chips}>
-            {scopes.map(([value, label]) => (
-              <ChoiceChip
-                key={value}
-                label={label}
-                onPress={() => selectScope(value)}
-                selected={scope === value}
-              />
-            ))}
-          </View>
-          {listTarget ? <Text style={styles.label}>{viewCounts()[listTarget].toLocaleString()} word families</Text> : null}
+        <WordViewSelector onToggle={changeBrowseView} />
+        {resultMode === "browse" ? <WordListPicker value={scope} onChange={selectScope} removable /> : null}
           <ProgressiveDisclosure title="Excel downloads">
+            <WordListPicker label="Download list" value={downloadScope} onChange={setDownloadScope} />
             {listTarget ? (
               <>
-                <Text style={styles.label}>Download the {listTarget}% list</Text>
+                <Text style={styles.label}>Download the HK-ELE {listTarget}% list</Text>
                 {(["all", "familiar"] as const).map(view => {
                   const file = listDownloads.exports[`${view}-${listTarget}`];
                   const label = view === "all" ? "All forms (.xlsx)" : "Familiar forms (.xlsx)";
@@ -440,12 +432,7 @@ export function BrowseScreen({ repository, lookupRepository, teaching, onOpenFam
               </>
             ) : <FullDatabaseDownload repository={lookupRepository} />}
           </ProgressiveDisclosure>
-          <ProgressiveDisclosure title="Which list should I use?">
-            <Text style={styles.muted}>90% gives you a shorter list to plan vocabulary teaching. 95% and 98% are reading research reference points for supported and more independent reading.</Text>
-            <Text style={styles.muted}>Knowing 95 of every 100 words leaves about 5 unfamiliar. Knowing 98 leaves about 2.</Text>
-            <Text style={styles.muted}>The list percentages are coverage targets in the Hong Kong text collections used to build the lists. Your class may know a different set of words.</Text>
-          </ProgressiveDisclosure>
-        </WordViewSelector>
+
       </View>
       {!state.searchActive ? (
         <View ref={manualFiltersRef} style={styles.moreFilters} tabIndex={-1}>

@@ -7,7 +7,7 @@ export const subjectTokens = [
   ["Social Studies and History", "social"],
 ] as const;
 export function evidenceKind(label: string): EvidenceTokenKind | null {
-  if (label === "First seen in HK textbooks") return "textbook";
+  if (label === "First seen in HK English textbooks") return "textbook";
   if (label === "US grade reference") return "external";
   if (label === "Academic Word List (AWL)") return "academic";
   if (label === "Prefix" || label === "Suffix") return "affix";

@@ -28,15 +28,15 @@
       "optional": [
         {
           "id": "find-ai",
-          "title": "Search by root, year or rank",
+          "title": "Search by root or rank",
           "callouts": [
             [
               "Describe your request",
-              "For example: “Find words with the root act.” You can also describe a textbook year or frequency rank. Topic searches are an additional option."
+              "For example: “Find words with the root act.” You can also describe a prefix or frequency rank. Topic searches are an additional option."
             ],
             [
               "Try a condition",
-              "Tap **Root: act**, **In textbooks by P2** or **Top 1,000 in HK** to fill an example you can change."
+              "Tap **Root: act** or **Top 1,000 in HK** to fill an example you can change."
             ],
             [
               "Review the request",
@@ -71,8 +71,8 @@
           "title": "Read the family information",
           "callouts": [
             [
-              "Word family and lists",
-              "A **Word family** groups related word forms, such as **stress** and **stressed**. A **95%** badge means this family is on the **95% list**. The **Choose a word list** step explains the three lists."
+              "Word family and HK-ELE lists",
+              "A **Word family** groups related word forms, such as **stress** and **stressed**.\nThe **HK-ELE lists** were built from four Hong Kong text collections. **90%, 95% and 98%** are their coverage targets. A badge shows which list includes this family. **Full database** means the family is outside the three lists."
             ],
             [
               "Read the family ranks",
@@ -108,13 +108,20 @@
       "title": "Read a word card",
       "panels": [
         {
-          "id": "card-years",
-          "title": "Read the two year references",
+          "id": "word-meaning",
+          "title": "Look up the meaning",
           "callouts": [
             [
-              "HK textbook record",
-              "**First seen in HK textbooks** is the earliest record of this word form in the sampled HK textbooks. Here it is **P5**. **P** means Primary; **S** means Secondary."
-            ],
+              "Look up this word",
+              "Tap **Meaning in Wiktionary ↗** to open this word’s English entry in your browser. Your search or passage stays open."
+            ]
+          ],
+          "note": ""
+        },
+        {
+          "id": "card-years",
+          "title": "Read the US grade reference",
+          "callouts": [
             [
               "US grade reference",
               "**Grade 6** is the expected learning grade in US schools, based on first-language English vocabulary research."
@@ -179,7 +186,7 @@
           "callouts": [
             [
               "Open a related word",
-              "Scroll to **Related word forms**. Tap **stressful** to see its own information. Stressed is first recorded at **P5**, but stressful at **P6**."
+              "Scroll to **Related word forms**. Tap **stressful** to see its own information."
             ],
             [
               "Keep this word form",
@@ -187,21 +194,32 @@
             ]
           ],
           "note": "Tap **Show more forms** to see further members. Use the back button to return."
+        },
+        {
+          "id": "textbook-examples",
+          "title": "Find a textbook source",
+          "callouts": [
+            [
+              "Textbook examples",
+              "Open **Textbook examples** for the selected word’s available textbook sources. These are examples from the collected materials, not recommended learning years."
+            ]
+          ],
+          "note": ""
         }
       ],
       "note": "When available, **Word origins** shows earlier forms. Use **Rate this word** for teaching feedback or **Report a problem** for an issue."
     },
     {
       "id": "find-lists",
-      "title": "Choose a word list",
+      "title": "Filter by word list",
       "panels": [
         {
           "id": "find-lists",
           "title": "Choose the vocabulary list",
           "callouts": [
             [
-              "Open the list choices",
-              "In **Find words**, open **Word options** and choose **All entries** or one of the three lists. From search results, **Browse options** takes you to **Word options**."
+              "Filter the browsing results",
+              "Tap **HK-ELE lists** above the results and choose **HK-ELE 90% list**, **HK-ELE 95% list** or **HK-ELE 98% list**. Choose **All entries**, or tap **×** beside the filter, to remove it."
             ]
           ],
           "note": ""
@@ -209,19 +227,19 @@
       ],
       "explanation": [
         [
-          "90% list",
+          "HK-ELE 90% list",
           "A compact teaching list of common words for lessons and review."
         ],
         [
-          "95% list",
+          "HK-ELE 95% list",
           "A reference for guided reading. Knowing about **95 in 100 words** can support a basic understanding with guidance."
         ],
         [
-          "98% list",
+          "HK-ELE 98% list",
           "A reference for independent reading. Knowing about **98 in 100 words** gives students a better chance of understanding a passage well enough to read on their own."
         ]
       ],
-      "note": "These percentages are targets used to build the lists, not measures of your students’ understanding. **Check a text** checks the words in your own passage."
+      "note": "These percentages are targets used to build the lists, not measures of your students’ understanding. **Check a text** checks the words in your own passage. From search results, choose **Back to word list** to browse and filter."
     },
     {
       "id": "find-versions",
@@ -261,7 +279,7 @@
           "note": ""
         }
       ],
-      "note": "Open **Excel downloads** in **Word options** to choose a file for your list and its All forms or Familiar forms version."
+      "note": "Open **Excel downloads**, then choose **Download list** and an **All forms** or **Familiar forms** file. This does not change your browsing filter."
     }
   ],
   "check": [
@@ -332,7 +350,7 @@
       "panels": [
         {
           "id": "check-highlights",
-          "title": "Try the 95% list",
+          "title": "Try the HK-ELE 95% list",
           "callouts": [
             [
               "Keep the frequency colours",
@@ -340,11 +358,11 @@
             ],
             [
               "Choose a word list",
-              "Tap **Word list**, then **95% list**. The menu closes and the passage updates immediately."
+              "Tap **Word list**, then **HK-ELE 95% list**. The menu closes and the passage updates immediately."
             ],
             [
               "Add year boxes next",
-              "**Year reference** is **Off** for now. The next step shows how to add year boxes."
+              "**Year reference** is **Off** for now. The next step shows how to add US grade boxes."
             ]
           ],
           "note": "The controls show your applied choices. Changing one keeps the other two."
@@ -355,74 +373,40 @@
           "callouts": [
             [
               "Read the dotted underlines",
-              "Words on the **95% list** have dotted underlines. **Invigilator** and **envelope** are outside this list, so they have no underline."
+              "Words on the **HK-ELE 95% list** have dotted underlines. **Invigilator** and **envelope** are outside this list, so they have no underline."
             ],
             [
               "Read the colours",
               "Match each background colour to the **HK family ranks** key below. Lower ranks mean more frequent word families."
             ]
           ],
-          "note": "**Plain text** removes all marks. **Restore defaults** restores all rank colours and CPB100 underlines, with no year boxes."
+          "note": ""
         }
       ],
-      "note": "**Word list** offers **90% list**, **95% list**, **98% list**, **Academic Word List (AWL)**, **Middle School Vocabulary List (MSVL)** and **100 Children’s Picture Book sight words (CPB100)**, the default list of common words from children’s picture books. Choosing another list replaces only the underlines. Choose **No HK rank colour** or **No word-list marks** in its menu to remove that kind of mark."
+      "note": "**Word list** offers **HK-ELE 90% list**, **HK-ELE 95% list**, **HK-ELE 98% list**, **Academic Word List (AWL)**, **Middle School Vocabulary List (MSVL)** and **100 Children’s Picture Book sight words (CPB100)**, the default list of common words from children’s picture books. Choosing another list replaces only the underlines. Choose **No HK rank colour** or **No word-list marks** in its menu to remove that kind of mark.\n**Plain text** removes all marks. **Restore defaults** restores all rank colours and CPB100 underlines, with no year boxes."
     },
     {
       "id": "check-year",
-      "title": "Highlight by year",
+      "title": "Highlight by grade",
       "panels": [
         {
-          "id": "check-year",
-          "title": "Choose an HK textbook year",
-          "callouts": [
-            [
-              "Choose the reference",
-              "Tap **Year reference**, then **First seen in HK textbooks**. This uses the earliest record of each word form in the sampled textbooks."
-            ],
-            [
-              "Choose the year and range",
-              "Choose **P5**. **P5 only** matches P5 records; **P5 or later** includes later years."
-            ],
-            [
-              "Show the result",
-              "Tap **Show in text** to apply. **Cancel** closes the panel without changing the passage."
-            ]
-          ],
-          "note": ""
-        },
-        {
-          "id": "check-year-result",
-          "title": "P5 only: stressed is boxed",
-          "callouts": [
-            [
-              "Read the box",
-              "**Stressed** is boxed because its earliest HK textbook record is P5. The colours and 95% list underlines stay on."
-            ]
-          ],
-          "note": ""
-        },
-        {
           "id": "check-us-year",
-          "title": "Or use a US grade reference",
+          "title": "Choose a US grade reference",
           "callouts": [
             [
-              "Change the reference",
-              "Open **Year reference** and choose **US grade reference**, a separate reference for the expected learning grade in US schools."
+              "Choose a US grade",
+              "Open **Year reference** and tap **Grade 3** under **US grade reference**, the expected learning grade in US schools. The passage updates immediately."
             ],
             [
-              "Choose a grade",
-              "Choose **Grade 3**. This also matches ranges containing Grade 3, such as **Grades 2–3**."
-            ],
-            [
-              "Show the result",
-              "Tap **Show in text**. This replaces only the HK year boxes."
+              "Choose the range",
+              "**Grade 3 only** includes records for Grade 3 and ranges containing it, such as **Grades 2–3**. Reopen **Year reference** and choose **Grade 3 or later** to include higher grades too."
             ]
           ],
           "note": ""
         },
         {
           "id": "check-us-result",
-          "title": "Grade 3: students is boxed",
+          "title": "Grade 3 only: students is boxed",
           "callouts": [
             [
               "Read the box",
@@ -432,12 +416,23 @@
           "note": ""
         }
       ],
-      "note": "Words without the selected year or grade record stay unboxed. These records do not show what pupils know. To remove boxes, choose **No year marks**, then **Show in text**. Use **Edit text** to change the passage and **Check text** again."
+      "note": "Words without a matching grade record stay unboxed. These records do not show what pupils know. Choose **No year marks** to remove boxes. Use **Edit text** to change the passage and **Check text** again."
     },
     {
       "id": "word-card",
       "title": "Open a word in context",
       "panels": [
+        {
+          "id": "word-meaning",
+          "title": "Look up the meaning",
+          "callouts": [
+            [
+              "Look up this word",
+              "Tap **Meaning in Wiktionary ↗** to open this word’s English entry in your browser. Your search or passage stays open."
+            ]
+          ],
+          "note": ""
+        },
         {
           "id": "check-context",
           "title": "Use the word in this passage",
@@ -463,7 +458,7 @@
           "callouts": [
             [
               "Open a related word",
-              "Scroll to **Related word forms**. Tap **stressful** to see its own information. Stressed is first recorded at **P5**, but stressful at **P6**."
+              "Scroll to **Related word forms**. Tap **stressful** to see its own information."
             ],
             [
               "Keep this word form",
@@ -477,12 +472,8 @@
       "optional": [
         {
           "id": "card-years",
-          "title": "Read the two year references",
+          "title": "Read the US grade reference",
           "callouts": [
-            [
-              "HK textbook record",
-              "**First seen in HK textbooks** is the earliest record of this word form in the sampled HK textbooks. Here it is **P5**. **P** means Primary; **S** means Secondary."
-            ],
             [
               "US grade reference",
               "**Grade 6** is the expected learning grade in US schools, based on first-language English vocabulary research."
@@ -536,11 +527,11 @@
           "note": "When recorded, **Prefix** shows a part before the base and **Suffix** a part after it. Only recorded fields are shown."
         }
       ],
-      "note": "When available, **Word origins** shows earlier forms. Use **Rate this word** for teaching feedback or **Report a problem** for an issue."
+      "note": "Open **Textbook examples** in the word’s details for available textbook sources."
     },
     {
       "id": "coverage",
-      "title": "Compare with a word list",
+      "title": "Compare with an HK-ELE list",
       "panels": [
         {
           "id": "coverage",
@@ -548,7 +539,7 @@
           "callouts": [
             [
               "Choose a list",
-              "Under **Compare with a word list**, choose **90%**, **95%** or **98%**. The starting choice is **95%**."
+              "Under **Compare with an HK-ELE list**, choose **90%**, **95%** or **98%**. The starting choice is **95%**."
             ],
             [
               "Read the two percentages",
@@ -562,7 +553,7 @@
           "note": ""
         }
       ],
-      "note": "For the full explanation of the three lists, use **Find words → Choose a word list**.",
+      "note": "For the full explanation of the three lists, use **Find words → Filter by word list**.",
       "listLink": true
     },
     {

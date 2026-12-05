@@ -26,7 +26,6 @@ test("full AI index covers all 167784 A-main families with the A-main 1625 Core 
   assert.equal(families.filter((f) => Boolean(f.candidate_member)).length, 1625);
   const context = { families, cpbFamilyKeys: new Set(projection.cpb100FamilyKeys) };
   const filters = [
-    { scope: "full", earliestObservedTo: "P2", limit: 10, sort: "overall" },
     { scope: "full", hkBands: ["HK Top 1k"], limit: 10, sort: "hk" },
     { scope: "full", root: "act", limit: 100, sort: "overall" },
   ] as const;
@@ -34,10 +33,10 @@ test("full AI index covers all 167784 A-main families with the A-main 1625 Core 
     filters.map((f) => executeAiFilter(context, f).matchedBeforeLimit),
     VERIFIED_AI_QUICK_EXAMPLES.map((f) => f.verifiedMatchCount),
   );
-  const fullRoot = executeAiFilter(context, filters[2]);
+  const fullRoot = executeAiFilter(context, filters[1]);
   assert.ok(fullRoot.families.some((f) => !f.candidate_member && !f.reference_member));
   assert.equal(
-    executeAiFilter(context, { ...filters[2], scope: "candidate" }).matchedBeforeLimit,
+    executeAiFilter(context, { ...filters[1], scope: "candidate" }).matchedBeforeLimit,
     6,
   );
   const fabric = families.find((f) => f.baseword_key === "fabric")!;

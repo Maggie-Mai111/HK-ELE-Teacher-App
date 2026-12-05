@@ -1,3 +1,4 @@
+import { retired, retiredResult } from "../services/ai_request_guard";
 import { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
@@ -12,7 +13,7 @@ import {
 import { aiRuntimeConfiguration } from "../config/runtime";
 import { aiEvidenceForms, loadAiFormEvidence } from "../services/aiFormEvidence";
 import { filterAiWordEvidence, hasAiWordConditions } from "../services/aiFormFilter";
-import type { AiFilterResult } from "../domain/aiFilterSchema";
+import { validateAiFilterResult, type AiFilterResult } from "../domain/aiFilterSchema";
 import { VERIFIED_AI_QUICK_EXAMPLES } from "../domain/verifiedAiExamples";
 import type { BrowseScope, HkeleRepository } from "../domain/hkele";
 import { getAnonymousSessionId } from "../services/anonymousSession";
@@ -103,7 +104,8 @@ export function AiFilterAssistant({
       setOnline(false);
       return;
     }
-    if (!aiRuntimeConfiguration.configured || !turnstileToken || !anonymousSessionId) {
+    const localResult = retired(query) ? retiredResult(query) : null;
+    if (!localResult && (!aiRuntimeConfiguration.configured || !turnstileToken || !anonymousSessionId)) {
       setError("Please finish the verification below, then try again.");
       return;
     }
@@ -113,14 +115,14 @@ export function AiFilterAssistant({
     const controller = new AbortController();
     pendingRequest.current = controller;
     try {
-      const raw = await interpretAiFilter(
+      const raw = localResult ? validateAiFilterResult(localResult) : await interpretAiFilter(
         {
           query: teacherAiInterpreterQuery(query),
           locale: /[\u3400-\u9fff]/u.test(query) ? "zh-HK" : "en-HK",
           surface: "browse",
           semanticSearch: true,
         },
-        { turnstileToken, anonymousSessionId },
+        { turnstileToken: turnstileToken!, anonymousSessionId: anonymousSessionId! },
         { signal: controller.signal },
       );
       if (!controller.signal.aborted && browseIsCurrent())
@@ -219,7 +221,7 @@ export function AiFilterAssistant({
           <Text style={styles.description}>
             {scope === "full"
               ? "Search all entries in this vocabulary set."
-              : `Search the ${scope === "core98" ? "98% list" : scope === "core95" ? "95% list" : "90% list"} in this vocabulary set.`}
+              : `Search the ${scope === "core98" ? "HK-ELE 98% list" : scope === "core95" ? "HK-ELE 95% list" : "HK-ELE 90% list"} in this vocabulary set.`}
           </Text>
           <TextInput
             accessibilityLabel="Describe the words to find"
@@ -236,7 +238,7 @@ export function AiFilterAssistant({
             style={styles.input}
             value={query}
           />
-          <Text style={styles.description}>Your request goes to the AI service. Leave out classroom text and student names.</Text>
+          <Text style={styles.description}>Requests that need AI are sent to the AI service. Leave out classroom text and student names.</Text>
           <Text style={styles.quickTitle}>Try an example</Text>
           <View style={styles.actions}>
             {VERIFIED_AI_QUICK_EXAMPLES.map((example) => (
@@ -258,7 +260,7 @@ export function AiFilterAssistant({
           ) : null}
           <View style={styles.actions}>
             <ActionButton
-              disabled={!online || busy || !query.trim() || !turnstileToken || !anonymousSessionId}
+              disabled={!online || busy || !query.trim() || (!retired(query) && (!turnstileToken || !anonymousSessionId))}
               label={busy ? "Preparing your search…" : "Review search"}
               onPress={() => void interpret()}
             />
@@ -297,7 +299,7 @@ export function AiFilterAssistant({
                 <Text key={condition} style={styles.condition}>• {condition}</Text>
               ))}
               {interpretation.status === "needs_clarification" ? (
-                <Text style={styles.question}>{interpretation.clarifyingQuestion || "Which words would you like to find?"}</Text>
+                <Text style={styles.question}>{interpretation.summary}{"\n"}{interpretation.clarifyingQuestion || "Which words would you like to find?"}</Text>
               ) : null}
               {interpretation.warnings
                 .filter((warning) => !/^No filters? (?:was|were) applied\.?$/i.test(warning))
@@ -308,8 +310,7 @@ export function AiFilterAssistant({
                 ))}
               {interpretation.status === "unsupported" ? (
                 <Text style={styles.error}>
-                  We can't search for that information yet. Try one of the examples or search for a
-                  word above.
+                  {interpretation.summary || "We can't search for that information yet. Try one of the examples or search for a word above."}
                 </Text>
               ) : null}
               {interpretation.status === "ready" ? (

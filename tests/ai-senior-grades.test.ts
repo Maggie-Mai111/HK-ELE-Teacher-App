@@ -6,7 +6,6 @@ import { AI_FILTER_GRADES, validateAiFilterConditions } from "../src/domain/aiFi
 import { interpretAiFilter } from "../src/services/aiFilterClient.js";
 import { aiEvidenceForms, type AiFormEvidence } from "../src/services/aiFormEvidence.js";
 import { matchesAiWord, filterAiWordEvidence } from "../src/services/aiFormFilter.js";
-import { describeAiFilterConditions } from "../src/services/aiFilterExecutor.js";
 import { setWordView } from "../src/services/wordView.js";
 import type { FamilyRecord, FormRecord } from "../src/domain/hkele.js";
 import { handleRequest, type WorkerEnv } from "../worker/src/index.js";
@@ -121,7 +120,7 @@ test("actual AI evidence retains navigation-only flags and excludes those forms 
   assert.equal(checked, 23);
 });
 
-test("client and both Worker environments retain S4–S6 requests and responses end to end", async () => {
+test("client and both Worker environments decline retired textbook-year searches", async () => {
   const cases = [
     ["Find words first seen in S4", { earliestObservedFrom: "S4", earliestObservedTo: "S4" }],
     ["Find words first seen in S5", { earliestObservedFrom: "S5", earliestObservedTo: "S5" }],
@@ -166,8 +165,8 @@ test("client and both Worker environments retain S4–S6 requests and responses 
         providerCalls++;
         const body = JSON.parse(String(init?.body));
         assert.equal(body.messages[1].content, query);
-        assert.match(body.messages[0].content, /S3 \| S4 \| S5 \| S6/);
-        assert.match(body.messages[0].content, /not curriculum, proficiency or difficulty equivalence/);
+        assert.match(body.messages[0].content, /HK textbook years are source references/);
+        assert.match(body.messages[0].content, /not search or learning-grade filters/);
         return Response.json({ choices: [{ message: { content: JSON.stringify(ready) } }] });
       };
       const result = await interpretAiFilter(
@@ -189,9 +188,9 @@ test("client and both Worker environments retain S4–S6 requests and responses 
             ),
         },
       );
-      assert.deepEqual(result.filters, ready.filters);
+      assert.equal(result.status, 'unsupported'); assert.equal(result.filters, null);
       assert.equal(providerCalls, 1);
-      assert.ok(describeAiFilterConditions(result.filters!).some((text) => /S[456]/.test(text)));
+
     }
   }
 });

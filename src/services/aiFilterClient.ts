@@ -9,6 +9,7 @@ import {
 import { aiRuntimeConfiguration } from "../config/runtime";
 import { interpretAiFilterFixture } from "./aiFilterFixture";
 import { AI_OFFLINE_MESSAGE, isAiNetworkOnline } from "./aiConnectivity";
+import { guard } from "./ai_request_guard";
 
 export type AiFilterClientErrorCode =
   "OFFLINE" | "NOT_CONFIGURED" | "RATE_LIMITED" | "SERVICE_UNAVAILABLE" | "INVALID_RESPONSE";
@@ -91,7 +92,7 @@ export async function interpretAiFilter(
         "We couldn't complete the search. Try again or search for a word instead.",
       );
     try {
-      return validateAiFilterResult(await response.json());
+      return guard(checked.query, validateAiFilterResult(await response.json()));
     } catch {
       throw new AiFilterClientError(
         "INVALID_RESPONSE",

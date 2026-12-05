@@ -119,3 +119,11 @@ test("US grade matching respects source ranges and rejects missing or malformed 
  assert.equal(policy.includesUsGrade("Kindergarten–Grade 1","1"),true);
  assert.equal(policy.includesUsGrade("Kindergarten–Grade 1","2"),false);
 });
+
+test("US later ranges match higher grades while only includes the selected grade",()=>{
+ const settings={...policy.layerDefaults,yearSource:"us" as const,usGrade:"3",yearMatch:"later" as const};
+ for(const label of ["Grades 2–3","Grade 3","Grades 4–5","Grade 12–College"])assert.equal(policy.layerMarks(settings,{rank:1,inList:true,cpb:true,awl:0,msvl:null,usGrade:label}).year,true);
+ for(const label of [null,"Grade 2","Kindergarten–Grade 1"])assert.equal(policy.layerMarks(settings,{rank:1,inList:true,cpb:true,awl:0,msvl:null,usGrade:label}).year,false);
+ assert.equal(policy.includesUsGrade("Grades 4–5","3","only"),false);
+ assert.equal(policy.includesUsGrade("Grade 12–College","12","only"),true);
+});

@@ -10,8 +10,8 @@ const SESSION = "123e4567-e89b-42d3-a456-426614174000";
 const SECURITY = { turnstileToken: "fresh-test-token", anonymousSessionId: SESSION };
 const ready = {
   status: "ready",
-  summary: "10 words first observed by P4",
-  filters: { scope: "inclusive_reference", earliestObservedTo: "P4", limit: 10, sort: "overall" },
+  summary: "10 words with root act",
+  filters: { scope: "inclusive_reference", root: "act", limit: 10, sort: "overall" },
   clarifyingQuestion: null,
   warnings: [],
 };
@@ -20,7 +20,7 @@ test("client sends a fresh security envelope, validates response and never sends
   let received: Record<string, unknown> | null = null;
   let receivedAuthorization = false;
   const result = await interpretAiFilter(
-    { query: "Find ten words by P4", locale: "en-HK", surface: "browse" },
+    { query: "Find ten words with root act", locale: "en-HK", surface: "browse" },
     SECURITY,
     {
       endpoint: "https://worker.example/api/ai/interpret-filter",
@@ -79,7 +79,7 @@ test("client fails closed for missing protection, offline, 429 and unknown respo
 test("offline AI makes no request; reconnecting waits for an explicit retry of the same query", async () => {
   let online = false;
   let calls = 0;
-  const request = { query: "Find ten words by P4", locale: "en-HK", surface: "browse" } as const;
+  const request = { query: "Find ten words with root act", locale: "en-HK", surface: "browse" } as const;
   const options = {
     endpoint: "https://worker.example/api/ai/interpret-filter",
     isOnline: () => online,

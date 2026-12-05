@@ -216,7 +216,7 @@ test("client and real Worker handlers accept US conditions and clarification wit
             status: "needs_clarification",
             summary: "Choose the grade source",
             filters: null,
-            clarifyingQuestion: "Use HK textbook records or the US grade reference?",
+            clarifyingQuestion: "Do you mean the US grade reference?",
             warnings: [],
           };
       const env: WorkerEnv = {
@@ -240,8 +240,8 @@ test("client and real Worker handlers accept US conditions and clarification wit
           });
         const body = JSON.parse(String(init?.body));
         assert.equal(body.messages[1].content, query);
-        assert.match(body.messages[0].content, /US Grade 7/);
-        assert.match(body.messages[0].content, /Full database IS supported/);
+        assert.match(body.messages[0].content, /US 'Grade 10'/);
+        assert.match(body.messages[0].content, /Full database and all three percentage lists ARE supported/);
         assert.doesNotMatch(body.messages[0].content, /full database is not supported/i);
         return Response.json({ choices: [{ message: { content: JSON.stringify(response) } }] });
       };
@@ -261,8 +261,8 @@ test("client and real Worker handlers accept US conditions and clarification wit
             ),
         },
       );
-      assert.deepEqual(result, response);
+      if (bounds && "earliestObservedFrom" in bounds) { assert.equal(result.status,"unsupported"); assert.equal(result.filters,null); } else assert.deepEqual(result, response);
     }
   assert.match(SYSTEM_PROMPT, /26 choices/);
-  assert.match(SYSTEM_PROMPT, /S1=7, S4=10, S6=12/);
+  assert.match(SYSTEM_PROMPT, /Never convert HK school years to US grades/);
 });

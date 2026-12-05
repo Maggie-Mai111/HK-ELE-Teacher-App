@@ -1,5 +1,5 @@
 export interface VerifiedAiQuickExample {
-  id: "grade" | "hk_band" | "root";
+  id: "hk_band" | "root";
   label: string;
   query: string;
   verifiedMatchCount: number;
@@ -8,13 +8,6 @@ export interface VerifiedAiQuickExample {
 
 // Registered A-main data: Full database by default, with Core-list counts checked separately.
 export const VERIFIED_AI_QUICK_EXAMPLES: readonly VerifiedAiQuickExample[] = Object.freeze([
-  {
-    id: "grade",
-    label: "In textbooks by P2",
-    query: "Find 10 words first observed by P2 or earlier, sorted by overall rank",
-    verifiedMatchCount: 1367,
-    verifiedCoreMatchCount: 787,
-  },
   {
     id: "hk_band",
     label: "Top 1,000 in HK",

@@ -7,10 +7,6 @@
     "family": "stress",
     "records": [
       {
-        "label": "First seen in HK textbooks",
-        "value": "P5"
-      },
-      {
         "label": "US grade reference",
         "value": "Grade 6"
       },

@@ -19,11 +19,6 @@ interface Props {
 }
 type Picker = "rank" | "list" | "yearSource";
 const titles = { rank: "HK family ranks", list: "Word list", yearSource: "Year reference" };
-const sources = [
-  { value: "none", label: "No year marks" },
-  { value: "hk", label: "First seen in HK textbooks" },
-  { value: "us", label: "US grade reference" },
-] as const;
 const grades = Array.from({ length: 13 }, (_, i) => ({
   value: String(i),
   label: i ? `Grade ${i}` : "Kindergarten",
@@ -38,16 +33,11 @@ export function TextHighlightTools({
   onWordPress,
   resultRef,
 }: Props) {
-  const [draft, setDraft] = useState<LayerSettings>(settings);
   const [picker, setPicker] = useState<Picker | null>(null);
   const triggerRefs = useRef<Partial<Record<Picker, View | null>>>({});
   useEffect(() => {
-    setDraft(settings);
     setPicker(null);
   }, [settings]);
-  const valid =
-    draft.yearSource === "none" ||
-    (draft.yearSource === "hk" ? Boolean(draft.hkYear) : draft.usGrade !== "");
   const counts = results.reduce(
     (n, item) => {
       const m = readerLayerMarks(item, settings);
@@ -75,7 +65,6 @@ export function TextHighlightTools({
     close();
   };
   const open = (key: Picker) => {
-    setDraft(settings);
     setPicker(key);
   };
   const fullLabel = (key: Picker) =>
@@ -97,17 +86,17 @@ export function TextHighlightTools({
           : settings.list === "cpb"
             ? "CPB100"
             : settings.list === "outside"
-              ? `Outside ${settings.outsideTarget}%`
+              ? `Outside HK-ELE ${settings.outsideTarget}%`
               : ["awl", "msvl"].includes(settings.list)
                 ? settings.list.toUpperCase()
-                : `${settings.list}% list`
+                : `HK-ELE ${settings.list}% list`
         : settings.yearSource === "none"
           ? "Off"
           : settings.yearSource === "hk"
-            ? `${settings.hkYear}${settings.yearMatch === "later" ? " or later" : " only"}`
+            ? `HK · ${settings.hkYear}${settings.yearMatch === "later" ? " or later" : " only"}`
             : settings.usGrade === "0"
-              ? "US · K"
-              : `US · Grade ${settings.usGrade}`;
+              ? `US · K ${settings.yearMatch === "later" ? "or later" : "only"}`
+              : `US · Grade ${settings.usGrade} ${settings.yearMatch === "later" ? "or later" : "only"}`;
   const active = (key: Picker) =>
     key === "rank"
       ? settings.rank !== "off"
@@ -208,12 +197,7 @@ export function TextHighlightTools({
               <Text accessibilityRole="header" style={styles.title}>
                 {picker ? titles[picker] : ""}
               </Text>
-              <ActionButton
-                compact
-                kind="secondary"
-                label={picker === "yearSource" ? "Cancel" : "Close choices"}
-                onPress={close}
-              />
+              <ActionButton compact kind="secondary" label="Close choices" onPress={close} />
             </View>
             <ScrollView style={styles.scroll} contentContainerStyle={styles.options}>
               {picker === "rank" ? (
@@ -229,7 +213,7 @@ export function TextHighlightTools({
                 <View accessibilityRole="radiogroup" accessibilityLabel="Word-list underlines">
                   {policy.layerListOptions.map((o) =>
                     choice(
-                      o.value === "outside" ? `Outside the ${coverageTarget}% list` : o.label,
+                      o.value === "outside" ? `Outside the HK-ELE ${coverageTarget}% list` : o.label,
                       settings.list === o.value &&
                         (o.value !== "outside" || settings.outsideTarget === coverageTarget),
                       () =>
@@ -244,81 +228,49 @@ export function TextHighlightTools({
               ) : null}
               {picker === "yearSource" ? (
                 <>
-                  <View accessibilityRole="radiogroup" accessibilityLabel="Year reference">
-                    {sources.map((o) =>
-                      choice(o.label, draft.yearSource === o.value, () =>
-                        setDraft({ ...draft, yearSource: o.value }),
-                      ),
-                    )}
-                  </View>
-                  {draft.yearSource !== "none" ? (
-                    <View testID="year-conditions" style={styles.conditions}>
-                      <Text style={styles.label}>
-                        {draft.yearSource === "hk" ? "Year" : "Grade"}
-                      </Text>
-                      <View
-                        style={styles.grid}
-                        accessibilityRole="radiogroup"
-                        accessibilityLabel={draft.yearSource === "hk" ? "Year" : "Grade"}
-                      >
-                        {draft.yearSource === "hk"
-                          ? policy.classYears
-                              .filter((o) => o.value)
-                              .map((o) =>
-                                choice(
-                                  o.value,
-                                  draft.hkYear === o.value,
-                                  () => setDraft({ ...draft, hkYear: o.value }),
-                                  true,
-                                ),
-                              )
-                          : grades.map((o) =>
-                              choice(
-                                o.label,
-                                draft.usGrade === o.value,
-                                () => setDraft({ ...draft, usGrade: o.value }),
-                                true,
-                              ),
-                            )}
-                      </View>
-                      {draft.yearSource === "hk" ? (
-                        <View
-                          style={styles.actions}
-                          accessibilityRole="radiogroup"
-                          accessibilityLabel="Match"
-                        >
-                          {(["only", "later"] as const).map((value) =>
-                            choice(
-                              `${draft.hkYear || "Selected year"}${value === "only" ? " only" : " or later"}`,
-                              draft.yearMatch === value,
-                              () => setDraft({ ...draft, yearMatch: value }),
-                              true,
-                            ),
-                          )}
-                        </View>
-                      ) : null}
+                  {choice("No year marks", settings.yearSource === "none", () =>
+                    apply({ ...settings, yearSource: "none", hkYear: "", usGrade: "" }),
+                  )}
+                  <View testID="year-us-choices" style={styles.conditions}>
+                    <Text accessibilityRole="header" style={styles.label}>
+                      US grade reference
+                    </Text>
+                    <View
+                      style={styles.grid}
+                      accessibilityRole="radiogroup"
+                      accessibilityLabel="US grade"
+                    >
+                      {grades.map((o) =>
+                        choice(
+                          o.label,
+                          settings.yearSource === "us" && settings.usGrade === o.value,
+                          () =>
+                            apply({
+                              ...settings,
+                              yearSource: "us",
+                              usGrade: o.value,
+                              hkYear: "",
+                              yearMatch: settings.yearSource === "us" ? settings.yearMatch : "only",
+                            }),
+                          true,
+                        ),
+                      )}
                     </View>
-                  ) : null}
+                    {settings.yearSource === "us" ? (
+                      <View testID="us-year-match-options" style={styles.actions}
+                        accessibilityRole="radiogroup" accessibilityLabel="US grade range">
+                        {(["only", "later"] as const).map((value) => choice(
+                          `${settings.usGrade === "0" ? "Kindergarten" : "Grade " + settings.usGrade}${value === "only" ? " only" : " or later"}`,
+                          settings.yearMatch === value,
+                          () => apply({ ...settings, yearMatch: value }), true,
+                        ))}
+                      </View>
+                    ) : null}
+                  </View>
                 </>
               ) : null}
             </ScrollView>
-            {picker === "yearSource" ? (
-              <ActionButton
-                label="Show in text"
-                disabled={!valid}
-                onPress={() =>
-                  apply({
-                    ...settings,
-                    yearSource: draft.yearSource,
-                    hkYear: draft.hkYear,
-                    usGrade: draft.usGrade,
-                    yearMatch: draft.yearMatch,
-                  })
-                }
-              />
-            ) : (
-              <Text style={styles.hint}>Choose an option to update the passage.</Text>
-            )}
+            <Text style={styles.hint}>Choose an option to update the passage.</Text>
           </View>
         </View>
       </Modal>

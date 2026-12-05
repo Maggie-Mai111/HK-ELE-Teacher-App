@@ -15,7 +15,13 @@
     "src/services/**/*.ts",
     "src/services/reader_highlight_policy.js",
     "src/config/**/*.ts",
-    "worker/src/**/*.ts"
+    "worker/src/**/*.ts",
+    "src/services/hk_year_request.js",
+    "src/services/ai_request_guard.js"
   ],
-  "exclude": ["node_modules", "dist", ".test-dist"]
+  "exclude": [
+    "node_modules",
+    "dist",
+    ".test-dist"
+  ]
 }

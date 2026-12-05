@@ -37,25 +37,25 @@ export function describeAiFilterConditions(
 ): string[] {
   const descriptions = [
     scope === "core98"
-      ? "Search in: 98% core list"
+      ? "Search in: HK-ELE 98% list"
       : scope === "core95"
-      ? "Search in: 95% core list"
+      ? "Search in: HK-ELE 95% list"
       : scope === "core"
-        ? "Search in: 90% core list"
+        ? "Search in: HK-ELE 90% list"
         : filters.scope === "full"
           ? "Search in: All entries"
           : filters.scope === "candidate"
-            ? "Search in: HK-ELE Word List"
+            ? "Search in: HK-ELE 90% list"
             : "Search in: saved words",
   ];
   if (filters.semanticQuery) descriptions.push(`Looking for: ${filters.semanticQuery}`);
   if (filters.earliestObservedFrom || filters.earliestObservedTo) {
     descriptions.push(
       filters.earliestObservedFrom && filters.earliestObservedTo
-        ? `First seen in HK textbooks: ${filters.earliestObservedFrom}–${filters.earliestObservedTo}`
+        ? `First seen in HK English textbooks: ${filters.earliestObservedFrom}–${filters.earliestObservedTo}`
         : filters.earliestObservedFrom
-          ? `First seen in HK textbooks: ${filters.earliestObservedFrom} or later`
-          : `First seen in HK textbooks: ${filters.earliestObservedTo} or earlier`,
+          ? `First seen in HK English textbooks: ${filters.earliestObservedFrom} or later`
+          : `First seen in HK English textbooks: ${filters.earliestObservedTo} or earlier`,
     );
   }
   const range = (label: string, minimum?: number, maximum?: number) => {
@@ -82,7 +82,7 @@ export function describeAiFilterConditions(
   if (filters.msvl !== undefined) descriptions.push(`MSVL: ${filters.msvl ? "yes" : "no"}`);
   if (filters.msvlSubjects) descriptions.push(`MSVL subject: ${filters.msvlSubjects.join(", ")}`);
   if (filters.cpb100 !== undefined)
-    descriptions.push(`Common words: ${filters.cpb100 ? "yes" : "no"}`);
+    descriptions.push(`CPB100 sight words: ${filters.cpb100 ? "yes" : "no"}`);
   const usDescription = describeUsReference(filters);
   if (usDescription) descriptions.push(usDescription);
   const sortLabel = { overall: "Overall family rank", hk: "HK family rank", az: "A–Z" };

@@ -1,3 +1,5 @@
+import textbookExamples from "../../assets/guide/textbook-examples.png";
+import meaningImage from "../../assets/guide/word-meaning.png";
 import type { ImageSourcePropType } from "react-native";
 import image0 from "../../assets/guide/find-search.png";
 import image1 from "../../assets/guide/find-ai.png";
@@ -19,20 +21,20 @@ import image16 from "../../assets/guide/check-recognize.png";
 import image17 from "../../assets/guide/check-review.png";
 import image18 from "../../assets/guide/check-highlights.png";
 import image19 from "../../assets/guide/check-mark-result.png";
-import image20 from "../../assets/guide/check-year.png";
 import image21 from "../../assets/guide/check-us-year.png";
 import image22 from "../../assets/guide/check-context.png";
 import image23 from "../../assets/guide/coverage.png";
 import image24 from "../../assets/guide/readability.png";
-import image25 from "../../assets/guide/check-year-result.png";
 import image26 from "../../assets/guide/check-us-result.png";
 export const guideImages: Record<string, ImageSourcePropType> = {
+  "word-meaning": meaningImage,
   "find-search": image0,
   "find-ai": image1,
   "find-ai-review": image2,
   "find-family": image3,
   "find-results": image4,
   "card-years": image5,
+  "textbook-examples": textbookExamples,
   "card-ranks": image6,
   "card-lists": image7,
   "card-parts": image8,
@@ -47,8 +49,6 @@ export const guideImages: Record<string, ImageSourcePropType> = {
   "check-review": image17,
   "check-highlights": image18,
   "check-mark-result": image19,
-  "check-year": image20,
-  "check-year-result": image25,
   "check-us-result": image26,
   "check-us-year": image21,
   "check-context": image22,

@@ -90,7 +90,7 @@ export function FamilySearchResults({
         ? <Text style={styles.note}>{searchUseSummary(groups)}</Text>
         : groups.length !== 1 ? <Text style={styles.note}>{familySearchFormSummary(groups, query)}</Text> : null}
       {groups.length > 0 && groups.every(group => group.otherUse) ? <Text style={styles.note}>
-        No main word family is recorded for this spelling. Open Other recorded use to check the available matches.
+        No main word family is recorded for this word form. Open Other recorded use to check the available matches.
       </Text> : null}
       <ProgressiveDisclosure title="Sort words">
         <View style={styles.chips}>
@@ -132,7 +132,7 @@ export function FamilySearchResults({
         const toggleLabel = expanded ? "Show fewer forms" : `Show ${remaining} more ${remaining === 1 ? "form" : "forms"}`;
         const content = (
           <View key={group.family.baseword_key} style={[styles.group, group.otherUse && styles.otherGroup]}>
-            {group.otherUse ? <Text style={styles.note}>This spelling has a separate recorded use in this family. Check its meaning before using it in your lesson.</Text> : null}
+            {group.otherUse ? <Text style={styles.note}>This word form has a separate recorded use in this family. Check its meaning before using it in your lesson.</Text> : null}
             <View style={styles.familyHeader}>
               <Text style={styles.familyLabel}>Word family</Text>
               <Text accessibilityRole="header" style={styles.heading}>{group.family.display_family}</Text>

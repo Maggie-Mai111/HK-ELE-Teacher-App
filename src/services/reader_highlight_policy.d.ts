@@ -77,6 +77,6 @@ declare const policy: {
     },
   ): { rank: HighlightBand | null; list: boolean; cpb: boolean };
   comparison(included: number, total: number): { value: string; outsideLabel: string };
-  includesUsGrade(record: unknown, selected: string): boolean;
+  includesUsGrade(record: unknown, selected: string, matchMode?: "only" | "later"): boolean;
 };
 export default policy;

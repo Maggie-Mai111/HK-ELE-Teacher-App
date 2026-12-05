@@ -80,7 +80,7 @@ test("the worked guide example agrees with the current word records and passage 
     const form = detail.forms.find(item => item.form === word);
     assert.ok(form);
     const values = Object.fromEntries(records.map(({ label, value }) => [label, value]));
-    assert.equal(values["First seen in HK textbooks"], form.first_seen_hk_textbooks);
+    assert.equal(values["First seen in HK English textbooks"], undefined);
     assert.equal(values["US grade reference"], form.external_level_reference);
     assert.equal(values["Academic Word List (AWL)"], form.awl ? "Listed" : "—");
     assert.equal(values["Middle School Vocabulary List (MSVL)"], String(form.msvl ?? "").replaceAll(" | ", " · "));

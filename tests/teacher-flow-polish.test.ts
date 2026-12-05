@@ -19,9 +19,9 @@ test("teacher-facing AI descriptions preserve numeric filters while labelling th
     };
     const conditions = describeAiFilterConditions(filters).join(" · ");
     assert.ok(conditions.includes(`Sort: ${label}`));
-    assert.ok(conditions.includes("First seen in HK textbooks: P4 or earlier"));
+    assert.ok(conditions.includes("First seen in HK English textbooks: P4 or earlier"));
     assert.ok(conditions.includes("US grade reference: Grade 6"));
-    assert.ok(conditions.includes("Common words: no"));
+  assert.ok(conditions.includes("CPB100 sight words: no"));
     assert.doesNotMatch(conditions, /Sort: (?:overall|hk|az)\b|External level:|CPB 100:/);
     assert.deepEqual(
       executeAiFilter({ families: [], cpbFamilyKeys: new Set() }, filters).filters,

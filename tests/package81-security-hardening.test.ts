@@ -34,7 +34,7 @@ async function table(name: string): Promise<CompactTable> {
   return JSON.parse(gunzipSync(await readFile(path)).toString("utf8")) as CompactTable;
 }
 
-test("all three public quick examples are deterministic non-zero principal-data queries", async () => {
+test("both public quick examples are deterministic non-zero principal-data queries", async () => {
   const [familiesTable, formsTable] = await Promise.all([
     table("families.json.gz"),
     table("forms.json.gz"),
@@ -73,12 +73,6 @@ test("all three public quick examples are deterministic non-zero principal-data 
     } as unknown as FamilyRecord;
   });
   const context = { families, cpbFamilyKeys: new Set<string>() };
-  const grade = executeAiFilter(context, {
-    scope: "candidate",
-    earliestObservedTo: "P2",
-    limit: 10,
-    sort: "overall",
-  });
   const hkBand = executeAiFilter(context, {
     scope: "candidate",
     hkBands: ["HK Top 1k"],
@@ -92,7 +86,7 @@ test("all three public quick examples are deterministic non-zero principal-data 
     sort: "overall",
   });
   assert.deepEqual(
-    [grade.matchedBeforeLimit, hkBand.matchedBeforeLimit, root.matchedBeforeLimit],
+    [hkBand.matchedBeforeLimit, root.matchedBeforeLimit],
     VERIFIED_AI_QUICK_EXAMPLES.map((item) => item.verifiedCoreMatchCount),
   );
   assert.ok(VERIFIED_AI_QUICK_EXAMPLES.every((item) => item.verifiedMatchCount > 0));

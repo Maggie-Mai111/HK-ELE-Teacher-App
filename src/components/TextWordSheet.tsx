@@ -1,3 +1,4 @@
+import { DictionaryLink } from "./DictionaryLink";
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import type { ResolvedOccurrence } from "../domain/hkele";
 import { grammaticalRelationDisplay } from "../services/grammaticalRelationService";
@@ -48,6 +49,7 @@ export function TextWordSheet({
             <ActionButton kind="secondary" label="Close" onPress={onClose} />
           </View>
           <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ gap: spacing.md }}>
+            {item.status !== "UNSUPPORTED" ? <DictionaryLink word={item.surface} /> : null}
             {occurrenceTools && /[A-Za-z]/.test(item.surface) ? <>
               <Text style={styles.label}>In your text</Text>
               <Text selectable style={styles.note}>{occurrenceTools.excerpt ? <MarkedContext excerpt={occurrenceTools.excerpt} /> : item.context}</Text>

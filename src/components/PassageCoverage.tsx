@@ -13,7 +13,7 @@ export function PassageCoverage({ results, target, onTarget, onOutside }: {
   const { included, total, outside } = passageCoverage(results, target);
   const summary = policy.comparison(included,total);
   return (
-    <AppCard title="Compare with a word list">
+    <AppCard title="Compare with an HK-ELE list">
       <View style={styles.choices} accessibilityRole="radiogroup" accessibilityLabel="Word list to compare">
         {(["90", "95", "98"] as const).map(value => (
           <Pressable key={value} accessibilityLabel={COVERAGE_LISTS[value].label} accessibilityRole="radio"

@@ -161,11 +161,13 @@ test("photo entry and passage metrics are visible", () => {
   assert.ok(check.indexOf('title="Readability estimates"') > check.indexOf("<PassageCoverage"));
   assert.doesNotMatch(check, /<KnowledgeTestPanel|<LessonWordPicker/);
   assert.match(check, /<AppCard title="Readability estimates">/);
-  assert.match(source("src/components/PassageCoverage.tsx"), /<AppCard title="Compare with a word list">/);
+  assert.match(source("src/components/PassageCoverage.tsx"), /<AppCard title="Compare with an HK-ELE list">/);
   assert.match(source("src/components/ComplexityPanel.tsx"), /\{score\}<\/Text> · Flesch Reading Ease/);
   assert.doesNotMatch(source("src/components/ComplexityPanel.tsx"), /<ProgressiveDisclosure/);
   const browse = source("src/screens/BrowseScreen.tsx");
-  assert.match(browse, /<WordViewSelector onToggle=\{changeBrowseView\}>[\s\S]*accessibilityLabel="Word list"[\s\S]*<\/WordViewSelector>/);
+  assert.match(browse, /<WordViewSelector onToggle=\{changeBrowseView\} \/>/);
+  assert.match(browse, /<WordListPicker value=\{scope\} onChange=\{selectScope\} removable/);
+  assert.match(browse, /label="Download list" value=\{downloadScope\}/);
   const disclosure = source("src/components/ProgressiveDisclosure.tsx");
   assert.match(disclosure, /defaultOpen = false/);
   const about = source("src/screens/DataVersionScreen.tsx");

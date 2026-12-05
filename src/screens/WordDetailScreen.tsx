@@ -1,3 +1,5 @@
+import { TextbookExamples } from "../components/TextbookExamples";
+import { DictionaryLink } from "../components/DictionaryLink";
 import { FamilyListBadges } from "../components/FamilyListBadges";
 import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
@@ -39,9 +41,9 @@ interface Props {
 
 function DetailField({ label, value }: { label: string; value: string | number | null | undefined }) {
   if (value == null || value === "" || value === "—") return null;
-  const kind = value === "No HK textbook record" ? null : evidenceKind(label);
+  const kind = value === "No HK English textbook record" ? null : evidenceKind(label);
   return (
-    <View testID="word-record" style={styles.field}>
+    <View testID="word-record" style={[styles.field, label === "US grade reference" && {flexBasis: "100%"}]}>
       <Text style={styles.fieldLabel}>{label}</Text>
       {kind ? <EvidenceTokens value={value} kind={kind} /> : <Text selectable style={styles.fieldValue}>{value}</Text>}
     </View>
@@ -79,9 +81,6 @@ function RelatedForms({ forms, family, teaching, sourceLabel, onView }: {
                 >
                   <Text style={styles.formWord}>{form.form}</Text>
                 </Pressable>
-                {form.first_seen_hk_textbooks ? (
-                  <View style={styles.formEvidence}><Text style={styles.formNote}>HK textbooks</Text><EvidenceTokens value={form.first_seen_hk_textbooks} kind="textbook" /></View>
-                ) : null}
                 {grade ? (
                   <View style={styles.formEvidence}><Text style={styles.formNote}>US reference</Text><EvidenceTokens value={grade} kind="external" /></View>
                 ) : null}
@@ -184,12 +183,11 @@ export function WordDetailScreen({
     { label: "Prefix", value: evidence.prefix },
     { label: "Suffix", value: evidence.suffix },
   ];
-  // Keep the textbook and grade priority of the previous list in one visible sequence.
+  // Keep US-reference forms together after the original selected word.
   const relatedForms = [
     ...(viewedForm && originalForm ? [originalForm] : []),
-    ...forms.filter((form) => form.first_seen_hk_textbooks),
-    ...forms.filter((form) => !form.first_seen_hk_textbooks && form.external_level_reference),
-    ...forms.filter((form) => !form.first_seen_hk_textbooks && !form.external_level_reference),
+    ...forms.filter((form) => form.external_level_reference),
+    ...forms.filter((form) => !form.external_level_reference),
   ];
   const otherForms = [...new Set(relatedForms)].filter((form) => form !== activeForm);
   const feedback = (kind: FeedbackRequest["kind"]) => onFeedback({
@@ -208,10 +206,11 @@ export function WordDetailScreen({
     <View style={styles.content}>
       <View style={styles.back}><ActionButton kind="secondary" label={backLabel} onPress={onBack} /></View>
       <View ref={cardRef} tabIndex={-1} style={styles.card}>
-        <View style={styles.identity}>
+        <View style={styles.identity} testID="word-identity">
           <Text accessibilityRole="header" aria-level={1} style={styles.heading}>{chosenWord}</Text>
           <Text style={styles.family}>Word family · {family.display_family}</Text>
           <FamilyListBadges family={family} />
+          <DictionaryLink word={activeForm?.form ?? chosenWord} />
         </View>
         <DataModeNotice mode={dataMode} />
         <View style={styles.recordsHead}>
@@ -221,7 +220,6 @@ export function WordDetailScreen({
           </Pressable>
         </View>
         <View style={styles.fields}>
-          <DetailField label="First seen in HK textbooks" value={evidence.firstSeen || (sourceLabel === "Check a text" ? "No HK textbook record" : null)} />
           <DetailField label="US grade reference" value={teacherLevelLabel(activeForm?.external_level_reference)} />
           <DetailField label="Academic Word List (AWL)" value={evidence.awl ? "Listed" : null} />
           <DetailField label="Middle School Vocabulary List (MSVL)" value={msvl} />
@@ -255,6 +253,7 @@ export function WordDetailScreen({
           <ActionButton kind="secondary" label="View all occurrences" onPress={textTools.onShowOccurrences} />
         ) : null}
       </View>
+      <TextbookExamples key={`${basewordKey}\t${activeForm?.normalized_form ?? chosenWord}`} familyKey={basewordKey} word={activeForm?.normalized_form ?? chosenWord} />
       <RelatedForms family={family} forms={otherForms} teaching={teaching} sourceLabel={sourceLabel}
         onView={(form) => {
           setViewedForm(form === originalForm ? null : form);

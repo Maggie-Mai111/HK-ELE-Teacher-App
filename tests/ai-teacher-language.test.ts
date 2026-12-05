@@ -23,7 +23,7 @@ test("explicit model intent survives review and confirmation for nonliteral list
   assert.equal(scope, "core95");
   const reviewed = teacherAiResult(parsed, scope);
   assert.equal(teacherAiScope("在百分之九十五的名單中找 act 詞根。", "full", reviewed), "core95");
-  assert.equal(describeAiFilterConditions(reviewed.filters!, scope)[0], "Search in: 95% core list");
+  assert.equal(describeAiFilterConditions(reviewed.filters!, scope)[0], "Search in: HK-ELE 95% list");
   assert.equal(reviewed.filters!.root, "act");
   assert.equal(
     teacherAiScope("Look through everything", "core95", { requestedScope: "full" }),

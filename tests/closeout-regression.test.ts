@@ -56,7 +56,7 @@ test("teacher-facing saved-word Excel excludes old planning and internal columns
   const before=JSON.stringify(item);
   const sheet=strFromU8(unzipSync(teachingListToXlsx([item],"Old lesson",true))["xl/worksheets/sheet1.xml"]!);
   assert.match(sheet,/Keep note/);
-  assert.match(sheet,/First seen in HK textbooks/);
+  assert.doesNotMatch(sheet,/First seen in HK English textbooks/);
   assert.doesNotMatch(sheet,/Teaching plan|Not decided|Teach in depth|Old lesson|Selection note|Added from|Family key|Data version/);
   assert.equal(JSON.stringify(item),before);
 });

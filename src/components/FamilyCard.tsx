@@ -17,7 +17,6 @@ interface Props {
 
 export function FamilyCard({ family, onOpen, onAdd, added, canAdd = true, selectedForm }: Props) {
   const word = selectedForm || family.display_family;
-  const stage = family.displayedForm.firstSeen;
   return (
     <View style={styles.row}>
       <Pressable
@@ -31,7 +30,6 @@ export function FamilyCard({ family, onOpen, onAdd, added, canAdd = true, select
           <FamilyListBadges family={family} showOutside={false} />
         </View>
         {word !== family.display_family ? <Text style={styles.stage}>Family: {family.display_family}</Text> : null}
-        {stage && stage !== "—" ? <Text style={styles.stage}>HK textbooks · {stage}</Text> : null}
       </Pressable>
       <ActionButton
         disabled={added || !canAdd}
