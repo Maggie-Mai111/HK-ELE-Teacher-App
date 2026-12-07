@@ -1,5 +1,6 @@
+import { AppModal } from "./AppModal";
 import { useEffect, useState } from "react";
-import { Modal, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import type { ResolvedOccurrence } from "../domain/hkele";
 import { occurrencesOfWord, textOccurrenceExcerpt } from "../services/textReviewService";
 import { textWordAction } from "../services/textReaderService";
@@ -20,7 +21,7 @@ export function TextOccurrencesModal({ surface, results, text, onClose, onOpenWo
   useEffect(() => setLimit(12), [surface]);
   if (surface === null) return null;
   const occurrences = occurrencesOfWord(results, surface);
-  return <Modal transparent animationType="fade" onRequestClose={onClose}>
+  return <AppModal transparent animationType="fade" onRequestClose={onClose}>
     <View style={styles.backdrop}>
       <View accessibilityViewIsModal style={[styles.sheet, { width: width - 24, maxHeight: height - 32 }]}>
         <Text accessibilityRole="header" style={styles.title}>“{surface}” in your text</Text>
@@ -39,7 +40,7 @@ export function TextOccurrencesModal({ surface, results, text, onClose, onOpenWo
         </ScrollView>
       </View>
     </View>
-  </Modal>;
+  </AppModal>;
 }
 
 const styles = StyleSheet.create({

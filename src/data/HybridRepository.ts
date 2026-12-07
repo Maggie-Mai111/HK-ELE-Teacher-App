@@ -38,6 +38,7 @@ export class HybridRepository implements HkeleRepository {
     );
   }
 
+  suggestWords(query: string) { return this.staticSource.suggestWords?.(query).catch(() => []) ?? Promise.resolve([]); }
   getDataMode(): DataMode {
     return this.mode;
   }

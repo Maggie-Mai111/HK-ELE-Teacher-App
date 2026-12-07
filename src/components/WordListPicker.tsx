@@ -1,5 +1,6 @@
+import { AppModal } from "./AppModal";
 import { useRef, useState } from "react";
-import { Modal, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import type { BrowseScope } from "../domain/hkele";
 import { colors } from "../theme/tokens";
 import { ActionButton } from "./ActionButton";
@@ -55,9 +56,9 @@ export function WordListPicker({
           <Text style={styles.text}>×</Text>
         </Pressable>
       ) : null}
-      <Modal visible={open} transparent animationType="fade" onRequestClose={close}>
+      <AppModal visible={open} transparent animationType="fade" onRequestClose={close}>
         <View style={styles.backdrop}>
-          <Pressable accessible={false} onPress={close} style={StyleSheet.absoluteFill} />
+          <View accessible={false} onStartShouldSetResponder={() => true} onResponderRelease={close} style={StyleSheet.absoluteFill} />
           <View
             role="dialog"
             accessibilityViewIsModal
@@ -93,7 +94,7 @@ export function WordListPicker({
             </View>
           </View>
         </View>
-      </Modal>
+      </AppModal>
     </View>
   );
 }

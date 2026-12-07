@@ -78,6 +78,10 @@ function ListItem({
         </Pressable>
       </View>
       <View style={styles.metaRow}>
+        <Pressable accessibilityRole="button" accessibilityLabel={`Remove ${item.selectedForms.join(", ") || item.displayFamily} from selected words`}
+          onPress={() => teaching.remove(item.basewordKey)} style={styles.editButton}>
+          <Text style={styles.editText}>Remove</Text>
+        </Pressable>
         <Text style={styles.meta}>
           {item.recordType === "compound" ? expressionLabel(item.expression) : `Family: ${item.displayFamily}`}
         </Text>
@@ -190,11 +194,7 @@ function ListItem({
               label="Move down"
               onPress={() => teaching.move(item.basewordKey, 1)}
             />
-            <ActionButton
-              kind="danger"
-              label="Remove word"
-              onPress={() => teaching.remove(item.basewordKey)}
-            />
+
           </View>
           {chooseWord ? (
             <View style={styles.actions}>

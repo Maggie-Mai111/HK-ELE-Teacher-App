@@ -65,7 +65,7 @@ test("unclear whole forms remain visible without matching misleading fragments",
   );
   assert.deepEqual(
     result.filter((item) => item.tokenStatus === "UNSUPPORTED_TOKEN").map((item) => item.surface),
-    ["com\u200bputer", "can't've", "café", "中文", "co\u00adoperate"],
+    ["com\u200bputer", "can't've", "café", "co\u00adoperate"],
   );
   assert.ok(
     result
@@ -110,7 +110,7 @@ test("the strict legacy contract still rejects its original unsupported input", 
     ["cell"],
   );
 });
-test("Web and App agree on every partial result, status and original offset", () => {
+test("Web baseline and App retain Latin partial results, status and original offsets", () => {
   const context = vm.createContext({});
   vm.runInContext(readFileSync("tests/fixtures/web-teacher-tokenizer.js.txt", "utf8"), context);
   const web = context.HKELE_TOKENIZER as {
@@ -127,7 +127,7 @@ test("Web and App agree on every partial result, status and original offset", ()
     ]);
     const browser = web
       .scanTeacherText(text)
-      .occurrences.map((item) => [
+      .occurrences.filter((item) => item.surface !== "中文").map((item) => [
         item.surface,
         item.normalized_token,
         item.token_status,
@@ -167,7 +167,8 @@ test("the real data resolver checks surrounding words and compounds without quer
       records.find((item) => item.surface === "classroom")?.status,
       "REGISTERED_EXPRESSION",
     );
-    for (const surface of ["com\u200bputer", "can't've", "café", "中文"]) {
+    assert.equal(records.some(item => item.surface === "中文"), false);
+    for (const surface of ["com\u200bputer", "can't've", "café"]) {
       const item = records.find((item) => item.surface === surface)!;
       assert.equal(item.status, "UNSUPPORTED");
       assert.equal(item.owners.length, 0);

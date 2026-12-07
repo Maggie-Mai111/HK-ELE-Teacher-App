@@ -1,5 +1,7 @@
+import { GuideWindowLink } from "./GuideWindowLink";
+import { AppModal } from "./AppModal";
 import { useEffect, useRef, useState } from "react";
-import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { colors, spacing, touchTarget, typeScale } from "../theme/tokens";
 import { ActionButton } from "./ActionButton";
 import { guideLabel, guideSteps, guideTopics, WorkedExample, type GuideTopic } from "./WorkedExample";
@@ -7,7 +9,7 @@ import { guideLabel, guideSteps, guideTopics, WorkedExample, type GuideTopic } f
 const topics = Object.keys(guideTopics) as GuideTopic[];
 
 export function TeacherHelp({
-  topic, stepIndex, onStepChange, onTopicChange, onClose, returnFocusLabel,
+  topic, stepIndex, onStepChange, onTopicChange, onClose, returnFocusLabel, standalone = false,
 }: {
   topic: GuideTopic;
   stepIndex: number;
@@ -15,6 +17,7 @@ export function TeacherHelp({
   onTopicChange?: (topic: GuideTopic, step?: number) => void;
   onClose: () => void;
   returnFocusLabel: string;
+  standalone?: boolean;
 }) {
   const title = onTopicChange ? "Quick guide" : guideLabel(topic);
   const [listReturn,setListReturn] = useState(false);
@@ -51,17 +54,17 @@ export function TeacherHelp({
       }, 0);
     };
   }, [returnFocusLabel]);
-  return (
-    <Modal visible transparent animationType="slide" onRequestClose={onClose}>
-      <View style={styles.overlay}>
+  const content = (
+      <View style={[styles.overlay, standalone && { backgroundColor: colors.surface }]}>
         <View accessible={false} style={StyleSheet.absoluteFill} />
-        <View role="dialog" accessibilityLabel={title} accessibilityViewIsModal style={styles.sheet}>
+        <View role="dialog" accessibilityLabel={title} accessibilityViewIsModal={!standalone} style={[styles.sheet, standalone && {height: "100%", maxWidth: 800, borderTopLeftRadius: 0, borderTopRightRadius: 0}]}>
           <View style={styles.header}>
             <Text accessibilityRole="header" aria-level={1} style={styles.title}>{title}</Text>
-            <Pressable ref={closeRef} accessibilityRole="button" accessibilityLabel="Close help" onPress={onClose} style={styles.close}>
-              <Text style={styles.closeLabel}>Close</Text>
+            <Pressable ref={closeRef} accessibilityRole="button" accessibilityLabel={standalone ? "Back to first guide step" : "Close help"} onPress={() => { if (standalone) { setStepsOpen(false); setListReturn(false); } onClose(); }} style={styles.close}>
+              <Text style={styles.closeLabel}>{standalone ? "First step" : "Close"}</Text>
             </Pressable>
           </View>
+          {!standalone ? <GuideWindowLink topic={topic} step={stepIndex} /> : null}
           <View style={styles.navigation}>
             <Text style={styles.chapter}>{guideTopics[topic]}</Text>
             <Pressable ref={stepsRef} accessibilityRole="button" accessibilityLabel="Guide contents"
@@ -96,7 +99,7 @@ export function TeacherHelp({
             <ActionButton kind="secondary" label="Previous" accessibilityLabel="Previous step" disabled={stepIndex === 0}
               onPress={() => chooseStep(stepIndex - 1)} />
             <Text accessibilityLiveRegion="polite" style={styles.position}>Step {stepIndex + 1} of {last + 1}</Text>
-            <ActionButton label={stepIndex === last ? (topic === "browse" ? "Check a text →" : "Done") : "Next"} accessibilityLabel={stepIndex === last ? (topic === "browse" ? "Continue to Check a text" : "Finish guide") : "Next step"}
+            <ActionButton label={stepIndex === last ? (topic === "browse" ? "Check a text →" : (standalone ? "Start again" : "Done")) : "Next"} accessibilityLabel={stepIndex === last ? (topic === "browse" ? "Continue to Check a text" : (standalone ? "Back to first guide step" : "Finish guide")) : "Next step"}
               onPress={() => {
                 setStepsOpen(false);
                 onStepChange(stepIndex === last ? 0 : stepIndex + 1);
@@ -109,8 +112,8 @@ export function TeacherHelp({
           </View>
         </View>
       </View>
-    </Modal>
   );
+  return standalone ? content : <AppModal visible transparent animationType="slide" onRequestClose={onClose}>{content}</AppModal>;
 }
 
 const styles = StyleSheet.create({
@@ -143,3 +146,4 @@ const styles = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
   position: { ...typeScale.support, color: colors.muted, fontWeight: "700", textAlign: "center", flexShrink: 1 },
 });
+

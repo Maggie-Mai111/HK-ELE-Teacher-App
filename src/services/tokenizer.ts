@@ -215,18 +215,37 @@ export const tokenize = (text: string, maxOccurrences = 500): TokenOccurrence[] 
   scan(text, maxOccurrences).occurrences;
 
 // Teacher input is partial-match text, not the strict research/legacy scan contract above.
-export const TEACHER_TEXT_TOKENIZER_ID = "HK-ELE-TEACHER-PARTIAL-1.0.0";
+export const TEACHER_TEXT_TOKENIZER_ID = "HK-ELE-TEACHER-LATIN-SCOPE-1.1.0";
 const TEACHER_WORD_PATTERN =
   /['\u2018\u2019\u02bc\uff07]*[\p{L}\p{M}]+(?:['\u2018\u2019\u02bc\uff07\p{Cf}\u00ad]+[\p{L}\p{M}]+)*['\u2018\u2019\u02bc\uff07]*/gu;
 
-export function scanTeacherText(text: string, maxOccurrences = 500): TokenScan {
+export interface ExcludedTextSpan {
+  surface: string;
+  startOffset: number;
+  endOffset: number;
+  mixedScripts: boolean;
+}
+
+// Script detection is not language detection: accented Latin words and unknown
+// English forms remain candidates. Never turn a mixed-script form into a match.
+export function hasNonLatinLetters(text: string): boolean {
+  return [...text].some(char => /\p{L}/u.test(char) && !/\p{Script=Latin}/u.test(char));
+}
+
+export function scanTeacherText(text: string, maxOccurrences = 500): TokenScan & { excludedSpans: ExcludedTextSpan[] } {
   const occurrences: TokenOccurrence[] = [];
+  const excludedSpans: ExcludedTextSpan[] = [];
   const scanText = quotationMask(text).masked;
   TEACHER_WORD_PATTERN.lastIndex = 0;
   let match: RegExpExecArray | null;
   while ((match = TEACHER_WORD_PATTERN.exec(scanText)) !== null) {
     const surface = match[0];
     if (!/\p{L}/u.test(surface)) continue;
+    if (hasNonLatinLetters(surface)) {
+      excludedSpans.push({ surface, startOffset: match.index,
+        endOffset: match.index + surface.length, mixedScripts: /\p{Script=Latin}/u.test(surface) });
+      continue;
+    }
     const supported = SUPPORTED_SURFACE_PATTERN.test(surface);
     const normalized = supported ? normalizeSurface(surface) : null;
     occurrences.push({
@@ -245,5 +264,5 @@ export function scanTeacherText(text: string, maxOccurrences = 500): TokenScan {
         `The technical limit is ${maxOccurrences} recognized occurrences. Shorten the text and try again.`,
       );
   }
-  return { occurrences, separatorEvents: separatorAudit(text) };
+  return { occurrences, separatorEvents: separatorAudit(text), excludedSpans };
 }

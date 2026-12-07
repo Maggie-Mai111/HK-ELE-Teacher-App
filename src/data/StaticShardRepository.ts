@@ -1,3 +1,4 @@
+import { oneEdit } from "../services/searchSuggestions";
 import { inCoverageFamily } from "../services/coverageLists";
 import coverageRelease from "../config/coverageLists.json";
 import { teacherUseResult } from "../services/teacherUsePolicy";
@@ -276,6 +277,19 @@ export class StaticShardRepository implements HkeleRepository {
     };
   }
 
+  async suggestWords(submitted: string): Promise<string[]> {
+    const query = normalize(submitted);
+    if (!/^[a-z]{4,24}$/.test(query)) return [];
+    const bucket = await this.load<Record<string, SearchRow>>(`search/${this.searchBucket(query)}.json.gz`);
+    const candidates = Object.keys(bucket).filter(word => /^[a-z]+$/.test(word) && oneEdit(query, word));
+    const matches = await Promise.all(candidates.map(async word => {
+      const found = await this.searchSurface(word);
+      const owners = found.owners.filter(owner => !owner.blocked && owner.matched_form_evidence);
+      return owners.length ? {word, rank: Math.min(...owners.map(owner => owner.overall_frequency_order || Infinity))} : null;
+    }));
+    return matches.filter((item): item is {word: string; rank: number} => item !== null)
+      .sort((a, b) => a.rank - b.rank || a.word.localeCompare(b.word)).slice(0, 3).map(item => item.word);
+  }
   async searchSurface(submittedQuery: string): Promise<SurfaceSearchResult> {
     const manifest = await this.manifest();
     const normalizedQuery = normalize(submittedQuery);

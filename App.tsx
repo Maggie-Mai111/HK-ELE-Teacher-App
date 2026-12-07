@@ -1,3 +1,6 @@
+import { StandaloneGuide } from "./src/components/StandaloneGuide";
+import { readGuideLocation } from "./src/services/guideWindow";
+import { browserNavigation } from "./src/services/browserNavigation";
 import { createGuidePreference, offerFirstVisitGuide } from "./src/services/firstVisitGuide";
 import {WordViewRepository} from "./src/data/WordViewRepository";
 import {getWordView,subscribeWordView} from "./src/services/wordView";
@@ -40,6 +43,11 @@ import { colors } from "./src/theme/tokens";
 import { EMPTY_SESSION_WORK } from "./src/services/reopenSession";
 
 export default function App() {
+  const guide = Platform.OS === "web" ? readGuideLocation(window.location.search, {browse: guideSteps.browse.length, check: guideSteps.check.length}) : null;
+  return guide ? <StandaloneGuide initial={guide} /> : <TeacherApp />;
+}
+
+function TeacherApp() {
   const phoneDisplay = useAppDimensions();
   const [sessionWork, setSessionWork] = useState(EMPTY_SESSION_WORK);
   const [feedbackRequest, setFeedbackRequest] = useState<FeedbackRequest | null>(null);
@@ -190,6 +198,17 @@ export default function App() {
       ...(textTools ? { textTools: { ...textTools, onShowOccurrences: () => { setDetail(null); textTools.onShowOccurrences(); } } } : {}),
     });
   };
+  useEffect(() => {
+    if (Platform.OS !== "web") return;
+    const key = detail ? JSON.stringify(["word", detail.basewordKey, detail.selectedForm, detail.previousRoute]) : route;
+    browserNavigation()?.page(key, () => { setRoute(route); setDetail(detail); });
+  }, [route, detail]);
+  useEffect(() => {
+    if (Platform.OS !== "web" || !(sessionWork.text || sessionWork.ocr || sessionWork.knowledge)) return;
+    const protect = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = ""; };
+    window.addEventListener("beforeunload", protect);
+    return () => window.removeEventListener("beforeunload", protect);
+  }, [sessionWork]);
   const navigate = (next: AppRoute) => {
     setDetail(null);
     setRoute(next);
@@ -279,8 +298,8 @@ export default function App() {
                     }
                     {...(detail.selectedForm ? { selectedForm: detail.selectedForm } : {})}
                     onBack={() => {
-                      setRoute(detail.previousRoute);
-                      setDetail(null);
+                      if (Platform.OS === "web") browserNavigation()?.back();
+                      else { setRoute(detail.previousRoute); setDetail(null); }
                     }}
                     repository={detail.fullLookup || detail.previousRoute !== "browse" ? repository : detailRepository}
                     teaching={teaching}

@@ -1,4 +1,5 @@
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { AppModal } from "./AppModal";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { colors } from "../theme/tokens";
 import { ActionButton } from "./ActionButton";
 
@@ -7,10 +8,10 @@ export function MultiChoiceSheet({ title, visible, options, selected, onChange, 
   title: string; visible: boolean; options: readonly ChoiceOption[]; selected: readonly string[];
   onChange: (values: string[]) => void; onClose: () => void; onAfterClose: () => void; status: string; selectAll?: boolean;
 }) {
-  return <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}
+  return <AppModal visible={visible} transparent animationType="fade" onRequestClose={onClose}
     onDismiss={() => requestAnimationFrame(onAfterClose)}>
     <View style={styles.backdrop}>
-      <Pressable accessible={false} onPress={onClose} style={StyleSheet.absoluteFill} />
+      <View accessible={false} onStartShouldSetResponder={() => true} onResponderRelease={onClose} style={StyleSheet.absoluteFill} />
       <View role="dialog" accessibilityViewIsModal accessibilityLabel={title} style={styles.sheet}>
         <View style={styles.heading}>
           <Text accessibilityRole="header" style={styles.title}>{title}</Text>
@@ -36,7 +37,7 @@ export function MultiChoiceSheet({ title, visible, options, selected, onChange, 
         </View>
       </View>
     </View>
-  </Modal>;
+  </AppModal>;
 }
 const styles = StyleSheet.create({
   backdrop: {flex: 1, justifyContent: "flex-end", alignItems: "center", backgroundColor: "rgba(0,0,0,0.4)"},

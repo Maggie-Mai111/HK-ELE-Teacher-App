@@ -1,5 +1,6 @@
+import { AppModal } from "./AppModal";
 import { useState } from "react";
-import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View, type DimensionValue } from "react-native";
+import { Image, Pressable, ScrollView, StyleSheet, Text, View, type DimensionValue } from "react-native";
 import content from "../content/mobileGuide.json";
 import captureData from "../content/visualGuideCaptures.json";
 import { guideImages } from "../content/guideImages";
@@ -39,12 +40,12 @@ function Figure({panel}:{panel:Panel}) {
     <Pressable accessibilityRole="button" accessibilityLabel={`Enlarge screenshot: ${panel.title}`} onPress={()=>setEnlarged(true)}>{picture}</Pressable>
     <Notes items={panel.callouts} showTitles={panel.callouts.length>1}/>
     {panel.note ? <Text style={styles.note}><Copy text={panel.note}/></Text>:null}
-    <Modal visible={enlarged} transparent animationType="fade" onRequestClose={()=>setEnlarged(false)}>
+    <AppModal visible={enlarged} transparent animationType="fade" onRequestClose={()=>setEnlarged(false)}>
       <View style={styles.zoom}><ActionButton label="Close screenshot" onPress={()=>setEnlarged(false)}/>
         <Text style={styles.hint}>Swipe left or right to see the whole screenshot.</Text>
         <ScrollView horizontal><ScrollView contentContainerStyle={{width:Math.max(600,width/2),paddingBottom:24}}>{picture}</ScrollView></ScrollView>
       </View>
-    </Modal>
+    </AppModal>
   </View>;
 }
 export function WorkedExample({topic,stepIndex,onListHelp}:{topic:GuideTopic;stepIndex:number;onListHelp:()=>void}) {
@@ -53,13 +54,13 @@ export function WorkedExample({topic,stepIndex,onListHelp}:{topic:GuideTopic;ste
   return <View style={styles.content}>
     <Text accessibilityRole="header" aria-level={2} accessibilityLiveRegion="polite" style={styles.title}>{step.title}</Text>
     {step.intro ? <Text style={styles.note}><Copy text={step.intro}/></Text>:null}
+    <Text style={styles.hint}>Tap a screenshot to enlarge it.</Text>
     {step.panels.map(panel=><Figure key={panel.id} panel={panel}/>)}
     {step.explanation ? <Notes items={step.explanation} lettered={false}/>:null}
     {step.optional ? <><ActionButton kind="secondary" label={expanded ? "Hide extra example" : step.optionalTitle!} onPress={()=>setExpanded(!expanded)}/>
       {expanded ? step.optional.map(panel=><Figure key={panel.id} panel={panel}/>):null}</>:null}
     {step.note ? <Text style={styles.note}><Copy text={step.note}/></Text>:null}
     {step.listLink ? <ActionButton kind="secondary" label="About the three lists" onPress={onListHelp}/>:null}
-    <Text style={styles.hint}>Tap a screenshot to enlarge it.</Text>
   </View>;
 }
 const styles=StyleSheet.create({

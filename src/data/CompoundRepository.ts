@@ -22,6 +22,7 @@ export class CompoundRepository implements HkeleRepository {
   getDataVersion() {
     return this.base.getDataVersion?.() ?? Promise.resolve(COMPOUND_RELEASE.dataVersion);
   }
+  suggestWords(query: string) { return this.base.suggestWords?.(query) ?? Promise.resolve([]); }
   getDataMode() {
     return this.base.getDataMode();
   }

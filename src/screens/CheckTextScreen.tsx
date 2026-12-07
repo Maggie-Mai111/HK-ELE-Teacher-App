@@ -54,6 +54,7 @@ export function CheckTextScreen({
   const [coverageTarget, setCoverageTarget] = useState<CoverageTarget>("95");
   const sourceRef = useRef("");
   const [checkedText, setCheckedText] = useState<string | null>(null);
+  const [textScopeNotice, setTextScopeNotice] = useState("");
   const [results, setResults] = useState<ResolvedOccurrence[]>([]);
   const [editing, setEditing] = useState(true);
   const [loading, setLoading] = useState(false);
@@ -90,6 +91,16 @@ export function CheckTextScreen({
     setWordSheet(null);
     try {
       const tokens = scanTeacherText(source);
+      if (tokens.excludedSpans.some(span => span.mixedScripts)) {
+        setError("Add spaces between English words and adjoining Chinese or other non-Latin text, then check again.");
+        setEditing(true);
+        return;
+      }
+      if (!tokens.occurrences.length) {
+        setError("No English words found. Paste or type some English text to check.");
+        setEditing(true);
+        return;
+      }
       const next = (await repository.resolveOccurrences(source, tokens.occurrences)).map(resolveTextPrimary);
       if (sourceRef.current !== source) return;
       if (!next.length) {
@@ -98,6 +109,9 @@ export function CheckTextScreen({
         return;
       }
       setResults(next);
+      setTextScopeNotice(tokens.excludedSpans.length
+        ? "Chinese and other non-Latin text stays in your passage but is not included in word counts or list comparisons."
+        : "");
       setCheckedText(source);
       setEditing(false);
       setHighlights(policy.multiDefaults);
@@ -172,8 +186,13 @@ export function CheckTextScreen({
   };
   return (
     <View style={styles.content}>
-      <ScreenHeader title="Check a text" intro="Paste a passage or scan a photo." />
-      <GuideEntry label="Check a text guide" onPress={onOpenGuide} />
+      {showResults ? <View style={styles.readerHeading}>
+        <Text accessibilityRole="header" aria-level={1} style={styles.title}>Your text</Text>
+        <GuideEntry label="Check a text guide" onPress={onOpenGuide} />
+      </View> : <>
+        <ScreenHeader title="Check a text" intro="Paste a passage or scan a photo." />
+        <GuideEntry label="Check a text guide" onPress={onOpenGuide} />
+      </>}
       {editing || !current || !results.length ? (
         <>
           {guide && ocrReviewing ? <GuideHint title="Check the passage"
@@ -238,23 +257,19 @@ export function CheckTextScreen({
             accessibilityLabel="Checked text"
           >
             <View style={styles.readerHeading}>
-              <Text accessibilityRole="header" aria-level={2} style={styles.title}>
-                Your text
-              </Text>
               <Text style={styles.meta}>
                 {results.length} {results.length === 1 ? "word" : "words"} · {uniqueFamilies}{" "}
                 {uniqueFamilies === 1 ? "family" : "families"}
               </Text>
+              <ActionButton compact kind="secondary" label="Edit text" onPress={() => setEditing(true)} />
             </View>
+            {textScopeNotice ? <Text accessibilityLiveRegion="polite" style={styles.meta}>{textScopeNotice}</Text> : null}
             {guide ? <GuideHint title="Explore a word"
               body={results.some(item => textWordAction(item) === "family")
                 ? (results.some(item => item.surface.toLowerCase() === "stressed" && textWordAction(item) === "family") ? "Tap stressed in the passage to open its word card." : "Tap a word in your passage to see its teaching records.")
                 : "No automatic matches here. Edit the text to try again, or finish the guide."}
               finish={!results.some(item => textWordAction(item) === "family")} onFinish={guide.onFinish} />
               : <Text style={styles.meta}>Tap a word to see its details.</Text>}
-            <View style={styles.actions}>
-              <ActionButton kind="secondary" label="Edit text" onPress={() => setEditing(true)} />
-            </View>
             <TextHighlightTools key={readerGeneration} text={checkedText} results={results} settings={highlights}
               onChange={setHighlights} coverageTarget={coverageTarget} onWordPress={openWord} resultRef={markResultRef} />
           </View>

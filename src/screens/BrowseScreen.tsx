@@ -116,6 +116,17 @@ export function BrowseScreen({ repository, lookupRepository, teaching, onOpenFam
   );
   const [search, setSearch] = useState<SurfaceSearchResult | null>(null);
   const [searching, setSearching] = useState(false);
+  const [suggestions, setSuggestions] = useState<string[]>([]);
+  useEffect(() => {
+    let active = true;
+    setSuggestions([]);
+    if (search?.status === "UNMATCHED" && !search.identityException) {
+      void lookupRepository.suggestWords?.(search.submittedQuery).then(words => {
+        if (active) setSuggestions(words);
+      }).catch(() => {});
+    }
+    return () => { active = false; };
+  }, [search, lookupRepository]);
   const [aiSelection, setAiSelection] = useState<AiFilterExecution | null>(null);
   const [resultMode, setResultMode] = useState<BrowseResultMode>("browse");
   const [moreFiltersOpen, setMoreFiltersOpen] = useState(false);
@@ -210,15 +221,16 @@ export function BrowseScreen({ repository, lookupRepository, teaching, onOpenFam
     setSort(next);
     setPageNumber(1);
   };
-  const searchNow = async () => {
-    if (!query.trim()) return;
+  const searchNow = async (submitted = query) => {
+    if (!submitted.trim()) return;
+    setSuggestions([]);
     const request = ++searchRequest.current;
     setSearching(true);
     setError("");
     setBatchMessage("");
     try {
-      const result = await lookupRepository.searchSurface(query);
-      if (request !== searchRequest.current || currentQuery.current !== query) return;
+      const result = await lookupRepository.searchSurface(submitted);
+      if (request !== searchRequest.current || currentQuery.current !== submitted) return;
       setSearch(result);
       setAiSelection(null);
       setResultMode("search");
@@ -353,6 +365,12 @@ export function BrowseScreen({ repository, lookupRepository, teaching, onOpenFam
             {search.status !== "RESOLVED" && !searchFamilies.length ? (
               <Text style={styles.resultStatus}>{searchStatus(search)}</Text>
             ) : null}
+            {suggestions.length && !searching ? <View style={styles.actions}>
+              <Text style={styles.muted}>Did you mean:</Text>
+              {suggestions.map(word => <ActionButton key={word} compact kind="secondary" label={word}
+                accessibilityLabel={`Search suggested word ${word}`}
+                onPress={() => { currentQuery.current = word; setQuery(word); void searchNow(word); }} />)}
+            </View> : null}
             {search.identityException ? (
               <Text style={styles.warning}>{search.identityException.teacherDisplay}</Text>
             ) : null}

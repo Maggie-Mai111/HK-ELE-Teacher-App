@@ -21,7 +21,9 @@ export function ComplexityPanel({ text, results }: { text: string; results: Reso
           {value.words < 100 ? <Text style={styles.note}>Short passages give less stable estimates.</Text> : null}
         </>
       ) : (
-        <Text style={styles.note}>Use at least {READABILITY_MIN_WORDS} English words to see an estimate.</Text>
+        <Text style={styles.note}>{value.status === "NON_LATIN_TEXT"
+          ? "For a readability estimate, check the English passage on its own, without Chinese or other non-Latin text."
+          : `Use at least ${READABILITY_MIN_WORDS} English words to see an estimate.`}</Text>
       )}
     </View>
   );

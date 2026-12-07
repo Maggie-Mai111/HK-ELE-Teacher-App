@@ -15,14 +15,9 @@ const tasks = [
     title: "Check a text",
     description: "Paste a passage or scan printed English, then review the words in context.",
   },
-  {
-    route: "list",
-    title: "Keep selected words",
-    description: "Collect words, then copy them into your lesson materials.",
-  },
 ] as const;
 
-export function HomeScreen({ onNavigate, selectedWordCount = 0 }: { onNavigate: (route: AppRoute) => void; selectedWordCount?: number }) {
+export function HomeScreen({ onNavigate }: { onNavigate: (route: AppRoute) => void; selectedWordCount?: number }) {
   const { width } = useAppDimensions();
   const wide = width >= 840;
   const contentWidth = Math.min(width, 1180) - spacing.lg * 2;
@@ -60,7 +55,7 @@ export function HomeScreen({ onNavigate, selectedWordCount = 0 }: { onNavigate: 
         Start with your lesson
       </Text>
       <View style={styles.tasks}>
-        {tasks.filter(task => task.route !== "list" || selectedWordCount > 0).map((task, index) => (
+        {tasks.map((task, index) => (
           <Pressable
             accessibilityLabel={`Start ${task.title}`}
             accessibilityRole="button"

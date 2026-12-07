@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { browserNavigation } from "../services/browserNavigation";
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { colors, spacing, typeScale } from "../theme/tokens";
@@ -20,6 +21,9 @@ export function AppMenu({
 }) {
   const [open, setOpen] = useState(false);
   const wrapperRef = useRef<View>(null);
+  useEffect(() => {
+    if (open && Platform.OS === "web") return browserNavigation()?.openLayer(() => setOpen(false));
+  }, [open]);
   useEffect(() => {
     if (!open || Platform.OS !== "web") return;
     const wrapper = wrapperRef.current as unknown as HTMLElement | null;

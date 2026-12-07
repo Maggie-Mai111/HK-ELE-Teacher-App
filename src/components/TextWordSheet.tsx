@@ -1,5 +1,6 @@
+import { AppModal } from "./AppModal";
 import { DictionaryLink } from "./DictionaryLink";
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import type { ResolvedOccurrence } from "../domain/hkele";
 import { grammaticalRelationDisplay } from "../services/grammaticalRelationService";
 import { textWordAction } from "../services/textReaderService";
@@ -31,14 +32,14 @@ export function TextWordSheet({
   const action = textWordAction(item);
   const owners = item.owners.filter((owner) => !owner.blocked && !owner.display_blocked);
   return (
-    <Modal visible transparent animationType="fade" onRequestClose={onClose}>
+    <AppModal visible transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.backdrop}>
-        <Pressable
+        <View
           accessible={false}
           aria-hidden
           importantForAccessibility="no-hide-descendants"
-          tabIndex={-1}
-          onPress={onClose}
+          onStartShouldSetResponder={() => true}
+          onResponderRelease={onClose}
           style={StyleSheet.absoluteFill}
         />
         <View accessibilityViewIsModal style={[styles.sheet, { maxHeight: height - 32 }]}>
@@ -113,7 +114,7 @@ export function TextWordSheet({
           </ScrollView>
         </View>
       </View>
-    </Modal>
+    </AppModal>
   );
 }
 

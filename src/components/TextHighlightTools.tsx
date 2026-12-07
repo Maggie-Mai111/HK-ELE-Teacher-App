@@ -1,5 +1,6 @@
-import { useRef, useState, type RefObject } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useAppDimensions } from "./useAppDimensions";
+import { useEffect, useRef, useState, type RefObject } from "react";
+import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { choiceReturnPosition } from "./choiceReturnPosition";
 import type { ResolvedOccurrence } from "../domain/hkele";
 import type { CoverageTarget } from "../services/coverageLists";
@@ -24,6 +25,22 @@ const options = {
   grades: Array.from({length: 13}, (_, i) => ({value: String(i), label: policy.gradeLabel(String(i))})),
 };
 export function TextHighlightTools({text, results, settings, onChange, coverageTarget, onWordPress, resultRef}: Props) {
+  const display = useAppDimensions();
+  const controlsRef = useRef<View>(null);
+  const [largeText, setLargeText] = useState(false);
+  const rows = display.width < 360 || display.fontScale > 1.3 || largeText;
+  useEffect(() => {
+    if (Platform.OS !== "web" || typeof ResizeObserver === "undefined") return;
+    const node = controlsRef.current as unknown as HTMLElement | null;
+    if (!node) return;
+    const measure = () => {
+      const label = node.firstElementChild?.firstElementChild;
+      if (label) setLargeText(parseFloat(getComputedStyle(label).fontSize) > 18);
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(node); measure();
+    return () => observer.disconnect();
+  }, []);
   const [picker, setPicker] = useState<Picker | null>(null);
   const triggers = useRef<Partial<Record<Picker, View | null>>>({});
   const returnPosition = useRef<() => void>(() => {});
@@ -47,13 +64,13 @@ export function TextHighlightTools({text, results, settings, onChange, coverageT
   return <View style={styles.container}>
     <View testID="highlight-tools" style={styles.tools}>
       <Text accessibilityRole="header" aria-level={3} style={styles.title}>✎ Highlight words</Text>
-      <View style={styles.controls}>
+      <View ref={controlsRef} style={[styles.controls, rows && styles.controlRows]}>
         {(["ranks", "lists", "grades"] as const).map(key => <Pressable key={key}
           testID={`highlight-choice-${ids[key]}`} ref={node => {triggers.current[key] = node;}}
           accessibilityRole="button" aria-haspopup="dialog"
           accessibilityLabel={`${titles[key]}, ${full(key)}, ${counts[key]} words marked`}
-          onPress={() => {returnPosition.current = choiceReturnPosition(triggers.current[key]); setPicker(key);}} style={[styles.control, settings[key].length > 0 && styles.active]}>
-          <Text style={styles.label}>{titles[key]} ▾</Text>
+          onPress={() => {returnPosition.current = choiceReturnPosition(triggers.current[key]); setPicker(key);}} style={[styles.control, rows && styles.controlRow, settings[key].length > 0 && styles.active]}>
+          <Text style={[styles.label, rows && styles.rowLabel]}>{titles[key]} ▾</Text>
           <Text style={[styles.value, settings[key].length > 0 && (key === "ranks" ? styles.colour : key === "lists" ? styles.underline : styles.outline)]}>{summary(key)}</Text>
         </Pressable>)}
       </View>
@@ -85,6 +102,9 @@ const styles = StyleSheet.create({
   controls: {flexDirection: "row", gap: 6, flexWrap: "wrap"},
   control: {flex: 1, minWidth: 75, minHeight: 88, paddingHorizontal: 3, paddingVertical: 6, gap: 6,
     justifyContent: "space-between", backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 7},
+  controlRows: {flexDirection: "column", flexWrap: "nowrap"},
+  controlRow: {flexGrow: 0, flexShrink: 0, flexBasis: "auto", width: "100%", alignSelf: "stretch", minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 6, flexWrap: "wrap"},
+  rowLabel: {flexGrow: 1, flexShrink: 1, minWidth: 120},
   active: {borderColor: "#8EBAAA"}, label: {fontSize: 14, lineHeight: 19, fontWeight: "700", color: colors.ink},
   value: {fontSize: 14, lineHeight: 20, color: colors.primary, alignSelf: "flex-start"},
   colour: {backgroundColor: "#e1f0e7"}, underline: {borderBottomWidth: 3, borderBottomColor: "#6d3294"},

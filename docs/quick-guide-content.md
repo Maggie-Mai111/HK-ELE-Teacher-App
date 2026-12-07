@@ -8,7 +8,7 @@ Quick guide stays inside the guide until Close or Done. Do not add Try a word lo
 
 All three compact highlight controls allow checkbox multiselection. Changes apply immediately, but the sheet stays open. Done/backdrop/system-back only closes it and restores focus without scrolling. Use Word lists and US grade reference as the actual titles. US grades match any selected grade contained by the original record range; all matches use one brown box. No only/or later or global Apply button.
 
-The guide keeps six steps per chapter. Show the three controls, a real CPB100 + HK-ELE 95% choice sheet, and the resulting solid segmented underlines. The grade example selects 3 and 6, then shows the boxed passage. Do not switch settings silently between the choice and result pictures. Keep the shared definitions, first-use Familiar forms and compact photo entry.
+The guide keeps six steps per chapter. Show the three controls, a real CPB100 + AWL choice sheet, and the resulting solid segmented underlines. The grade example selects 3 and 6, then shows the boxed passage. Do not switch settings silently between the choice and result pictures. Keep the shared definitions, first-use Familiar forms and compact photo entry.
 
 The App133 guide follows the approved Web157 wording (3 December 2026). The website is the wording reference for shared concepts, rather than a source of mobile screenshots or button paths.
 
@@ -88,9 +88,48 @@ Use HK-ELE 90% list / HK-ELE 95% list / HK-ELE 98% list in choices, downloads, A
 
 ## APP141 novice reading order (2026-12-06)
 - Keep six steps per chapter. First lookup teaches the action, not list theory.
-- At first percentage badge, use the HK-ELE 95% list / 95 in 100 example, specify each of four Hong Kong collections and repeated words. Detailed 90/95/98 purposes stay in Filter by word list.
-- Check a text can be entered independently: explain the same example at its first list selection; do not assume Find words has been read.
+- At first percentage badge, use the HK-ELE 95% list / 95 in 100 example, briefly identify the Hong Kong coverage target. The four collections, repeated counting and detailed 90/95/98 purposes stay in Filter by word list.
+- Check a text can be entered independently: explain CPB100 and AWL at the first example selection, and briefly explain the HK-ELE 95% target alongside the other options; do not assume Find words has been read.
 - Start Open a word in context with the passage-to-card action before screenshots. Show related word forms before their filters, in both chapters. Explain OR within / AND across the two filters only beside those filters.
 - Outside-family badges read Outside HK-ELE lists. Do not rename Full database where it actually means the full data scope.
 - Highlight choice counts name their units (bands/lists/grades), with singular/plural words. Screenshot counts must match the current UI.
 - Use smaller rank numbers instead of lower ranks. Keep AWL membership explanation concise; construction detail lives in About HK-ELE → Academic Word List background.
+
+
+## APP143: novice walkthrough alignment with Web169
+
+- Keep six steps in each chapter. Search results explain the badge and Familiar forms at first use; word-list purposes and word-form version actions remain in their respective later steps. Back to word list is optional at results, not a prerequisite to opening a word card.
+- In the word-card example keep stressed selected while reading its fields, related forms, filters and textbook sentence. The related-form picture compares stress (Grades 6–7); opening another member is an optional action after the explanation. Reuse shared panels verbatim in both chapters.
+- Root meanings are historical root meanings; modern word meanings use Wiktionary. Do not reintroduce the removed HK textbook-year teaching/highlighting category. The old check-context image with First seen in P5 or later has been replaced from the real UI.
+- Check a text explicitly demonstrates CPB100 + AWL followed by Grade 3 + Grade 6. All following passage and context images must preserve those choices. A two-colour underline is a conditional rule, not a claim that this passage has a word in both CPB100 and AWL.
+- Keep phone-specific Done and immediate application. Crop the real scrollable grade menu around Grade 3–6, including title/status/Done, without hiding or rearranging options in the UI. Include Edit text with the compact highlighting controls.
+- Photo input is a separate example; the main walkthrough returns to the short stressed passage. Readability explicitly uses another longer passage. The understanding-versus-coverage distinction belongs at passage comparison, not in every grade or list definition.
+- New guide figures are captured from the current functional UI; measure markers again and verify every figure at 320/390/430 widths. Keep current homepage, consent, database, downloads, AI and all operational functions unchanged.
+
+
+## APP144 novice review
+
+Use “Plain text removes all marks”, never “clears everything”: the passage is preserved. Clear filters clears selections, not the controls themselves. Define US grade references using expected learning in US schools; do not define reference with reference. A directly accessed grade step starts by naming the US grade reference entry. Context-card labels follow the visible top-to-bottom order: context, Add, occurrences. In your text may show surrounding sentences, not only a single sentence. Keep all twelve steps and all29 screenshots; no additional panels or disclosures.
+
+## APP145 teacher-input counting scope
+
+The paste step briefly explains that Chinese and other non-Latin text is preserved but not counted. Show the scope reminder only when such text is present. Joined Latin/non-Latin forms require spacing before analysis; do not silently match fragments. Unknown English and unclear Latin forms remain in the denominator. This is script filtering, not automatic language identification. Mixed-script passages have no readability score; ask for the English passage on its own. Research cleaning and the strict legacy scanner are unchanged. Existing English-only guide images remain accurate.
+
+
+## APP146 full-guide copy and layout review
+
+Keep 6+6 steps, all29 real screenshots and their marker coordinates. Phone callouts remain single-column natural-height cards; do not copy the website's multi-column layout. Put the one screenshot-enlargement hint before the first image, so it is discoverable before a long page has been read. Do not add repeat hints under every image.
+Read search results before prompting the next word-card action: the step intro describes the visible results, and the matching callout explains how to open stressed. Keep first-use family/list-badge/Familiar forms definitions and the detailed list purposes in their existing steps.
+In Check a text, explain word families at the first frequency-band control and MSVL when first offered, because teachers can start with this chapter. Keep the full selectable list names and the HK-ELE target versus passage match distinction. Shared word-card panels remain identical between chapters; full AWL/MSVL headings need not be repeated in the following sentence. Use start/end instead of undefined base when explaining prefix/suffix. Keep immediate selection and Done, independent layers, grade-range matching and verified textbook context.
+
+## APP147 product-readiness closeout
+
+Preserve the APP146 wording, 6+6 steps and 29 figures. The reader uses one Your text heading, with Edit text beside the count. Highlight choices stay visible: three columns normally, natural-height rows on narrow displays or at large text sizes. Recapture check-highlights and check-us-result from the real reader, with the same CPB100+AWL / Grade3+6 example.
+
+For a card opened from a passage, show In your text immediately after the identity/meaning, followed by Add to selected words and View all occurrences. Detailed fields follow. Recapture check-context and keep markers in context/Add/occurrences order. Cards opened from Find words retain their established field order.
+
+Browser Back closes the top modal or returns to the card's source; Forward restores the card. Page state stays in memory, not in URLs or automatic passage storage. A browser-controlled leave/refresh warning protects unsaved session work. Selected words exposes Remove directly and retains Undo last change. Typo candidates come only from verified word-form records and require an explicit tap; never silently replace a query. Do not add a new guide step for these familiar controls or restore homepage saved-word promotion.
+
+
+## Independent guide window
+The guide header includes “Open guide in a new window”. It opens the same chapter and step using the shared guide content, without transferring classroom text or search state. Independent guide pages support chapter/step navigation and refresh. Keep this entry separate from practice actions; do not remove it when simplifying guide navigation. Browser settings determine whether a tab or window opens.

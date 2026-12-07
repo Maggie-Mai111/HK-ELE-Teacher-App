@@ -121,6 +121,7 @@ export interface HkeleRepository {
   aiFilterCpbFamilyKeys?(scope?: BrowseScope): Promise<ReadonlySet<string>>;
   getFamily(basewordKey: string): Promise<FamilyDetail>;
   getWordFormFrequencies?(basewordKey: string): Promise<WordFormFrequencies>;
+  suggestWords?(query: string): Promise<string[]>;
   searchSurface(surface: string): Promise<SurfaceSearchResult>;
   resolveOccurrences(text: string, occurrences: TokenOccurrence[]): Promise<ResolvedOccurrence[]>;
   getDataMode(): DataMode;

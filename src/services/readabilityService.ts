@@ -1,4 +1,5 @@
 import type { TokenOccurrence } from "../domain/contracts";
+import { hasNonLatinLetters } from "./tokenizer";
 
 export const READABILITY_MIN_WORDS = 30;
 
@@ -66,7 +67,7 @@ const SYLLABLE_EXCEPTIONS: Readonly<Record<string, number>> = {
 };
 
 export interface ReadabilityResult {
-  status: "READY" | "TOO_SHORT";
+  status: "READY" | "TOO_SHORT" | "NON_LATIN_TEXT";
   words: number;
   sentences: number;
   syllables: number;
@@ -175,5 +176,9 @@ export function estimatePassageReadability(
   occurrences: Pick<TokenOccurrence, "surface" | "tokenStatus">[],
 ): ReadabilityResult {
   const words = occurrences.filter(item => item.tokenStatus === "SUPPORTED_TOKEN").map(item => item.surface);
+  if (hasNonLatinLetters(text)) {
+    return { status: "NON_LATIN_TEXT", words: words.length, sentences: 0, syllables: 0,
+      fleschReadingEase: null, fleschKincaidGrade: null };
+  }
   return estimateTextComplexity(text, words);
 }

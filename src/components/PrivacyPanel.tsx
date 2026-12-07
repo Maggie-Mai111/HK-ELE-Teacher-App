@@ -1,5 +1,6 @@
+import { AppModal } from "./AppModal";
 import { useEffect, useState } from "react";
-import { Modal, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, SafeAreaView, ScrollView, StyleSheet, Text, View } from "react-native";
 import { colors, spacing } from "../theme/tokens";
 import { ActionButton } from "./ActionButton";
 
@@ -29,7 +30,7 @@ export function PrivacyPanel({
     }
   }, [visible, firstVisit]);
   return (
-    <Modal
+    <AppModal
       visible={visible}
       animationType="fade"
       onRequestClose={firstVisit || busy ? () => {} : onClose}
@@ -128,7 +129,7 @@ export function PrivacyPanel({
           ) : null}
         </ScrollView>
       </SafeAreaView>
-    </Modal>
+    </AppModal>
   );
 }
 const styles = StyleSheet.create({

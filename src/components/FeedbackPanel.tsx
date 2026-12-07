@@ -1,7 +1,7 @@
+import { AppModal } from "./AppModal";
 import { useEffect, useState } from "react";
 import {
   Linking,
-  Modal,
   SafeAreaView,
   ScrollView,
   StyleSheet,
@@ -57,7 +57,7 @@ export function FeedbackPanel({
     }
   };
   return (
-    <Modal animationType="slide" visible onRequestClose={onClose} presentationStyle="fullScreen">
+    <AppModal animationType="slide" visible onRequestClose={onClose} presentationStyle="fullScreen">
       <SafeAreaView style={styles.safe}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <ActionButton kind="secondary" label="← Back to your work" onPress={onClose} />
@@ -118,7 +118,7 @@ export function FeedbackPanel({
           ) : null}
         </ScrollView>
       </SafeAreaView>
-    </Modal>
+    </AppModal>
   );
 }
 

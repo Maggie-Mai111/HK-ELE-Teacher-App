@@ -232,6 +232,16 @@ export function WordDetailScreen({
     },
   });
 
+  const selectionActions = <View style={styles.selectionActions}>
+        <ActionButton disabled={inList || !teaching.ready} label={inList ? "Selected" : "Add to selected words"}
+          accessibilityLabel={inList ? "Selected" : `Add ${chosenWord} to selected words`}
+          onPress={() => teaching.add(family, chosenWord, sourceLabel)}
+        />
+        {hasOccurrenceContext ? (
+          <ActionButton kind="secondary" label="View all occurrences" onPress={textTools.onShowOccurrences} />
+        ) : null}
+  </View>;
+
   return (
     <View style={styles.content}>
       <View style={styles.back}><ActionButton kind="secondary" label={backLabel} onPress={onBack} /></View>
@@ -242,6 +252,18 @@ export function WordDetailScreen({
           <FamilyListBadges family={family} />
           <DictionaryLink word={activeForm?.form ?? chosenWord} />
         </View>
+        {isOriginal && textEvidence?.context ? (
+          <View style={styles.contextBox}>
+            <Text style={styles.fieldLabel}>In your text</Text>
+            <Text selectable style={styles.context}>
+              {hasOccurrenceContext && textTools.excerpt ? <MarkedContext excerpt={textTools.excerpt} /> : textEvidence.context}
+            </Text>
+            {hasOccurrenceContext && textTools.highlights?.length ? (
+              <Text style={styles.fieldLabel}>Matches {textTools.highlights.join(" · ")}</Text>
+            ) : null}
+          </View>
+        ) : null}
+        {isOriginal && textEvidence?.context ? selectionActions : null}
         <DataModeNotice mode={dataMode} />
         <View style={styles.recordsHead}>
           <Text accessibilityRole="header" aria-level={2} style={styles.sectionTitle}>Teaching records</Text>
@@ -261,30 +283,13 @@ export function WordDetailScreen({
         {typeof family.overall_frequency_value === "number" && Number.isFinite(family.overall_frequency_value) ? (
           <ProgressiveDisclosure title="Frequency details"><Text selectable style={styles.formNote}>Combined frequency score: {family.overall_frequency_value.toFixed(3)}. This score determines the overall family rank.</Text></ProgressiveDisclosure>
         ) : null}
-        {isOriginal && textEvidence?.context ? (
-          <View style={styles.contextBox}>
-            <Text style={styles.fieldLabel}>In your text</Text>
-            <Text selectable style={styles.context}>
-              {hasOccurrenceContext && textTools.excerpt ? <MarkedContext excerpt={textTools.excerpt} /> : textEvidence.context}
-            </Text>
-            {hasOccurrenceContext && textTools.highlights?.length ? (
-              <Text style={styles.fieldLabel}>Matches {textTools.highlights.join(" · ")}</Text>
-            ) : null}
-          </View>
-        ) : null}
         {guide && isOriginal ? (
           <GuideHint title="Choose and keep a word" finish onFinish={guide.onFinish}
             body={inList ? "Saved. Open Selected words to add a note, copy your list or download Excel." : "Scroll to Related word forms to compare word forms, or tap Add to selected words to keep this one."}>
             {inList && onOpenSelectedWords ? <ActionButton label="Open Selected words" onPress={onOpenSelectedWords} /> : null}
           </GuideHint>
         ) : null}
-        <ActionButton disabled={inList || !teaching.ready} label={inList ? "Selected" : "Add to selected words"}
-          accessibilityLabel={inList ? "Selected" : `Add ${chosenWord} to selected words`}
-          onPress={() => teaching.add(family, chosenWord, sourceLabel)}
-        />
-        {hasOccurrenceContext ? (
-          <ActionButton kind="secondary" label="View all occurrences" onPress={textTools.onShowOccurrences} />
-        ) : null}
+        {!isOriginal || !textEvidence?.context ? selectionActions : null}
       </View>
       <TextbookExamples key={`${basewordKey}\t${activeForm?.normalized_form ?? chosenWord}`} familyKey={basewordKey} word={activeForm?.normalized_form ?? chosenWord} />
       <RelatedForms family={family} forms={otherForms} teaching={teaching} sourceLabel={sourceLabel}
@@ -309,6 +314,7 @@ export function WordDetailScreen({
 }
 
 const styles = StyleSheet.create({
+  selectionActions: {gap: 8},
   filterRow: {flexDirection: "row", flexWrap: "wrap", gap: 8},
   filterButton: {flex: 1, minWidth: 120, minHeight: 70, borderWidth: 1, borderColor: colors.border,
     borderRadius: 8, padding: 8, gap: 4, justifyContent: "space-between"},
